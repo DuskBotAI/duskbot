@@ -128,7 +128,9 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
       expect(upFront).toEqual(expect.arrayContaining(["coordinate_bots", "memory_update"]));
       expect(upFront).toContain("trigger_info");
       expect(upFront).not.toContain("cancel_wait");
-      whole = listed.map(({ _meta, ...tool }) => tool);
+      // trigger is listed in short there, so the catalog the bridge is held to comes from the same server without deferral
+      await withServer({ ...unbridged, env: { ...unbridged.env, DUSK_AGENTS_DEFER: "0" } }, async (askWhole) => { whole = (await askWhole("tools/list")).result!.tools!; });
+      expect(whole.map((tool) => tool.name)).toEqual(listed.map((tool) => tool.name));
       expect(whole.map((tool) => tool.name)).toEqual(expect.arrayContaining(["coordinate_bots", "trigger", "trigger_info", "session_search"]));
       expect(whole.map((tool) => tool.name)).not.toEqual(expect.arrayContaining(["find_tool"]));
       expect(whole.length).toBeGreaterThan(25);

@@ -1,0 +1,149 @@
+{
+  "path": "/guides/chatgpt-grammar-check",
+  "type": "guide",
+  "title": "ChatGPT grammar check without losing your voice",
+  "nav": "proofreading with chatgpt",
+  "h1": "how do i get chatgpt to fix my grammar without rewriting me?",
+  "description": "Copy six prompts to fix grammar without losing your voice. See which edits to keep, how to compare drafts in Word and how to save your proofreading rules.",
+  "keyword": "chatgpt grammar check",
+  "keywords": [
+    "chatgpt grammar check",
+    "chatgpt grammar checker",
+    "can chatgpt check grammar",
+    "chatgpt proofread",
+    "chatgpt vs grammarly",
+    "chatgpt proofreading prompt",
+    "how to correct grammar using chatgpt"
+  ],
+  "answer": "**chatgpt can fix grammar, spelling and punctuation, but it can also change wording you meant to keep.**[^1][^2] in the message box, ask it to change only errors, list every change and leave the rest word for word. paste your draft underneath and send both together.",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "writing",
+    "proofreading",
+    "prompts"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-canvas",
+    "/guides/chatgpt-email",
+    "/guides/chatgpt-cover-letter",
+    "/guides/chatgpt-translate",
+    "/guides/chatgpt-watermark"
+  ],
+  "art": {
+    "props": [
+      "s-notebook",
+      "p-magnifier"
+    ],
+    "bubble": "keep my wording"
+  },
+  "og_line": "fix the grammar. keep the voice.",
+  "sections": [
+    {
+      "h": "what prompt stops chatgpt from rewriting my sentences?",
+      "md": "**tell it what must stay exactly as you wrote it.** copy this into a chat and replace the last line with your draft.\n\n```\nproofread the draft below.\n\nwhen proofreading, change only clear errors in grammar, spelling and punctuation. leave the rest word for word. keep my contractions, tone and paragraph breaks. if you’re unsure, flag the phrase and ask me. return the corrected draft, then list every change. if nothing needs fixing, say so.\n\n[paste your draft here]\n```\n\nthere’s also a [grammar tool on chatgpt’s website](https://chatgpt.com/writing/grammar). paste your text into the writing tool’s prompt box. skip **Polish writing** if you like your wording. that option also works on flow and word choice.[^1]\n\nkeep a copy of the original. if the reply sounds like someone else wrote it, go back to your draft and use the next prompt."
+    },
+    {
+      "h": "how can i see exactly what chatgpt changed?",
+      "md": "**ask for a table of corrections and make the edits yourself.** this is especially useful for a [cover letter](/guides/chatgpt-cover-letter) where you want every claim to stay yours.\n\n```\nfind the grammar, spelling and punctuation errors in my draft. give me a table with the original phrase, the smallest correction and the rule behind it. use one row per change. leave out optional style edits. don’t rewrite the draft.\n\n[paste your draft here]\n```\n\n**our own example**, taken from the middle of a sentence:\n\n**before**\n\n… if the box of tiles **arrive** by noon, we might knock off early.\n\n**after**\n\n… if the box of tiles **arrives** by noon, we might knock off early.\n\nhere’s how we’d judge three possible edits to that sentence.\n\n| proposed change | keep it? | why? |\n| --- | --- | --- |\n| arrive → arrives | yes | the subject is “box”, which is singular. “of tiles” tells you what’s inside. |\n| knock off → finish work | no | the original phrase suits a casual message. |\n| might → will | no | you’ve gone from a possibility to a promise. |\n\nif chatgpt gives you a clean copy as well, compare it with the original. its own list of edits is another answer that can contain mistakes.[^3]"
+    },
+    {
+      "h": "what if i need british spelling or want to learn from my mistakes?",
+      "md": "**give chatgpt the rule that matters for this particular draft.** pick one of these prompts and paste your text underneath it.\n\n**british spelling**\n\n```\nchange american spellings to british spellings. use colour, centre and -ise endings where there’s a choice. preserve the spelling of names, titles and direct quotations. list the words you changed. leave my vocabulary and sentence structure alone.\n```\n\n**quotes and names that must stay exactly as written**\n\n```\ncorrect grammar and punctuation outside direct quotations. preserve everything inside quotation marks, including apparent mistakes. keep all names, product names, figures and references exactly as written. flag anything suspicious in a separate list. show me every edit.\n```\n\nfor an interview, compare the final quotes with the transcript yourself. chatgpt can invent quotations and references.[^3]\n\n**english is my second language and i want to learn**\n\n```\nhelp me learn from my english mistakes. show me each sentence that contains an error. bold the mistake, give me a correction and explain the rule in plain english. tell me if my original wording is acceptable in casual speech. finish with a practice sentence using the rule i struggled with most. wait for my answer.\n```\n\nif you’re working from another language, keep the original beside your [english translation](/guides/chatgpt-translate). a sentence can read perfectly and still say the wrong thing."
+    },
+    {
+      "h": "how do i get chatgpt to proofread a long document?",
+      "md": "**send one section at a time and ask for corrections you can find in the original.** keep the headings and number the paragraphs before you start.\n\n```\nthis is the final proofread of a longer document. i’ll send it in parts. for each part, list only clear errors, with the heading, paragraph number, original phrase and correction. flag inconsistent spellings and terms separately. keep a running list of preferred spellings. wait for the next part. when i say finished, give me the remaining inconsistencies to resolve.\n\n[paste the first section here]\n```\n\nkeep your own copy of the spelling list, too. include it with the next section if an earlier decision gets lost.\n\nif a reply stops halfway through, find the last paragraph it covered. send the remaining paragraphs with their original numbers. once you’ve applied the edits, read across the joins between sections. look for repeated sentences and missing transitions."
+    },
+    {
+      "h": "can i proofread in microsoft word and compare both versions?",
+      "md": "**yes. chatgpt for word works inside your document, and word can show you the differences between two saved copies.**[^2][^5]\n\nas of 29 december 2026, openai offers the add-in on every chatgpt plan, including free.[^2] your organisation may limit which microsoft 365 add-ins you can use.[^2] at work, your microsoft 365 admin must allow the add-in, and your chatgpt admin can turn it off.[^2]\n\n1. save a copy of your document. open [openai’s listing in microsoft marketplace](https://marketplace.microsoft.com/en-us/product/office/WA200010215) and select **Get it now**.[^2][^4]\n2. finish installing, open word and select **ChatGPT** on the ribbon. sign in and choose your workspace if needed.[^2]\n3. select the passage you want to proofread. put the first prompt in the sidebar, leaving out the line for pasting your draft. change the first line to “proofread the selected text.”[^2]\n\n**to compare the files in word for windows**, open both copies. choose **Review** → **Compare** → **Compare two versions of a document (legal blackline)**.[^5]\n\nput your first draft under **Original document** and the edited copy under **Revised document**. choose word-level changes and keep the default of showing them in a new document. select **OK**. [microsoft’s comparison tool](https://support.microsoft.com/en-us/word/compare-document-differences-using-the-legal-blackline-option) leaves both source files intact with those settings.[^5]\n\n**in google docs**, open the original and choose **Tools** → **Compare documents**. click **Choose document** and select the edited copy. under **Attribute differences to**, enter the name you want on the suggested edits. select **Compare** to see the differences as suggested edits in a new document.[^11]\n\none catch for long reports. the word add-in counts the text it processes and generates towards your plan’s token limits. on plans with a shared allowance, that can leave less [usage for codex and other features](/ai-plans/chatgpt-limits).[^2]"
+    },
+    {
+      "h": "how do i save my proofreading rules in chatgpt?",
+      "md": "**save the middle paragraph of the first prompt in custom instructions.** start with “when proofreading” so the rule has a clear job. custom instructions are available on every plan.[^6]\n\n- **web and desktop:** open **Settings** → **Personalization** → **Custom instructions** → **ChatGPT**. select **Enable custom instructions** if prompted. paste the rule into **ChatGPT instructions** and select **Save**.[^6]\n- **iphone and android:** open **Settings** → **Customize ChatGPT**. turn on **Enable customization** and paste the rule into **Custom Instructions**.[^6]\n\nyou can save up to 1,500 characters on free and go, or 5,000 on plus, pro, business, enterprise and education. the proofreading rule fits both limits.[^6]\n\nchanges apply to new replies in chats that use your instructions, including conversations you already have. earlier replies stay as they were.[^6]"
+    },
+    {
+      "h": "is chatgpt or grammarly better for grammar?",
+      "md": "**pick grammarly for underlines as you type across apps. pick chatgpt when you want to discuss a sentence or give detailed editing instructions.**[^7][^9]\n\non windows and mac, [grammarly’s desktop app](https://support.grammarly.com/hc/en-us/articles/4412816078349-Grammarly-for-Windows-and-Grammarly-for-Mac-user-guide) underlines suggested fixes in supported apps and websites. click a marked word to review the change. in word, you may see a list of suggestions instead.[^7]\n\n[grammarly’s free plan](https://www.grammarly.com/grammar-check) covers basic grammar, spelling and punctuation. pro adds suggestions about word choice and full-sentence rewrites.[^8]\n\nfor a single awkward sentence in a chatgpt draft, select it in a writing block on the web. choose **Ask for changes** and describe the problem. use **Undo** if the edit goes too far. available controls depend on your device, plan, model and workspace.[^9]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what mistakes can chatgpt still miss?",
+      "a": "a sentence can be grammatical and say the opposite of what you meant. for example, “we can deliver tomorrow” and “we can’t deliver tomorrow” both read correctly. read promises and deadlines against your notes. verify names, figures and citations against the original sources. chatgpt can sound certain about incorrect facts.[^3]"
+    },
+    {
+      "q": "can i proofread a private email without saving it in chat history?",
+      "a": "use a temporary chat and copy the corrected email before leaving. while the chat stays temporary, it won’t appear in your history or train openai’s models. openai may retain it for up to 30 days for safety. remove [details you don’t want to share](/guides/things-to-never-tell-chatgpt) before pasting.[^10][^9]"
+    },
+    {
+      "q": "why can’t i find my proofreading chat from word?",
+      "a": "the upgraded word add-in saves new conversations in your chatgpt history. the upgrade is rolling out gradually. if you use the classic add-in, open it in word on the device where you started the conversation. classic keeps those chats locally.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai’s grammar tool for chatgpt",
+      "url": "https://chatgpt.com/writing/grammar",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt for word, editing and usage limits",
+      "url": "https://help.openai.com/en/articles/20001526-chatgpt-for-word",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt accuracy and invented references",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s chatgpt add-in on microsoft marketplace",
+      "url": "https://marketplace.microsoft.com/en-us/product/office/WA200010215",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on comparing two documents in word for windows",
+      "url": "https://support.microsoft.com/en-us/word/compare-document-differences-using-the-legal-blackline-option",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on custom instructions in chatgpt",
+      "url": "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly’s guide to writing suggestions on windows and mac",
+      "url": "https://support.grammarly.com/hc/en-us/articles/4412816078349-Grammarly-for-Windows-and-Grammarly-for-Mac-user-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly on proofreading features in free and pro",
+      "url": "https://www.grammarly.com/grammar-check",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on editing selected text in chatgpt writing blocks",
+      "url": "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on temporary chats and data controls",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on comparing documents in google docs",
+      "url": "https://workspaceupdates.googleblog.com/2019/06/compare-docs.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

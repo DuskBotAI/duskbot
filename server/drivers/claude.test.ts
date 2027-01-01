@@ -2,10 +2,12 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { createServer as createHttpServer, type IncomingHttpHeaders } from "node:http";
 import { connect, createServer as createNetServer, type AddressInfo, type Socket } from "node:net";
 import { homedir, tmpdir } from "node:os";
+import { bundledSkillOverrides } from "./claude-bundled-skills.ts";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { claudeScreenRules } from "../look-tools.ts";
 import { DATA_DIR, ensureDirs, instanceConfigs, NATIVE_DIR, type AppConfig } from "../config.ts";
 import { TurnAuthenticationRefusedError, type ProviderInstance } from "../contracts.ts";
 import { recordEvents, type EventRecorder } from "../testing/events.ts";
@@ -851,7 +853,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     [{ FAKE_CLAUDE_API_ERROR: "API Error: Repeated 529 Overloaded errors. The API is at capacity — this is usually temporary. Try again in a moment.", FAKE_CLAUDE_API_ERROR_KIND: "overloaded" },
       'Claude is overloaded right now (Claude says: "Repeated 529 Overloaded errors"). This is usually temporary, so try again in a few minutes.', "api_error"],
     [{ FAKE_CLAUDE_API_ERROR: "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it.", FAKE_CLAUDE_API_ERROR_KIND: "model_not_found", FAKE_CLAUDE_NO_TERMINAL_REASON: "1" },
-      "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it.", "stop_sequence"],
+      "Claude says this model is not available to your account. Choose another model for this bot, or update Claude if it is an older version.", "stop_sequence"],
   ])("shows an api-error frame as one plain error row in Claude's real cause, never a reply or a bare stop token (%#)", async (environment, message, stopReason) => {
     await create("api-error", environment);
     await instance.adapter.sendTurn({ threadId: "t-api-error-words", text: "hi" });
@@ -1346,6 +1348,22 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     }
   });
 
+  it.each([["ask", "default"], ["edits", "acceptEdits"], ["auto", "auto"], ["full", "bypassPermissions"]] as const)("at %s pre-allows only the browser, computer and phone tools that look, and all of them at full", async (approvalMode, native) => {
+    await create();
+    const dump = join(scratch, "dump-browser.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    await instance.adapter.sendTurn({ threadId: "t-browser", text: "hi", approvalMode,
+      integrations: { browser: { command: process.execPath, args: ["fixture-browser"], env: {} },
+        localComputer: { command: process.execPath, args: ["fixture-computer"], env: {} }, phone: { command: process.execPath, args: ["fixture-phone"], env: {} } } });
+    await recorder.until((e) => e.type === "turn.completed");
+    const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+    const allowed = argv[argv.indexOf("--allowedTools") + 1]!.split(",").filter((name) => /^mcp__(?:browser|computer|phone)/.test(name));
+    expect(argv[argv.indexOf("--permission-mode") + 1]).toBe(native);
+    expect(argv.includes("--permission-prompt-tool")).toBe(approvalMode !== "full");
+    expect(allowed).toEqual((["computer", "phone", "browser"] as const).flatMap((server) => claudeScreenRules(server, approvalMode === "full")));
+    expect(allowed.includes("mcp__computer")).toBe(approvalMode === "full");
+  });
+
   it.each(["ask", "auto"] as const)("pre-allows the agents comms proxy while retaining native %s approval", async (approvalMode) => {
     await create();
     const dump = join(scratch, "dump.json");
@@ -1657,6 +1675,17 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv[seen.argv.indexOf("--autocompact") + 1]).toBe("200000");
   });
+
+  it.each([["1", "claude-opus-5-6", "claude-opus-5-5"], ["1", "claude-haiku-4-5", undefined], ["0", "claude-opus-5-6", undefined]])(
+    "names the next older model of the line for a turn whose model is refused (listed: %s, %s)", async (listed, model, fallback) => {
+      const dump = join(scratch, "fallback.json");
+      await create(undefined, { FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_MODEL_FALLBACK: listed });
+      await instance.snapshot();
+      await instance.adapter.sendTurn({ threadId: "t-fallback", text: "hi", model });
+      await recorder.until((e) => e.type === "turn.completed");
+      const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+      expect(argv.includes("--fallback-model") ? argv[argv.indexOf("--fallback-model") + 1] : undefined).toBe(fallback);
+    });
 
   it("clamps a configured compaction window into the range the CLI accepts", () => {
     expect(autoCompactWindow({ DUSK_CLAUDE_AUTOCOMPACT: "50000" })).toBe("100000");
@@ -2018,7 +2047,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await recorder.until((e) => e.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     const { permissions: _ownReads, ...authOnly } = seen.settings;
-    expect(authOnly).toEqual({ claudeMdExcludes: [join(homedir(), ".claude", "CLAUDE.md")], apiKeyHelper: settings.apiKeyHelper, env: { ANTHROPIC_BASE_URL: settings.env.ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN: "synthetic-token", ENABLE_TOOL_SEARCH: "true", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } });
+    expect(authOnly).toEqual({ skillOverrides: bundledSkillOverrides(tmpdir()), claudeMdExcludes: [join(homedir(), ".claude", "CLAUDE.md")], apiKeyHelper: settings.apiKeyHelper, env: { ANTHROPIC_BASE_URL: settings.env.ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN: "synthetic-token", ENABLE_TOOL_SEARCH: "true", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } });
     expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
     expect(JSON.stringify(seen.argv)).not.toContain("synthetic");
     const settingsPath = seen.argv[seen.argv.indexOf("--settings") + 1];
@@ -2107,6 +2136,88 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(next).toEqual(first);
   });
 
+  it("never adds an up-front server to a session already cached, so its prompt start stays byte-identical", async () => {
+    await create();
+    const dump = join(scratch, "cached-start.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const stdio = (name: string) => ({ command: process.execPath, args: [`/fake/${name}.js`], env: {} });
+    const threadId = "t-cached-start";
+    let sessionId = "";
+    type Dump = { pid: number; argv: string[]; systemPromptFile: string | null; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean; args?: string[] }> } };
+    const turn = async (text: string, opts: { browser?: boolean; preload?: boolean; resume?: boolean }) => {
+      const { turnId } = await instance.adapter.sendTurn({
+        threadId, text, cwd: scratch, systemStable: "You are Chief.", systemVolatile: "", system: "You are Chief.",
+        ...(opts.resume ? { resumeCursor: sessionId } : { sessionReset: true }),
+        ...(opts.preload ? { preloadBrowserTools: true } : {}),
+        integrations: { agents: stdio("agents"), ...(opts.browser ? { browser: stdio("browser") } : {}) },
+      });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      return JSON.parse(readFileSync(dump, "utf8")) as Dump;
+    };
+    // what the engine renders ahead of the conversation: the model, its built-in tools, the system prompt and the servers it loads up front
+    const flag = (seen: Dump, name: string) => seen.argv.includes(name) ? seen.argv[seen.argv.indexOf(name) + 1] : null;
+    const promptStart = (seen: Dump) => JSON.stringify({
+      model: flag(seen, "--model"), tools: flag(seen, "--tools"), disallowed: flag(seen, "--disallowedTools"),
+      system: seen.systemPromptFile,
+      upFront: Object.entries(seen.mcpConfig.mcpServers).filter(([, server]) => server.alwaysLoad === true).map(([name]) => name).sort(),
+    });
+
+    const first = await turn("hi", { resume: false });
+    sessionId = first.argv[first.argv.indexOf("--session-id") + 1]!;
+    expect(Object.keys(first.mcpConfig.mcpServers)).not.toContain("browser");
+    // the next turn mounts a browser and plans to browse: it is reachable through tool search, not loaded up front
+    const toggled = await turn("open the site", { resume: true, browser: true, preload: true });
+    expect(toggled.mcpConfig.mcpServers.browser).toBeDefined();
+    expect(toggled.mcpConfig.mcpServers.browser?.alwaysLoad).toBeUndefined();
+    expect(promptStart(toggled)).toBe(promptStart(first));
+    const back = await turn("thanks", { resume: true, browser: true });
+    expect(back.pid, "a preload flip no longer restarts the engine").toBe(toggled.pid);
+    expect(promptStart(back)).toBe(promptStart(first));
+  });
+
+  it("keeps the up-front servers a session started with, even after its engine exits", async () => {
+    await create();
+    const dump = join(scratch, "started-with.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const integrations = { browser: { command: process.execPath, args: ["/fake/browser.js"], env: {} } };
+    const sessionId = "33333333-3333-4333-8333-333333333333";
+    const turn = async (text: string, preloadBrowserTools: boolean, resume: boolean) => {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-started-with", text, cwd: scratch, preloadBrowserTools, integrations, ...(resume ? { resumeCursor: sessionId } : {}) });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      const seen = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[]; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } };
+      return { preloaded: seen.mcpConfig.mcpServers.browser?.alwaysLoad === true, argv: seen.argv };
+    };
+    const started = await turn("browse", true, false);
+    expect(started.preloaded).toBe(true);
+    const launched = started.argv[started.argv.indexOf("--session-id") + 1]!;
+    // a later turn of that session that does not plan to browse still loads them, so nothing it cached changes
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "t-started-with", text: "chat", cwd: scratch, integrations, resumeCursor: launched });
+    await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+    expect((JSON.parse(readFileSync(dump, "utf8")) as { mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } }).mcpConfig.mcpServers.browser?.alwaysLoad).toBe(true);
+    // a session this process never started loads nothing more up front
+    expect((await turn("other session", true, true)).preloaded).toBe(false);
+  });
+
+  it("starts a brand-new session with its own turn's up-front servers, not those of the warm session it replaces", async () => {
+    await create();
+    const dump = join(scratch, "new-session-preload.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const integrations = { browser: { command: process.execPath, args: ["/fake/browser.js"], env: {} } };
+    const turn = async (system: string, preloadBrowserTools: boolean) => {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-new-session-preload", text: "hi", cwd: scratch, system, preloadBrowserTools, integrations });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      const seen = JSON.parse(readFileSync(dump, "utf8")) as { pid: number; argv: string[]; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } };
+      return { pid: seen.pid, session: seen.argv[seen.argv.indexOf("--session-id") + 1], preloaded: seen.mcpConfig.mcpServers.browser?.alwaysLoad === true };
+    };
+    const first = await turn("You are Scout.", false);
+    expect(first.preloaded).toBe(false);
+    const warm = await turn("You are Scout.", true);
+    expect(warm, "the warm session keeps what it started with").toEqual(first);
+    const relaunched = await turn("You are Scout, renamed.", true);
+    expect(relaunched.session).not.toBe(first.session);
+    expect(relaunched.preloaded).toBe(true);
+  });
+
   it("honours a person who turned Claude Code's tool search off, and restarts when they change it", async () => {
     const account = join(scratch, "account");
     mkdirSync(account);
@@ -2147,7 +2258,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await recorder.until((e) => e.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     const { permissions: _ownReads, ...authOnly } = seen.settings;
-    expect(authOnly).toEqual({ claudeMdExcludes: [join(homedir(), ".claude", "CLAUDE.md")], env: { ENABLE_TOOL_SEARCH: "true", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } });
+    expect(authOnly).toEqual({ skillOverrides: bundledSkillOverrides(tmpdir()), claudeMdExcludes: [join(homedir(), ".claude", "CLAUDE.md")], env: { ENABLE_TOOL_SEARCH: "true", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } });
     expect(seen.env.ANTHROPIC_API_KEY).toBe("workspace-key");
     expect(seen.env.ANTHROPIC_BASE_URL).toBeUndefined();
     expect(readClaudeAuthSettings({ HOME: scratch, CLAUDE_CONFIG_DIR: join(scratch, "other-account") })).toEqual({});

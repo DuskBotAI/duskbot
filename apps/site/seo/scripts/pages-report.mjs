@@ -8,7 +8,7 @@ import { plan as planActions } from './plan-actions.mjs';
 
 const out = process.argv[2] || path.join(process.env.HOME, 'Desktop/code/omb-ref/SEO-PAGES.md');
 const { records, release } = plan({ preview: false });
-const KIND = { pillar: 'guide', guide: 'guide', alternative: 'alternative', comparison: 'comparison', integration: 'integration', action: 'app action', 'use-case': 'use case', role: 'role', routine: 'routine', glossary: 'glossary', tool: 'free tool' };
+const KIND = { pillar: 'guide', guide: 'guide', alternative: 'alternative', comparison: 'comparison', integration: 'integration', action: 'app action', 'use-case': 'use case', role: 'role', routine: 'routine', glossary: 'glossary', tool: 'free tool', mcp: 'mcp server' };
 const live = records.filter((r) => r.indexable);
 const count = (list) => Object.entries(list.reduce((m, r) => ((m[KIND[r.type]] = (m[KIND[r.type]] || 0) + 1), m), {})).map(([k, v]) => `${v} ${k}${v > 1 && !k.endsWith('s') ? 's' : ''}`).join(', ');
 const table = (list) => '| page | kind | what it answers |\n| --- | --- | --- |\n' + [...list].sort((a, b) => a.type.localeCompare(b.type) || a.path.localeCompare(b.path)).map((r) => `| [${r.path}](https://dusk.bot${r.path}) | ${KIND[r.type]} | ${r.h1} |`).join('\n');

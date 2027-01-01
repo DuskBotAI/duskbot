@@ -1,0 +1,467 @@
+{
+  "path": "/guides/ai-agent-platforms",
+  "type": "guide",
+  "title": "AI agent platforms compared by hosting and exports",
+  "nav": "ai agent platforms",
+  "h1": "which ai agent platform should i use?",
+  "description": "Compare 10 tools in five groups, from ChatGPT to LangGraph. See which need a developer, what you pay for and what you can export if you switch.",
+  "keyword": "ai agent platforms",
+  "keywords": [
+    "best ai agent platforms",
+    "ai agent platform",
+    "agentic ai platforms",
+    "top ai agent platforms"
+  ],
+  "tags": [
+    "ai agents",
+    "automation",
+    "no-code",
+    "self-hosting",
+    "developer tools"
+  ],
+  "related": [
+    "/guides/best-free-ai-agent",
+    "/guides/no-code-ai-agent-builder",
+    "/guides/how-to-build-an-ai-agent",
+    "/guides/enterprise-ai-agent",
+    "/guides/self-hosted-ai-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-signpost",
+      "s-server"
+    ],
+    "bubble": "who runs it?"
+  },
+  "og_line": "five ways to put an agent to work.",
+  "answer": "for a report, try a ready-made agent like chatgpt deep research, or use a no-code builder like make for repeat work across apps.[^1][^2] choose a developer framework to put an agent inside your app, a company suite for staff permissions or self-hosted open source to run it yourself.",
+  "table": {
+    "h": "who builds the agent and who runs it?",
+    "intro": "we chose two examples per kind whose makers publish a price or licence, explain limits and show how to move your work. we compared features as of 29 december 2026. nobody here ran them side by side.\n\nkeeping each row to a pair leaves out gemini deep research.[^57] it also leaves out google adk and crewai.[^58][^59] zapier is moving zapier agents into ai by zapier.[^45] the developer row excludes cloud services like amazon bedrock agentcore and google cloud's gemini platform.[^46][^47]",
+    "cols": [
+      "who builds it?",
+      "who runs it?",
+      "kind to look at",
+      "need a developer?",
+      "examples"
+    ],
+    "rows": [
+      {
+        "label": "the maker",
+        "cells": [
+          "the maker",
+          "ready-made agent",
+          "no",
+          "chatgpt deep research, claude research"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "you connect the steps",
+        "cells": [
+          "the maker",
+          "hosted no-code builder",
+          "no for built-in steps",
+          "make, n8n cloud"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "your developers",
+        "cells": [
+          "your team or a hosting service",
+          "developer framework",
+          "yes",
+          "langgraph, openai agents sdk"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "your admin or app team",
+        "cells": [
+          "the vendor in your company account",
+          "company suite",
+          "for custom code",
+          "copilot studio, salesforce agentforce"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "the project authors, then you configure it",
+        "cells": [
+          "you",
+          "self-hosted open source",
+          "no, but someone maintains the machine and sets permissions",
+          "openclaw runs commands without asking by default. hermes agent"
+        ],
+        "src": [
+          9,
+          10,
+          21
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ready-made agent should i try first for free?",
+      "md": "**try chatgpt deep research on a pair of public supplier pages.** the {{plans.chatgpt.free.month}} plan includes {{products.chatgpt.free_research}}.[^products.chatgpt.free_research]\n\nchoose **+** then **deep research** and paste the links.[^1] ask for the price per pack, the minimum order and a source for each. tell it to leave any missing price blank. open the sources before you use the figures.\n\nyou can download the report as markdown, word or pdf.[^1] deep research can read from supported connected apps but can't write the figures back to them.[^1]\n\n**claude research** requires {{products.claude.research_plan}}.[^products.claude.research_plan] **claude pro** costs {{plans.claude.pro.month}} a month if you pay monthly or {{products.claude.pro_annual_rate}}.[^products.claude.pro_annual_rate]\n\nclaude research can use connected tools without asking each time. turn on only the connectors you need.[^3] if the quotes sit in your connected inbox, start research on the web or desktop. research started on a phone {{products.claude.research_mobile}} and gives no warning about the missing inbox.[^3]"
+    },
+    {
+      "h": "how do i run the same job for each new quote?",
+      "md": "**use a [no-code builder](/guides/no-code-ai-agent-builder) when you know what should start the job.** in make, choose **watch new rows** for a google sheet.[^38] have the agent flag quotes with unclear delivery terms. leave the decision to contact the supplier with a buyer.\n\nmake charges credits per operation. n8n cloud counts a whole workflow run regardless of how many steps it takes.[^11][^4]\n\n**make free** includes {{products.make.free_plan}}.[^products.make.free_plan] you can keep up to {{products.make.free_active_scenarios}}.[^products.make.free_active_scenarios] scheduled runs must be at least {{products.make.free_interval}} apart.[^products.make.free_interval] make's built-in ai provider also charges credits for the text the model processes.[^11]\n\nmake academy counts {{products.make.empty_poll}}.[^products.make.empty_poll] make's help center says **watch new rows** only uses credits when it finds new rows.[^55] if quotes can wait, start with hourly polling. look in **history** to see what an empty run cost.[^27] when credits run out, your scenarios stop until you have more.[^54]\n\n**n8n cloud** offers a free trial lasting {{products.n8n.trial}}. after that, you need a paid plan.[^products.n8n.trial][^49] the self-hosted community edition costs {{plans.n8n.community.month}} a month.[^56] you still pay for the server.[^plans.n8n.community.usage]\n\n**n8n cloud starter** costs {{plans.n8n.starter.year_month}} a month on annual billing.[^plans.n8n.starter.year_month] it includes {{plans.n8n.starter.usage}}.[^plans.n8n.starter.usage] a step that uses gateway credits fails when that balance runs out, even with workflow runs left.[^12]"
+    },
+    {
+      "h": "when do i need a developer?",
+      "md": "**bring in a developer to [build the agent into your app](/guides/how-to-build-an-ai-agent).** say a buyer leaves a quote waiting for approval. the app needs to remember where to resume even if the server restarts overnight.\n\n**langgraph** uses the mit licence.[^13] its in-memory option loses saved progress on restart. use a database to keep it.[^14] for managed agent server hosting, langsmith cloud requires {{products.langsmith.cloud_plan}}.[^products.langsmith.cloud_plan]\n\n**openai's agents sdk for python** also uses the mit licence and runs in your application.[^15][^6] chat history alone won't resume a pending approval. your developer needs to save the run state too.[^16]\n\nboth frameworks support multiple model providers.[^50][^15] budget for the provider you choose. if you use openai's api, openai bills that usage separately from your chatgpt subscription.[^51]"
+    },
+    {
+      "h": "when should my company use a suite?",
+      "md": "**start with a [company suite](/guides/enterprise-ai-agent) when your admin needs to control who can publish the agent.** decide whether it answers staff inside your company or customers on your website.[^7]\n\n**microsoft copilot studio** charges {{products.copilot-studio.payg_credit}} on pay-as-you-go. the number of credits depends on the work.[^products.copilot-studio.payg_credit][^17] you need an azure subscription for that billing option.[^18] publishing to a public website requires {{products.copilot-studio.external_plan}}.[^products.copilot-studio.external_plan]\n\n**salesforce agentforce** lists {{products.agentforce.conversation_price}} for customer-facing agents on its conversations plan.[^19] {{products.agentforce.billing_mix}}.[^products.agentforce.billing_mix] ask whoever manages your salesforce contract which one you already use."
+    },
+    {
+      "h": "which agents can i run on my own server?",
+      "md": "**choose [self-hosted open source](/guides/self-hosted-ai-agent) if you can look after the machine and its backups.** you can install an existing assistant without writing one. budget for any server you rent. with either assistant, you also pay your model provider if you use a paid api.[^52][^53]\n\n**openclaw** uses the mit licence and can answer in your chat apps.[^20][^9] by default, it runs commands on its own computer and connected devices without asking you first. anyone who can message the agent shares its access to tools.[^21]\n\nkeep access to yourself until you've reviewed those permissions. a single gateway can't isolate people who don't trust each other. give each group a separate gateway.[^21]\n\n**hermes agent** also uses the mit licence.[^22] you can schedule a report in plain language. each scheduled job starts a fresh session, so put the supplier links in the job itself.[^23]"
+    },
+    {
+      "h": "what can i take with me if i switch platforms?",
+      "md": "**save the prompt separately, then try moving a sample job.** see whether you can recover the instructions, reconnect the accounts and find an old result.\n\n- **ready-made agents.** export personal chat history from chatgpt's data controls or claude's privacy settings on the web.[^24][^25] uploading the chatgpt file to another account won't rebuild the original chat list.[^39]\n- **no-code builders.** make exports the steps and field mappings in a blueprint. reconnect your accounts after import.[^26] download the run history separately as a csv.[^27] in n8n, http request nodes imported from curl can contain authentication headers. remove those before sharing the workflow export.[^37]\n- **developer frameworks.** keep prompts and tool code in your project.[^15] the openai sdk's `session.get_items()` reads saved history.[^16] arrange to move the database and set up credentials on the new host.\n- **company suites.** copilot studio moves agents between environments in a package called a solution. import custom connectors first.[^28] transcript downloads need separate permissions.[^29] salesforce's `Agent` shorthand retrieves the apex classes and flows behind a published agent's actions. deploying with that shorthand alone leaves them out.[^36]\n- **self-hosted assistants.** a full openclaw archive includes saved sign-ins but skips some transcript files.[^30] a hermes profile export leaves out credential stores and can include private conversations.[^31] keep both archives private."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need an ai agent for every step?",
+      "a": "no. use a rule to flag an empty delivery date. save the agent for a supplier who promises delivery after the next shipment. ask it to explain what the buyer still needs to find out."
+    },
+    {
+      "q": "is every self-hosted ai agent platform open source?",
+      "a": "no. you can host n8n community edition yourself.[^4] n8n says its sustainable use licence restricts how people can use the software, so it doesn't call itself open source.[^32]"
+    },
+    {
+      "q": "where do my research chats go, and can they train models?",
+      "a": "openai stores content in the us and elsewhere.[^33] on personal chatgpt free, plus and pro workspaces, sharing chats for model training is on by default.[^43] openai also lists an opt-out for go.[^41] to opt out, open settings > data controls and turn off “improve the model for everyone”.[^43]\n\nanthropic transfers personal data to servers in the us or other countries outside the eea and uk.[^34] it lists model training as opt-out on claude free, pro, max and ultra.[^42] turn off “help improve our ai models” under settings > privacy.[^44]\n\nboth may still use a chat you send feedback on.[^48][^35] anthropic can also use flagged chats to train safety models.[^44]"
+    },
+    {
+      "q": "can i use both research tools where i live?",
+      "a": "chatgpt deep research availability depends on your country and plan.[^1] openai requires you to be {{products.chatgpt.minimum_age_by_country}}.[^products.chatgpt.minimum_age_by_country] if you're {{products.chatgpt.parent_permission}}, you need a parent or guardian's permission.[^products.chatgpt.parent_permission]\n\nfor claude, you must be in a supported country.[^40] anthropic requires you to be {{products.claude.minimum_age}}.[^products.claude.minimum_age]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on deep research, connected apps and report downloads",
+      "url": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on building agents visually without code",
+      "url": "https://www.make.com/ai-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude research, automatic tool use and mobile connector restrictions",
+      "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n cloud plans, included features and self-hosted community edition",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langchain on hosting agent server in the cloud or on your infrastructure",
+      "url": "https://docs.langchain.com/langsmith/deploy-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on running the agents sdk inside your application",
+      "url": "https://developers.openai.com/api/docs/guides/agents/sdk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot studio publishing, permissions and environments",
+      "url": "https://learn.microsoft.com/en-us/plugins/copilot-studio-experience",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on building agents with natural language or scripts",
+      "url": "https://www.salesforce.com/agentforce/agent-builder/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on running the gateway and connecting chat apps",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "nous research on running hermes on a laptop or server",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on credit use for agent runs, tools and model tokens",
+      "url": "https://help.make.com/credit-usage-for-ai-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on gateway credits and what happens when they run out",
+      "url": "https://docs.n8n.io/build/understand-workflows/use-gateway-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langgraph framework and mit licence",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langchain on saving progress across restarts",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai agents sdk for python, model providers, instructions, tools and mit licence",
+      "url": "https://github.com/openai/openai-agents-python",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on retrieving session history and resuming an approval",
+      "url": "https://openai.github.io/openai-agents-python/sessions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on how copilot studio counts pay-as-you-go credits",
+      "url": "https://learn.microsoft.com/en-us/power-platform/admin/pay-as-you-go-meters",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on azure billing and external publishing",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/copilot-studio",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on agentforce conversations and flex credits",
+      "url": "https://www.salesforce.com/agentforce/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mit licence",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on default command approvals, shared tool access and gateway isolation",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "nous research's hermes agent mit licence",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes agent on scheduled jobs and fresh sessions",
+      "url": "https://hermesagent.com/docs/user-guide/features/cron",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on exporting personal chatgpt conversations",
+      "url": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on exporting claude chat history",
+      "url": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on blueprint exports and reconnecting accounts",
+      "url": "https://help.make.com/blueprints",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on exporting scenario history as a csv",
+      "url": "https://help.make.com/scenario-history",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on moving copilot studio agents and custom connectors",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-solutions-import-export",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on who can download conversation transcripts",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-transcripts-powerapps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on credentials and transcript files in backups",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes agent on what a profile export contains",
+      "url": "https://hermesagent.com/docs/user-guide/profile-distributions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on its sustainable use licence and open source status",
+      "url": "https://docs.n8n.io/n8n-community-license",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on storage and model training for personal accounts",
+      "url": "https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's privacy policy for individuals on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on when chats can contribute to model training",
+      "url": "https://privacy.claude.com/en/articles/10023555-how-do-you-use-personal-data-in-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on retrieving and deploying agent metadata, classes and flows",
+      "url": "https://developer.salesforce.com/docs/ai/agentforce/guide/agent-dx-synch.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on workflow exports and sensitive authentication headers",
+      "url": "https://docs.n8n.io/build/manage-workflows/export-and-import.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on the google sheets trigger for new rows",
+      "url": "https://www.make.com/integrations/google-sheets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on what transferring exported conversations cannot restore",
+      "url": "https://help.openai.com/en/articles/9106926-transfer-exported-conversations-between-chatgpt-accounts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's list of locations where claude is available",
+      "url": "https://support.claude.com/en/articles/8461763-where-can-i-access-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on model training opt-outs across personal chatgpt plans",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on model training opt-outs across personal claude plans",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on default data sharing and how to turn off model training",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing model training settings and safety review exceptions",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier on migrating agents into ai by zapier",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805-Migrating-from-Agents-to-AI-by-Zapier",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aws on amazon bedrock agentcore and managed agent hosting",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google cloud on building and hosting agents on the gemini platform",
+      "url": "https://docs.cloud.google.com/gemini/platform/agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on using conversations submitted with feedback for model training",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on cloud trial expiry and paid plans",
+      "url": "https://docs.n8n.io/deploy/use-n8n-cloud/start-your-free-trial.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langchain on model provider keys for langgraph",
+      "url": "https://docs.langchain.com/oss/python/langgraph/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on separate api and chatgpt billing",
+      "url": "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on model provider charges and api usage",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "nous research on hermes agent and model provider costs",
+      "url": "https://hermesagent.com/docs/reference/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on what happens when a scenario runs out of credits",
+      "url": "https://www.make.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make help center on credit use when watch new rows finds no data",
+      "url": "https://help.make.com/how-features-use-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on its free self-hosted community edition",
+      "url": "https://docs.n8n.io/deploy/host-n8n/community-edition-features.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on deep research in gemini apps",
+      "url": "https://support.google.com/gemini/answer/15719111?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on its agent development kit",
+      "url": "https://adk.dev/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crewai on its framework for building agents and workflows",
+      "url": "https://docs.crewai.com/en/introduction",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

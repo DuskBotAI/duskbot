@@ -49,12 +49,14 @@ async def main():
             done[s['id']] = s['hash']
             print(s['id'])
         await browser.close()
-    # pictures of pages that are gone go too
+    # pictures of pages that are gone go too; a planned page may have its picture before its record
     ids = {s['id'] for s in scenes}
+    planned = {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(here, '..', 'planned.json')))['paths']}
+    planned |= {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(here, 'ahead.json')))}
     for f in glob.glob(os.path.join(out, '*.webp')):
         name = os.path.basename(f).rsplit('.', 1)[0].removesuffix('-660')
-        if name not in ids:
+        if name not in ids | planned:
             os.remove(f)
-    json.dump({k: v for k, v in sorted(done.items()) if k in ids}, open(done_file, 'w'), indent=1)
+    json.dump({k: v for k, v in sorted(done.items()) if k in ids | planned}, open(done_file, 'w'), indent=1)
 
 asyncio.run(main())

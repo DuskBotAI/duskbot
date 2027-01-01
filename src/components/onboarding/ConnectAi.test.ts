@@ -319,4 +319,17 @@ describe("connecting an AI on the first screen", () => {
     expect(phone).toMatch(/\.settings-dialog\[data-connect-ai\] \{ width: 100%; max-height: none; \}/);
     expect(phone).toMatch(/\.settings-dialog\[data-connect-ai\] \.settings-close \{ top: calc\(var\(--m-safe-top, env\(safe-area-inset-top\)\)/);
   });
+
+  // the phone's keyboard lies over the page: a key field low on the grid stayed under it with no room to scroll it clear
+  it("makes room for the phone's keyboard and gives the key field, its eye and Save a finger's height", () => {
+    const css = readFileSync(join(import.meta.dirname, "../../styles/settings.css"), "utf8");
+    const phone = css.slice(css.indexOf("@media (max-width: 639.98px)")).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = (selector: string) => phone.match(new RegExp(`${selector.replace(/[[\]().+*]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(rule(".settings-dialog[data-connect-ai] .settings-scroll")).toContain("var(--m-kb, 0px)");
+    expect(rule(".settings-dialog[data-connect-ai] [data-key-input]")).toContain("height: 44px");
+    expect(rule(".settings-dialog[data-connect-ai] [data-key-input] + button")).toContain("height: 44px");
+    expect(rule(".settings-dialog[data-connect-ai] [data-key-save]")).toContain("min-height: 44px");
+    expect(rule(".settings-dialog[data-connect-ai] [data-connect-ai-back]")).toContain("height: 44px");
+    expect(phone, "empty space under Get a key opens no browser").not.toMatch(/\[data-key-row\] a\[target="_blank"\]/);
+  });
 });

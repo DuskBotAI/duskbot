@@ -229,6 +229,7 @@ const dumpEnv = Object.fromEntries(
     "FAKE_ACP_IMAGE_CAPABILITY",
     "FAKE_ACP_DUMP_PROMPT",
     "TEST_POLICY",
+    "GEMINI_CLI_TRUST_WORKSPACE",
     "OPENCODE_API_KEY",
     "OPENCODE_PERMISSION",
     "OPENCODE_DISABLE_AUTOUPDATE",
@@ -344,7 +345,7 @@ if (argv.includes("--login")) {
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         join(dir, "antigravity-oauth-token"),
-        `${JSON.stringify({ token: { access_token: `fake-access-${answer}`, refresh_token: "fake-refresh", expiry: "2099-01-01T00:00:00Z" } })}\n`,
+        `${JSON.stringify({ token: { access_token: `fake-access-${answer}`, refresh_token: "fake-refresh", expiry: "2099-01-01T00:00:00Z" }, ...(process.env.FAKE_ACP_LOGIN_EMAIL ? { id_token_email: process.env.FAKE_ACP_LOGIN_EMAIL } : {}) })}\n`,
         { mode: 0o600 },
       );
     }

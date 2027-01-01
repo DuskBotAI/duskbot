@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
+import { setSidebarAppsHidden, SIDEBAR_APPS_HIDDEN_KEY } from "@/lib/sidebar-preferences";
 import { initialState } from "@/state/store";
 
 const inventory = vi.hoisted(() => ({ services: {} as Record<string, { connected: boolean }> }));
@@ -44,4 +45,29 @@ it("opens the Connect Apps window from the footer's grid button", async () => {
   expect(connectAppsState()).toMatchObject({ open: true, page: { kind: "home" } });
   act(() => { closeConnectApps(); root.unmount(); });
   document.body.innerHTML = "";
+});
+
+it.each([false, true])("hides and restores the Connect apps shortcut (circle: %s)", async (circle) => {
+  const saved = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => saved.set(key, value),
+    removeItem: (key: string) => saved.delete(key),
+  });
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const button = () => container.querySelector('[data-sidebar-nav="apps"]');
+  try {
+    await act(async () => { root.render(createElement(SidebarConnectApps, { circle })); });
+    expect(button()).not.toBeNull();
+    act(() => setSidebarAppsHidden(true));
+    expect(button()).toBeNull();
+    expect(localStorage.getItem(SIDEBAR_APPS_HIDDEN_KEY)).toBe("1");
+    act(() => setSidebarAppsHidden(false));
+    expect(button()).not.toBeNull();
+    expect(localStorage.getItem(SIDEBAR_APPS_HIDDEN_KEY)).toBeNull();
+  } finally {
+    act(() => { root.unmount(); setSidebarAppsHidden(false); });
+    vi.unstubAllGlobals();
+  }
 });

@@ -19,13 +19,14 @@ export function ActivityRun({
 }) {
   const [open, setOpen] = useState(forceOpen);
   const summary = describeRun(messages, toolStepLabel);
+  const row = `run:${messages[0]?.id}`;
   useEffect(() => {
     if (forceOpen) setOpen(true);
   }, [forceOpen]);
   if (open) {
     return (
       <div className="flex flex-col gap-1">
-        <div className="flex min-w-0 justify-start">
+        <div className="flex min-w-0 justify-start" data-row={row}>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -42,7 +43,7 @@ export function ActivityRun({
     );
   }
   return (
-    <div className="flex min-w-0 justify-start">
+    <div className="flex min-w-0 justify-start" data-row={row}>
       <button
         type="button"
         onClick={() => setOpen(true)}

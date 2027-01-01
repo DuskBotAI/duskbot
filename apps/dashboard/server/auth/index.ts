@@ -4,18 +4,19 @@ import { accountIntentPath, cleanAccountIntent, DESKTOP_HOP_PATH, type AccountIn
 import { ARTIFACT_ID } from "../../../../shared/artifacts.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
 import { ACCOUNT_ROUTES as R, cleanPhoneSignInCode, PHONE_SIGN_IN_CODE_LENGTH, PHONE_SIGN_IN_TTL_MS, APP_AUTH_REDIRECT, APP_LANDING_PATH, CSRF_COOKIE, WEBSITE_HOMES, CSRF_HEADER, EMAIL_CODE_DIGITS, EMAIL_CODE_TRIES, EMAIL_CODE_TTL_SECONDS, EMAIL_RESEND_SECONDS, HANDOFF_PAGES, HANDOFF_PLANS, NOTIFICATION_DEFAULTS, OAUTH_PROVIDERS, SESSION_COOKIE } from "../../../../shared/account-api.ts";
-import type { AccountAnswer, AccountErrorCode, AccountView, AppGrant, NotificationPrefs, AppSessionIdentity, HandoffAnswer, OAuthErrorCode, OAuthProvider, PhoneSignInGrant, WebHandoffAnswer, WebsiteHome, WebsiteSetup } from "../../../../shared/account-api.ts";
+import type { AccountAnswer, AccountErrorCode, AccountView, AdminGrantAnswer, AppGrant, NotificationPrefs, AppSessionIdentity, DeviceLookupAnswer, HandoffAnswer, OAuthErrorCode, OAuthProvider, PhoneSignInGrant, WebHandoffAnswer, WebsiteHome, WebsiteSetup } from "../../../../shared/account-api.ts";
 import { generatePairingCode, PAIRING_CODE_ALPHABET } from "../../../../server/sessions.ts";
 import { CHECKOUT_SOURCES } from "../../../../shared/billing-api.ts";
 import { parseUserAvatarChoice } from "../../../../shared/user-avatar.ts";
 import { createAuthStore } from "./store.ts";
-import type { Account, AdminRole, Identity, Session, StoredPhoneCode } from "./store.ts";
+import type { Account, AdminGrant, AdminRole, Identity, Session, StoredPhoneCode } from "./store.ts";
 import { codeMessage, isTestAddress, magicLinkMessage, MailDeliveryError, recoveryMessage } from "./mail.ts";
 import type { Mailer } from "./mail.ts";
 import { emailConfig } from "../email/templates.ts";
 import type { EmailConfig } from "../email/templates.ts";
 import { createProviderRegistry, type ProviderConfigs, type ProviderProfile } from "./providers.ts";
 import { clientIp, rateIp } from "../client-ip.ts";
+import { FRESH_SIGN_IN_MS } from "./fresh.ts";
 import { bestEffort } from "../persistence/backend.ts";
 import { markRoutine } from "../request-trail.ts";
 
@@ -38,6 +39,8 @@ export interface AuthOptions {
   dataDir: string; publicUrl: string; mailer: Mailer; email?: EmailConfig; now?: () => number; fetch?: typeof fetch;
   /** whether an account may open the admin panel, said on GET /v1/me so the page asks the panel only then */
   isAdmin?: (account: Account) => boolean;
+  /** whether an account is a full admin: the only ones who may approve admin access for a tool, asked again when it is used */
+  isOwner?: (account: Account) => boolean;
   /** where the page is served on publicUrl ("/dashboard" when it shares the origin with the site, "" at the root) */
   pageBase?: string;
   /** sign-in emails the service sends an hour across everyone (DUSK_AUTH_MAIL_PER_HOUR, default AUTH_LIMITS.mailPerHour) */
@@ -78,14 +81,20 @@ const messages: Partial<Record<AccountErrorCode, string>> = {
   invalid_request: "Invalid request.", invalid_email: "Enter a valid email address.", wrong_code: "Code is incorrect.", invalid_code: "Code is incorrect.",
   mail_unavailable: "We couldn't send your code just now. Try again in a few minutes, or sign in with Google or Apple.",
   email_undeliverable: "We can't send mail to that address. Check it, or sign in with Google or Apple.",
-  expired: "Sign-in has expired.", rate_limited: "Try again later.", signup_closed: "New accounts are not available.", signed_out: "Sign in to continue.",
+  expired: "Sign-in has expired.", not_admin: "Only a full admin can do this. Sign in with that account.", reauth_required: "Sign in again, then approve within 10 minutes.",
+  direct_sign_in: "This browser was signed in from the app. Sign out, sign in here yourself, then try again.", rate_limited: "Try again later.", signup_closed: "New accounts are not available.", signed_out: "Sign in to continue.",
   csrf: "Refresh the page and try again.", confirm: "Confirm the account to continue.", other_account: "This browser is signed in to another account.", forbidden: "Request is not allowed.", not_found: "Not found.", invalid_token: "Session is invalid.", invalid_grant: "Grant is invalid.",
 };
 const day = 86_400_000, hour = 3_600_000;
+/** how long approved admin access lasts; it is never renewed */
+export const ADMIN_GRANT_MS = 30 * day;
 /** a hop grant only has to survive one redirect to 127.0.0.1 and one request back */
 const HOP_GRANT_MS = 120_000;
+/** wrong approval codes an admin sign-in takes before it is denied */
+const APPROVAL_TRIES = 5;
 const random = () => randomBytes(32).toString("base64url");
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const SESSION_SWEEP_MS = 5_000;
 const opaque = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 const controls = (value: string) => [...value].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 const label = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max && !controls(value);
@@ -100,7 +109,9 @@ interface DeviceAuthorization { userCode: string; device: DeviceInfo; expiresAt:
    *  the address it asked from */
   loopback?: number; emailed?: true; network?: string; v6?: true;
   /** the one-time hop grant: only its hash, bound to this sign-in and the account that asked for it */
-  hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true }
+  hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true;
+  /** asks for admin access instead of an app session; the hmac of the code only the tool shows, and the wrong ones typed */
+  scope?: "admin"; approvalHash?: string; wrongCodes?: number }
 interface AppFlow { challenge: string; state: string; landing?: true; expiresAt: number }
 interface OAuthState { provider: OAuthProvider; nonce: string; verifier: string; bindingHash: string; next: string; linkAccount: string | null; linkSession: string | null; appFlow?: string; expiresAt: number }
 interface PendingIdentity { provider: OAuthProvider; profile: ProviderProfile; next: string; appFlow?: string; bindingHash: string; expiresAt: number }
@@ -143,6 +154,7 @@ export function createAuth(options: AuthOptions) {
   const signedInHooks: Array<(account: Account) => void> = [];
   const sessionHooks: Array<(session: Session) => void> = [];
   const appSeenHooks: Array<(session: Session) => void> = [];
+  const adminGrantHooks: Array<(event: "approve" | "revoke", grant: Pick<AdminGrant, "id" | "accountId" | "name">) => void> = [];
   const hmac = (value: string) => createHmac("sha256", store.secret).update(value).digest("base64url");
   const sealKey = createHash("sha256").update(`provider-token:${store.secret}`).digest();
   function seal(value: string) {
@@ -175,6 +187,15 @@ export function createAuth(options: AuthOptions) {
       try { await provider.revoke!(grant.token, grant.clientId); } catch { console.error(`Revoking a ${identity.provider} sign-in failed.`); }
     }));
   }
+  const adminGrants = () => state.adminGrants ?? [];
+  function dropAdminGrants(drop: (grant: AdminGrant) => boolean) {
+    const kept = adminGrants().filter(item => !drop(item));
+    if (kept.length !== adminGrants().length) { state.adminGrants = kept; store.changed(); }
+  }
+  function revokeAdminGrant(grant: AdminGrant) {
+    dropAdminGrants(item => item === grant);
+    for (const hook of adminGrantHooks) hook("revoke", grant);
+  }
   const csrfFor = (session: Session) => hmac(session.tokenHash);
   const fail = (status: number, code: AccountErrorCode, fields?: Record<string, unknown>): never => { throw new AuthError(status, code, fields); };
   const account = (id: string) => state.accounts.find(item => item.id === id) ?? null;
@@ -185,6 +206,7 @@ export function createAuth(options: AuthOptions) {
     if (error instanceof MailDeliveryError && (error.status === 400 || error.status === 422)) return fail(400, "email_undeliverable");
     return fail(503, "mail_unavailable");
   }
+  let sessionsSweptAt = -Infinity;
   function sweep() {
     const time = now();
     for (const [key, item] of oauthStates) if (item.expiresAt + 600_000 <= time) oauthStates.delete(key);
@@ -200,11 +222,13 @@ export function createAuth(options: AuthOptions) {
     for (const [key, item] of devices) if (item.expiresAt <= time) { expiredDevices.set(key, item.expiresAt + hour); devices.delete(key); }
     for (const [key, until] of expiredDevices) if (until <= time) expiredDevices.delete(key);
     for (const [key, item] of limits) if (item.until <= time) limits.delete(key);
+    dropAdminGrants(item => item.expiresAt <= time);
     for (const [key, timeSent] of sentAt) if (timeSent + EMAIL_RESEND_SECONDS * 1000 <= time) sentAt.delete(key);
-    dropSessions(item => item.expiresAt <= time);
+    if (time < sessionsSweptAt || time - sessionsSweptAt >= SESSION_SWEEP_MS) { sessionsSweptAt = time; dropSessions(item => item.expiresAt <= time); }
   }
   /** removes sessions, and with them every handoff web session whose app session is gone (security: no orphan outlives it) */
   function dropSessions(drop: (session: Session) => boolean) {
+    if (!state.sessions.some(drop)) return;
     const gone = new Set(state.sessions.filter(drop).map(item => item.id));
     const sessions = state.sessions.filter(item => !gone.has(item.id));
     const live = new Set(sessions.map(item => item.id));
@@ -219,12 +243,31 @@ export function createAuth(options: AuthOptions) {
     limits.set(key, item);
     if (++item.count > max) { if (item.count === max + 1) onFull?.(); fail(429, "rate_limited"); }
   }
+  // sessions change only by push or by a new array, so an index rebuilt on either is never stale
+  let byToken = new Map<string, Session>(), byId = new Map<string, Session>(), indexed: Session[] | null = null, indexedLength = -1;
+  function indexSessions() {
+    if (indexed === state.sessions && indexedLength === state.sessions.length) return;
+    byToken = new Map(state.sessions.map(item => [item.tokenHash, item]));
+    byId = new Map(state.sessions.map(item => [item.id, item]));
+    indexed = state.sessions; indexedLength = state.sessions.length;
+  }
+  /** security: an expired session, or a handoff session whose app session expired, never authenticates, even before the
+   *  sweep removes it */
+  function alive(session: Session, time: number) {
+    if (session.expiresAt <= time) return false;
+    if (!session.parentId) return true;
+    indexSessions();
+    const parent = byId.get(session.parentId);
+    return !!parent && parent.expiresAt > time;
+  }
+  function sessionByToken(tokenHash: string) { indexSessions(); return byToken.get(tokenHash); }
   function lookup(token: string, web: boolean) {
     sweep();
-    const tokenHash = hash(token);
-    const session = state.sessions.find(item => item.tokenHash === tokenHash && (item.kind === "web") === web);
-    const owner = session && account(session.accountId);
-    return session && owner ? { account: owner, session } : null;
+    const session = sessionByToken(hash(token)), time = now();
+    if (!session || (session.kind === "web") !== web) return null;
+    if (!alive(session, time)) { dropSessions(item => item === session || item.expiresAt <= time); return null; }
+    const owner = account(session.accountId);
+    return owner ? { account: owner, session } : null;
   }
   function webSession(req: IncomingMessage) {
     const token = req.headers.cookie?.split(";").map(item => item.trim()).find(item => item.startsWith(`${SESSION_COOKIE}=`))?.slice(SESSION_COOKIE.length + 1);
@@ -238,6 +281,27 @@ export function createAuth(options: AuthOptions) {
       if (typeof csrf !== "string" || !opaque(csrf) || !timingSafeEqual(Buffer.from(csrf), Buffer.from(csrfFor(found.session)))) fail(403, "csrf");
     }
     return found.account;
+  }
+  const bearsAdminGrant = (req: IncomingMessage) => (req.headers.authorization ?? "").startsWith("Bearer oma_");
+  /** the grant an admin tool's bearer names, while it lasts */
+  function adminGrant(req: IncomingMessage) {
+    const bearer = req.headers.authorization;
+    if (!bearer || !/^Bearer oma_[A-Za-z0-9_-]{43}$/.test(bearer)) return null;
+    const tokenHash = hash(bearer.slice(7)), grant = adminGrants().find(item => item.tokenHash === tokenHash);
+    if (!grant || grant.expiresAt <= now()) return null;
+    const owner = account(grant.accountId);
+    return owner ? { account: owner, grant } : null;
+  }
+  /** who calls an admin route. security: an admin grant's bearer stands alone (a browser never attaches it, so it needs no CSRF
+   *  token) and any cookie beside it is ignored; everything else goes through requireWeb unchanged. a grant whose account is no full admin any more
+   *  ends for good. the caller checks the role */
+  function requireAdminCaller(req: IncomingMessage, { mutation }: { mutation: boolean }): { account: Account; tool: boolean } {
+    if (!bearsAdminGrant(req)) return { account: requireWeb(req, { mutation }), tool: false };
+    const found = adminGrant(req);
+    if (!found) return fail(401, "invalid_token");
+    if (!options.isOwner?.(found.account)) { revokeAdminGrant(found.grant); return fail(403, "not_admin"); }
+    if (now() - found.grant.lastSeenAt >= 60_000) { found.grant.lastSeenAt = now(); bestEffort(() => store.changedRow("adminGrants", found.grant)); }
+    return { account: found.account, tool: true };
   }
   function appSession(req: IncomingMessage) {
     const bearer = req.headers.authorization;
@@ -260,7 +324,8 @@ export function createAuth(options: AuthOptions) {
   }
   function accountAnswer(owner: Account, current: string | undefined): AccountAnswer {
     return { notifications: notificationsOf(owner), onboarded: owner.onboardedAt !== undefined, account: view(owner), identities: state.identities.filter(item => item.accountId === owner.id).map(({ provider, email, label, addedAt }) => ({ provider, email, label, addedAt })),
-      sessions: state.sessions.filter(item => item.accountId === owner.id).sort((a, b) => b.createdAt - a.createdAt).map(({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt }) =>
+      sessions: [...state.sessions.filter(item => item.accountId === owner.id && alive(item, now())),
+        ...adminGrants().filter(item => item.accountId === owner.id && item.expiresAt > now()).map(item => ({ ...item, kind: "desktop" as const, name: `Admin access: ${item.name}`, appVersion: null }))].sort((a, b) => b.createdAt - a.createdAt).map(({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt }) =>
         ({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt, current: id === current })) };
   }
   function cookies(res: ServerResponse, token = "", csrf = "") {
@@ -445,11 +510,18 @@ export function createAuth(options: AuthOptions) {
     // the desktop app: a page of ours that opens the app and says so, never the provider's page left up in the browser
     return flow.landing ? `${pageBase}${APP_LANDING_PATH}#${query}` : `${APP_AUTH_REDIRECT}?${query}`;
   }
+  /** security: a browser an app signed in can't add a way to sign in: whoever holds the app session could add their own provider account
+   *  and come back through it as a direct sign-in. `switch` keeps the page from moving a signed-in browser on before it reads why */
+  function linkRefused(res: ServerResponse, next: string) {
+    oauthCookie(res);
+    redirect(res, `${pageBase}/sign-in?${new URLSearchParams({ error: "direct_sign_in" satisfies AccountErrorCode, switch: "1", next })}`);
+  }
   function oauthStart(req: IncomingMessage, res: ServerResponse, url: URL, id: string, flowId?: string) {
     const next = nextPath(url.searchParams.get("next")), provider = providers.get(id as OAuthProvider);
     if (!provider) return oauthError(res, "provider_unavailable", next, flowId);
     const link = url.searchParams.get("link") === "1" ? webSession(req) : null;
     if (url.searchParams.get("link") === "1" && !link) return oauthError(res, "oauth_failed", next, flowId);
+    if (link?.session.parentId) return linkRefused(res, next);
     const existing = binding(req), cookie = opaque(existing) ? existing : random();
     const key = random(), nonce = random(), verifier = id === "apple" ? "" : random();
     oauthStates.set(hash(key), { provider: provider.id, nonce, verifier, bindingHash: hash(cookie), next, linkAccount: link?.account.id ?? null,
@@ -484,7 +556,9 @@ export function createAuth(options: AuthOptions) {
       let owner: Account | null | undefined, created = false;
       if (item.linkAccount) {
         owner = account(item.linkAccount);
-        if (!owner || !state.sessions.some(session => session.id === item!.linkSession && session.accountId === owner!.id && session.expiresAt > now())) throw new Error();
+        const from = state.sessions.find(session => session.id === item!.linkSession && session.accountId === owner?.id && alive(session, now()));
+        if (!owner || !from) throw new Error();
+        if (from.parentId) return linkRefused(res, item.next);
         if (existing && existing.accountId !== owner.id) return oauthError(res, "identity_taken", item.next, item.appFlow);
       } else if (existing) { owner = account(existing.accountId); if (!owner) throw new Error(); }
       else if (profile.email) owner = state.accounts.find(owner => owner.email === profile.email);
@@ -545,7 +619,7 @@ export function createAuth(options: AuthOptions) {
     return appGrant(owner, device);
   }
   const liveAppSession = (grant: { accountId: string; sessionId: string }) =>
-    state.sessions.find(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.kind !== "web" && item.expiresAt > now()) ?? null;
+    state.sessions.find(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.kind !== "web" && alive(item, now())) ?? null;
   function issueHandoff(found: { account: Account; session: Session }, data: Record<string, unknown>): WebHandoffAnswer {
     const page = typeof data.next === "string" && Object.hasOwn(HANDOFF_PAGES, data.next) ? data.next as keyof typeof HANDOFF_PAGES : null;
     const plans = page === "plans", workspace = page === "workspace", artifacts = page === "artifacts";
@@ -643,6 +717,7 @@ export function createAuth(options: AuthOptions) {
     for (const hook of deletedHooks) { try { await hook(owner.id, owner.email); } catch { console.error("Account deletion cleanup failed."); } }
   }
   function removeSessions(accountId: string) {
+    for (const grant of adminGrants().filter(item => item.accountId === accountId)) revokeAdminGrant(grant);
     dropSessions(item => item.accountId === accountId);
     for (const [key, item] of handoffs) if (item.accountId === accountId) handoffs.delete(key);
     for (const [key, code] of appCodes) if (code.accountId === accountId) appCodes.delete(key);
@@ -659,6 +734,34 @@ export function createAuth(options: AuthOptions) {
       console.log(`desktop sign-up ${owner.id} from ${device.device.platform} ${device.device.appVersion ?? "dev"}`);
     }
     saveDevices();
+  }
+  /** security: admin access is given only by a full admin's own click, saying the scope back (a page that never showed it can't),
+   *  in a browser they signed in to themselves within FRESH_SIGN_IN_MS, with the code only the tool shows, so a link someone sends is
+   *  never enough. a browser signed in by an app's handoff is refused: an app session could open one by itself and turn into an admin */
+  function approveAdmin(req: IncomingMessage, device: DeviceAuthorization, owner: Account, data: Record<string, unknown>) {
+    if (data.scope !== "admin") fail(403, "forbidden");
+    if (!options.isOwner?.(owner)) fail(403, "not_admin");
+    const session = webSession(req)?.session;
+    if (!session || session.parentId) return fail(403, "direct_sign_in");
+    if (now() - session.createdAt > FRESH_SIGN_IN_MS) fail(403, "reauth_required");
+    const typed = typeof data.approvalCode === "string" ? data.approvalCode.replace(/[\s-]/g, "").toUpperCase() : "";
+    if (!device.approvalHash || !equal(hmac(`approve:${device.userCode}:${typed}`), device.approvalHash)) {
+      device.wrongCodes = (device.wrongCodes ?? 0) + 1;
+      if (device.wrongCodes >= APPROVAL_TRIES) { device.accountId = owner.id; device.denied = true; }
+      saveDevices();
+      fail(400, "wrong_code");
+    }
+    device.accountId = owner.id;
+    saveDevices();
+  }
+  function issueAdminGrant(device: DeviceAuthorization, owner: Account): AdminGrantAnswer {
+    if (!options.isOwner?.(owner)) return fail(400, "access_denied");
+    const token = `oma_${random()}`, time = now();
+    const grant: AdminGrant = { id: `adm_${randomBytes(16).toString("base64url")}`, accountId: owner.id, tokenHash: hash(token), name: device.device.name, platform: device.device.platform, createdAt: time, lastSeenAt: time, expiresAt: time + ADMIN_GRANT_MS };
+    state.adminGrants = [...adminGrants(), grant];
+    store.changed();
+    for (const hook of adminGrantHooks) hook("approve", grant);
+    return { scope: "admin", accessToken: token, expiresAt: grant.expiresAt, grantId: grant.id, email: owner.email };
   }
   /** once per sign-in: why the approve page showed instead of the same-machine hop */
   function noteFallback(device: DeviceAuthorization, why: string) {
@@ -680,7 +783,7 @@ export function createAuth(options: AuthOptions) {
   async function handle(req: IncomingMessage, res: ServerResponse, url: URL, helpers: BodyHelpers): Promise<boolean> {
     const path = url.pathname, method = req.method ?? "GET", cors = isAppCorsRoute(path);
     const routes: string[] = [R.providers, R.emailStart, R.emailVerify, R.signOut, R.me, R.account, R.notifications, R.onboarded, R.signOutEverywhere, R.deleteAccount, R.deviceLookup, R.deviceApprove, R.deviceDeny, R.deviceHop,
-      R.appEmailStart, R.appEmailVerify, R.appAppleSignIn, R.desktopAuthorize, R.desktopToken, R.appSession, R.appAvatar, R.enrollGrant, R.webHandoff, R.handoffRedeem, R.appToken, R.appStart, R.appDeleteAccount, R.phoneSignIn, R.appPhoneSignIn];
+      R.appEmailStart, R.appEmailVerify, R.appAppleSignIn, R.desktopAuthorize, R.desktopToken, R.appSession, R.appAvatar, R.enrollGrant, R.webHandoff, R.handoffRedeem, R.appToken, R.appStart, R.appDeleteAccount, R.phoneSignIn, R.appPhoneSignIn, R.adminGrant];
     if (!routes.includes(path) && !path.startsWith("/v1/auth/oauth/") && !path.startsWith("/v1/account/identities/") && !path.startsWith("/v1/account/sessions/") && !cors) return false;
     res.setHeader("cache-control", "no-store");
     if (cors) {
@@ -766,6 +869,8 @@ export function createAuth(options: AuthOptions) {
         json(accountAnswer(owner, webSession(req)?.session.id));
       } else if (method === "DELETE" && path.startsWith("/v1/account/sessions/")) {
         const owner = requireWeb(req, { mutation: true }), id = decodeURIComponent(path.slice("/v1/account/sessions/".length));
+        const access = adminGrants().find(item => item.accountId === owner.id && item.id === id);
+        if (access) { revokeAdminGrant(access); json({ ok: true }); return true; }
         const session = state.sessions.find(item => item.accountId === owner.id && item.id === id);
         if (!session) fail(404, "not_found");
         dropSessions(item => item === session); json({ ok: true });
@@ -790,6 +895,12 @@ export function createAuth(options: AuthOptions) {
         // or have the sign-in mail sent, so a sign-in that only happened after the code was made proves nothing
         const session = webSession(req)?.session;
         const created = Boolean(session && !session.parentId && device.createdAt !== undefined && session.createdAt > device.createdAt && viewer.createdAt > device.createdAt);
+        if (device.scope === "admin") {
+          const here = ip(req), network = hmac(here) === device.network ? null : here.includes(":") === Boolean(device.v6) ? "other" as const : "unknown" as const;
+          const reauth = !session || !!session.parentId || now() - session.createdAt > FRESH_SIGN_IN_MS;
+          json({ scope: "admin", ...(network ? { network } : {}), ...(reauth ? { reauth } : {}), device: { name: device.device.name, platform: device.device.platform }, userCode: device.userCode, expiresAt: device.expiresAt } satisfies DeviceLookupAnswer);
+          return true;
+        }
         const hop = hopFor(device, req);
         json({ ...(created ? { created } : {}), device: { name: device.device.name, platform: device.device.platform }, userCode: device.userCode, expiresAt: device.expiresAt, ...(device.intent ? { intent: device.intent, next: accountIntentPath(device.intent) } : {}), ...(hop ? { hop } : {}) });
       } else if (method === "POST" && (path === R.deviceApprove || path === R.deviceDeny)) {
@@ -797,12 +908,13 @@ export function createAuth(options: AuthOptions) {
         const device = [...devices.values()].find(item => item.userCode === data.userCode && !item.accountId && !item.denied);
         if (!device) return fail(404, "not_found");
         if (path === R.deviceDeny) { device.accountId = owner.id; device.denied = true; delete device.hop; saveDevices(); }
+        else if (device.scope === "admin") approveAdmin(req, device, owner, data);
         else approveDevice(device, owner);
         json({ ok: true });
       } else if (method === "POST" && path === R.deviceHop) {
         const owner = requireWeb(req, { mutation: true });
         const device = typeof data.userCode === "string" ? [...devices.values()].find(item => item.userCode === data.userCode && !item.accountId && !item.denied) : undefined;
-        if (!device) return fail(404, "not_found");
+        if (!device || device.scope === "admin") return fail(404, "not_found");
         if (data.skipped !== undefined) {
           if (data.skipped !== "mobile" && data.skipped !== "failed") return fail(400, "invalid_request");
           noteFallback(device, data.skipped === "mobile" ? "a phone opened the link" : "the app did not take the hop"); json({ ok: true }); return true;
@@ -825,6 +937,7 @@ export function createAuth(options: AuthOptions) {
         let userCode: string;
         do { const chars = Array.from({ length: 10 }, () => alphabet[randomInt(alphabet.length)]).join(""); userCode = `${chars.slice(0, 5)}-${chars.slice(5)}`; }
         while ([...devices.values()].some(item => item.userCode === userCode));
+        const approvalCode = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
         const deviceCode = random();
         // what the app was doing (shared/account-api.ts AccountIntent): bound to this sign-in, so the website trusts it, not the URL
         const intent = data.intent === undefined ? null : cleanAccountIntent(data.intent);
@@ -832,13 +945,17 @@ export function createAuth(options: AuthOptions) {
         if (data.email !== undefined && typeof data.email !== "string") return fail(400, "invalid_request");
         const loopback = Number.isSafeInteger(data.loopbackPort) && (data.loopbackPort as number) >= 1024 && (data.loopbackPort as number) <= 65535 ? data.loopbackPort as number : undefined;
         if (data.loopbackPort !== undefined && loopback === undefined) return fail(400, "invalid_request");
+        const admin = data.scope === "admin";
+        // an admin code has one way through, the approve page: no hop, no emailed link, no app step
+        if (data.scope !== undefined && (!admin || loopback !== undefined || intent || data.email !== undefined)) return fail(400, "invalid_request");
         devices.set(hash(deviceCode), { userCode, device, expiresAt: now() + 900_000, interval: 5, lastPollAt: null, accountId: null, denied: false, createdAt: now(), ...(intent ? { intent } : {}),
+          ...(admin ? { scope: "admin" as const, approvalHash: hmac(`approve:${userCode}:${approvalCode}`), network: hmac(ip(req)), ...(ip(req).includes(":") ? { v6: true as const } : {}) } : {}),
           ...(loopback ? { loopback, network: hmac(ip(req)), ...(ip(req).includes(":") ? { v6: true as const } : {}), ...(typeof data.email === "string" ? { emailed: true as const } : {}) } : {}) });
         // an email instead of a browser: the magic link opens the website at this sign-in, and the app keeps polling
         if (typeof data.email === "string") {
           try { await start(req, { email: data.email }, false, `/cloud/desktop?code=${userCode}`); } catch (error) { devices.delete(hash(deviceCode)); throw error; }
         }
-        json({ cloudContractVersion: 1, deviceCode, userCode, verificationUri: `${pages}/cloud/desktop`, verificationUriComplete: `${pages}/cloud/desktop?code=${userCode}`, expiresIn: 900, interval: 5 });
+        json({ cloudContractVersion: 1, ...(admin ? { scope: "admin", approvalCode } : {}), deviceCode, userCode, verificationUri: `${pages}/cloud/desktop`, verificationUriComplete: `${pages}/cloud/desktop?code=${userCode}`, expiresIn: 900, interval: 5 });
       } else if (method === "POST" && path === R.desktopToken) {
         const key = opaque(data.deviceCode) ? hash(data.deviceCode) : "", device = devices.get(key);
         if (!device) return fail(400, expiredDevices.has(key) ? "expired_token" : "invalid_grant");
@@ -863,9 +980,14 @@ export function createAuth(options: AuthOptions) {
         const owner = account(device.accountId);
         devices.delete(key);
         if (!owner) return fail(400, "invalid_grant");
+        if (device.scope === "admin") { json(issueAdminGrant(device, owner)); return true; }
         for (const hook of signedInHooks) hook(owner);
         const madeHere = Boolean(owner.signedUpFrom && device.createdAt !== undefined && owner.signedUpFrom.at >= device.createdAt);
         json(appGrant(owner, device.device, { onboard: !madeHere || options.websiteFirstSteps === false }));
+      } else if (method === "DELETE" && path === R.adminGrant) {
+        const found = adminGrant(req);
+        if (!found) return fail(401, "invalid_token");
+        revokeAdminGrant(found.grant); json({ ok: true });
       } else if ((method === "GET" || method === "DELETE") && path === R.appSession) {
         const found = appSession(req);
         if (!found) return fail(401, "invalid_token");
@@ -873,7 +995,7 @@ export function createAuth(options: AuthOptions) {
         else {
           let extra: Record<string, unknown> = { entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 0 } };
           for (const extension of extensions) extra = { ...extra, ...await extension(found.account.id) };
-          if (!state.sessions.includes(found.session)) return fail(401, "invalid_token");
+          if (sessionByToken(found.session.tokenHash) !== found.session) return fail(401, "invalid_token");
           const websiteSetup: WebsiteSetup | undefined = found.account.onboardedAt === undefined ? "open" : found.account.onboardedHome;
           json({ ...extra, ...identity(found.account, found.session), handoffUrl: `${pages}/handoff`, ...(websiteSetup ? { websiteSetup } : {}) });
         }
@@ -912,7 +1034,11 @@ export function createAuth(options: AuthOptions) {
     return true;
   }
   return {
-    handle, webSession, requireWeb, appSession, account,
+    handle, webSession, requireWeb, requireAdminCaller, appSession, account,
+    /** the admin grant a request comes with, live or not worth telling apart from none */
+    adminGrantId: (req: IncomingMessage) => adminGrant(req)?.grant.id ?? null,
+    /** ends the grants of accounts that are no full admins any more, so adding one back later never wakes an old token */
+    dropStaleAdminGrants() { for (const grant of adminGrants()) { const owner = account(grant.accountId); if (!owner || !options.isOwner?.(owner)) revokeAdminGrant(grant); } },
     /** before launch: whether a desktop sign-in code or an emailed link's attempt is live, so its page may open */
     prelaunchLive: {
       device: (code: string) => [...devices.values()].some(item => item.userCode === code && item.expiresAt > now() && !item.denied),
@@ -920,6 +1046,8 @@ export function createAuth(options: AuthOptions) {
     },
     /** whether an optional email may go to this account; required mail (billing, security, deletion) never asks */
     wantsEmail: (accountId: string, kind: keyof NotificationPrefs) => { const owner = account(accountId); return owner !== null && notificationsOf(owner)[kind]; },
+    /** a key for one other use, made from the service's secret and never equal to a key used here */
+    derivedKey: (use: string) => createHmac("sha256", store.secret).update(`derived-key\n${use}`).digest(),
     accountByEmail: (email: string) => state.accounts.find(item => item.email === email) ?? null,
     /** a test harness's reset (preview only, see app.ts): the same deletion the person's own Delete account runs */
     async deleteByEmail(email: string, options: { endBilling?: boolean } = {}): Promise<boolean> { const owner = state.accounts.find(item => item.email === cleanEmail(email)); if (!owner) return false; await deleteAccount(owner, { email: owner.email, ...(options.endBilling ? { cancelBilling: true, destroyDesktopsNow: true } : {}) }); return true; },
@@ -943,16 +1071,19 @@ export function createAuth(options: AuthOptions) {
     onSignedIn(fn: (account: Account) => void) { signedInHooks.push(fn); },
     /** every new session, web or app, after it is stored */
     onSessionCreated(fn: (session: Session) => void) { sessionHooks.push(fn); },
+    /** admin access a tool was given, or lost by its owner's hand */
+    onAdminGrant(fn: (event: "approve" | "revoke", grant: Pick<AdminGrant, "id" | "accountId" | "name">) => void) { adminGrantHooks.push(fn); },
     /** an app's bearer session was used (its periodic session refresh is the heartbeat) */
     onAppSeen(fn: (session: Session) => void) { appSeenHooks.push(fn); },
     /** the operator's read of every account, identity and session; callers never change them */
+    sessionLive(sessionId: string, accountId: string) { indexSessions(); const session = byId.get(sessionId); return !!session && session.accountId === accountId && alive(session, now()); },
     directory: (): { readonly accounts: readonly Account[]; readonly identities: readonly Identity[]; readonly sessions: readonly Session[] } => state,
     consumeEnrollGrant(token: string) {
       sweep();
       const key = hash(token), grant = grants.get(key);
       grants.delete(key);
       // a grant dies with the app session that asked for it (signed out, revoked, everywhere)
-      return grant && account(grant.accountId) && state.sessions.some(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.expiresAt > now()) ? grant.accountId : null;
+      return grant && account(grant.accountId) && state.sessions.some(item => item.id === grant.sessionId && item.accountId === grant.accountId && alive(item, now())) ? grant.accountId : null;
     },
     close() { clearInterval(timer); store.close(); },
   };

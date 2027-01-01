@@ -24,9 +24,8 @@
   ],
   "connectors": [],
   "related": [
-    "/glossary/computer-use-agent",
-    "/glossary/prompt-injection",
-    "/ai-agent-that-controls-your-computer"
+    "/ai-agent-that-controls-your-computer",
+    "/guides/is-it-safe-to-let-ai-control-your-computer"
   ],
   "art": {
     "props": [

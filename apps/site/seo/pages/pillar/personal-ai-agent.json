@@ -1,25 +1,25 @@
 {
   "path": "/personal-ai-agent",
   "type": "pillar",
-  "title": "Personal AI agent apps: how to pick one that fits your day",
+  "title": "What is a personal AI agent? 7 apps compared by task and price",
   "nav": "personal ai agent",
-  "h1": "a personal ai agent that fits your actual day",
-  "description": "What a personal AI agent app does, four kinds worth comparing, where each one runs and the full bill, plus a small first job to try before you commit.",
+  "h1": "what is a personal ai agent, and which app should i use?",
+  "description": "Compare 7 personal AI agent apps by task, price and what runs while your laptop sleeps. Find out when your ChatGPT or Claude plan is enough.",
   "keyword": "personal ai agent",
   "keywords": [
+    "personal ai agent",
     "personal ai agent app",
+    "best personal ai agent",
+    "ai personal agent",
     "personal ai agent free",
-    "best ai agents for personal use",
-    "ai personal assistant app",
-    "what is a personal ai agent",
-    "best personal ai agent"
+    "what is a personal ai agent"
   ],
-  "answer": "**a personal ai agent is an assistant that keeps an ongoing job for you, with memory, app access and repeat work.** stop reintroducing the same project every time you need a hand. choose where you talk, what it may reach and whether it must work with your laptop off. dusk gives each bot its own chats and memory. a texting service, cloud task agent or workflow builder may fit better.",
-  "updated": "2026-11-27",
+  "answer": "a personal ai agent remembers your preferences and carries out tasks in your apps. ask it once to compare your train ticket with your calendar every morning. we make dusk bot for people who want separate bots using their existing chatgpt or claude plan. personal use costs $0 on your computer. the bots stop when it sleeps.[^9][^10] choose poke for whatsapp or imessage.[^1][^2] grok bot includes ai and a cloud computer from $30 a month.[^3][^4]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "personal",
@@ -29,10 +29,10 @@
   ],
   "connectors": [],
   "related": [
-    "/alternatives/poke",
-    "/alternatives/manus",
-    "/alternatives/n8n",
-    "/claude-code-from-your-phone"
+    "/guides/grok-bot-pricing",
+    "/alternatives/ai-assistant-you-text",
+    "/guides/self-hosted-ai-agent",
+    "/agents-when-laptop-closed"
   ],
   "art": {
     "props": [
@@ -41,21 +41,35 @@
     ],
     "bubble": "what fits you?"
   },
-  "og_line": "choose around a job, not a promise.",
+  "og_line": "what runs before you open your laptop.",
   "table": {
-    "h": "four kinds to put on your shortlist",
-    "intro": "**choose the kind of help you will come back to tomorrow.** competitor details are as of 12 november 2026. start with where you talk and who keeps the work running.",
+    "h": "how much does a personal ai agent app cost?",
+    "intro": "**a daily digest can cost $0 in chatgpt.** the free plan gives you a time window like “morning”. on an eligible paid plan, you can choose 7am. the task can still start up to five minutes early or late. allow time for the work itself.[^6]\n\nmonthly prices as of 28 december 2026.",
     "cols": [
-      "approach",
-      "example and fit",
-      "question to settle"
+      "app",
+      "choose it for",
+      "monthly cost",
+      "works while your laptop sleeps?"
     ],
     "rows": [
       {
-        "label": "bots you keep in a desktop app",
+        "label": "chatgpt scheduled tasks",
         "cells": [
-          "dusk bot: named bots with jobs, chats and memory; local, cloud or your server",
-          "do you want to manage several distinct helpers?"
+          "a [daily digest](/guides/chatgpt-scheduled-tasks)",
+          "$0 for 3 active tasks, each up to once a day",
+          "yes on web and mobile. local tasks need your computer"
+        ],
+        "src": [
+          6,
+          16
+        ]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "texting in apple messages, whatsapp, telegram or rcs",
+          "$0, pro $19 or ultra $199. ai included",
+          "yes, in the cloud[^17]"
         ],
         "src": [
           1,
@@ -63,209 +77,232 @@
         ]
       },
       {
-        "label": "an assistant in a messaging channel",
+        "label": "claude cowork",
         "cells": [
-          "poke: apple messages, telegram, whatsapp and rcs",
-          "is talking through an existing messaging channel your main need?"
+          "turning research into a document, spreadsheet or slide deck",
+          "from $20 with claude pro",
+          "yes, unless it needs local files, your browser or your screen"
         ],
         "src": [
-          3
+          5,
+          13
         ]
       },
       {
-        "label": "a cloud agent for finished tasks",
+        "label": "grok bot",
         "cells": [
-          "manus: tasks on its cloud computers, including research and slides",
-          "are you mainly buying help producing a particular result?"
+          "ai and a cloud computer without server setup",
+          "from $30 on [the x subscription’s premium plan](/guides/grok-bot-pricing)",
+          "yes, even with your phone off"
         ],
         "src": [
+          3,
           4
         ]
       },
       {
-        "label": "a visual workflow builder",
+        "label": "dusk bot",
         "cells": [
-          "n8n: a canvas for agents and multi-step workflows, self-hosted or cloud",
-          "do you want to build and maintain the process yourself?"
+          "bots with different jobs. each has its own memory and your choice of ai",
+          "$0 on your computer for personal use, $20 on dusk cloud plus",
+          "yes on dusk cloud or [your own server](/docs/your-own-server)"
         ],
         "src": [
-          5
+          9,
+          10
+        ]
+      },
+      {
+        "label": "openclaw",
+        "cells": [
+          "a [self-hosted assistant](/guides/self-hosted-ai-agent) in your chat apps",
+          "$0 for the software. you pay for ai and any server",
+          "only if it runs on another computer that stays awake"
+        ],
+        "src": [
+          7,
+          14
+        ]
+      },
+      {
+        "label": "n8n",
+        "cells": [
+          "mapping out a workflow step by step",
+          "$0 for personal use on your server. cloud starter €20, billed yearly",
+          "yes on n8n cloud or your server"
+        ],
+        "src": [
+          8,
+          15
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "start with this week’s annoying job",
-      "md": "**give it the annoying job you already understand.** choose material you can hand over and an answer you can judge:\n\n- compare two documents\n- prepare questions before an appointment\n- review notes for a small project\n\nthen ask what would make the next attempt easier: memory, app access, repetition or work while you are away. a single question may need no ongoing agent.\n\ntry the same task across products. compare what each missed and how much context you had to repeat. your real mess tells you more than a polished demo."
+      "h": "how is a personal ai agent different from a chatbot?",
+      "md": "**use a chatbot to plan a trip and an agent to watch for changes after you book.**\n\ntry a journey you’ve rebooked. in dusk bot, choose **Connect apps**. give your travel bot read-only access to gmail and google calendar.[^20]\n\n```text\nfind my latest train ticket to [destination] for [date].\nquote the departure time and tell me which email it came from.\nshow the time on my calendar beside it. if either is missing, say so.\ndon’t change anything.\n```\n\nthe old ticket and your calendar can agree and both be wrong. if the bot quotes the replacement, ask it to repeat the comparison each morning until you leave.[^18]"
     },
     {
-      "h": "what makes it an agent, not a chatbot",
-      "md": "**an agent keeps the job between conversations.** a chatbot answers the question in front of it. a personal agent carries on:\n\n- **memory:** it keeps what you tell it and facts it notices in your messages.[^7]\n- **app access:** it reads and drafts in apps you connect, and asks before sending unless you set a daily amount.[^8]\n- **repeat work:** it runs a routine on a schedule or when an app event arrives.[^13]\n- **a computer of its own:** some get a browser and desktop separate from yours.[^14]\n\nyou may not need all four. a weekly summary needs repeat work and app access, not a computer."
+      "h": "will i get a 7am reminder if my laptop is asleep?",
+      "md": "**dusk bot can’t run a 7am routine on a sleeping laptop.** it catches up once if the routine is less than 12 hours late. reopen the app at 9am and it runs. wait until 8pm and it skips that run.[^18]\n\nfor an 8am train, set an alarm on your phone. [run the ticket comparison elsewhere](/agents-when-laptop-closed). dusk cloud wakes up for it.[^18]"
     },
     {
-      "h": "choose a conversation you will return to",
-      "md": "**pick somewhere you will remember to text it.** [poke](/alternatives/poke) supports apple messages, telegram, whatsapp and rcs. it fits if your existing chat app is where you want the helper.[^3]\n\ndusk has desktop chats and its own phone app. on iphone, get it from the app store; on android, download the .apk from dusk.bot/download until it reaches google play. the app tells you when a reply, question or approval arrives.[^6]\n\npairing to your computer needs it awake with dusk running. pairing to dusk cloud works with your computer off. try [phone access](/claude-code-from-your-phone) under the conditions you expect to use."
+      "h": "can i choose what a personal ai agent remembers?",
+      "md": "**yes. in dusk bot, a memory can have an end date.** for a hotel address, use your checkout date. put your usual time zone in **Settings** under **About me** so every bot sees it.[^24]\n\nturning off **Let this bot use memory** leaves its notes on disk.[^24]"
     },
     {
-      "h": "tell it once, then keep the memory useful",
-      "md": "**teach it the preference you keep repeating.** each dusk bot keeps its own memory. about me in settings shares your name, time zone and writing preferences with all bots.\n\nread and edit notes in memory settings when an assumption changes. turning off let this bot use memory leaves the files on disk.[^7]\n\nstart connected apps read only. if you grant writes later, say \"ask me before you change anything\"; app edits do not automatically ask.[^8]\n\nyour text goes from the bot’s machine to your chosen ai provider. local storage and local ai are separate choices. ollama and lm studio offer the local-model route.[^1]"
+      "h": "can a personal ai agent send messages without asking?",
+      "md": "**yes. new bots start on Full access in dusk bot.** by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each one first.\n\nthat covers connected apps only. a bot can click **send** or **post** on a web page without asking. there, only the [last step of a purchase](/guides/is-it-safe-to-let-ai-control-your-computer) always waits for you."
     },
     {
-      "h": "compare complete bills",
-      "md": "**add up the work, the computer and any license you need.** as of 12 november 2026, dusk’s desktop app includes every feature free for personal use. work needs a license. your ai provider bills usage separately.\n\ncloud prices cover the computer, with ai separate:[^9]\n\n- plus: $20 monthly or $200 yearly\n- pro: $50 monthly or $500 yearly\n\npoke lists free and pro at $19 monthly. manus lists free and pro at $20 monthly with 4,000 monthly credits.[^10][^11] look at what your job consumes before comparing prices.\n\nwhen a dusk bot’s ai plan runs out, it tells you. wait for the reset or switch ai. cloud hosting keeps the machine awake; it does not add ai allowance."
+      "h": "do i need another subscription if i have claude pro?",
+      "md": "**no. claude pro includes cowork.** start there for a report or a slide deck.[^5][^13]\n\ndusk bot runs the provider’s own app, such as claude code or openai’s codex. you sign in yourself.[^9][^23] your provider’s terms and usage limits apply.[^19]\n\ndusk cloud plus is optional. the extra $20 a month pays for hosting. your claude allowance stays the same.[^10][^13]\n\n```text\n  $20  claude pro\n+ $20  dusk cloud plus\n= $40  a month for personal use\n```\n\nif you don’t need claude, dusk cloud plus comes with free models.[^25] grok bot starts at $30 a month and chooses the model for you.[^3][^4]"
     },
     {
-      "h": "where dusk earns its place",
-      "md": "**pick dusk when you want a helper whose work stays together.** give bots distinct jobs and memory. change a bot’s model without losing its chats, files or notes.\n\nmainly need research or a presentation? try [manus](/alternatives/manus) on that task. enjoy mapping and maintaining a visual process? look at [n8n](/alternatives/n8n). want the helper inside whatsapp or imessage? poke lives there; dusk bots live in dusk's own apps.[^3][^6]\n\nits code is source-available under polyform noncommercial, not open source. personal and work use have different terms.[^12]"
-    },
-    {
-      "h": "keep the first week supervised",
-      "md": "**give a new agent less power than you think it needs.** keep a new dusk bot on **ask for approval** for a few days, then loosen up.[^15] emails, messages and posts wait for your allow unless you set a daily amount.[^8]\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\ndon't hand it your bank yet. let it earn trust on a job where a mistake costs you a minute, not money."
-    },
-    {
-      "h": "try one helper before making a team",
-      "md": "**make the first conversation worth continuing.** attach a non-sensitive document you know and ask: \"prepare questions about this document. separate what it says from questions i should ask. contact nobody and change no files.\"\n\nread the questions beside the source. give a correction and try a related task. does keeping the conversation save you from explaining it all again?\n\nadd a routine when the job has a clear repeat. if setup and review cost more effort than the task, narrow it. keep the helper because you use it."
+      "h": "is there a free ai agent app that needs no api key?",
+      "md": "**yes. dusk bot is a desktop app that needs no api key, account or card for personal use on your own computer.**[^9][^10] free ai models come with it, so you can make a bot and give it a job right away.[^25]\n\nlater you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model.[^9][^25]\n\nwe make it, for macos, windows and linux (beta). if one daily digest is all you want, chatgpt's $0 plan is simpler. it needs no api key either.[^6]"
     }
   ],
   "faq": [
     {
-      "q": "what is a personal ai agent?",
-      "a": "**an assistant that keeps working on your jobs, not just answering one question.** it remembers what you tell it, works in apps you connect and can repeat a task on a schedule. some also get a browser and desktop of their own. you talk to it in an app or a chat channel.[^7][^8][^13][^14]"
+      "q": "is there a free personal ai agent?",
+      "a": "yes. the dusk bot desktop app is free for personal use. it comes with free models and needs no account or card.[^9][^10] poke has a $0 plan.[^1] openclaw is free to install. you pay for ai and any hosting.[^7][^14]"
     },
     {
-      "q": "can a personal ai agent be free?",
-      "a": "**dusk’s desktop app is free for personal use, with every feature.** your ai provider bills usage, and cloud hosting is separate. as of 12 november 2026, poke lists a free tier and pro at $19 a month; manus lists free and pro at $20 a month. compare allowances with your actual job.[^9][^10][^11]"
+      "q": "can i use a personal ai agent from my phone?",
+      "a": "yes. choose poke for imessage or whatsapp.[^2] the dusk bot iphone and android apps need your paired computer awake with dusk bot open. if you use dusk cloud, sign in with the same email on your phone. your computer can stay off.[^12]"
     },
     {
-      "q": "what is the best personal ai agent app?",
-      "a": "**the one that fits where you already talk and what you need done.** poke suits texting in apple messages, telegram or whatsapp. manus suits finished cloud tasks. n8n suits people who build workflows. dusk suits separate named bots with their own memory, on your computer, a cloud or your server.[^1][^3][^4][^5]"
+      "q": "which personal ai agent has no waitlist?",
+      "a": "claude duet has no waitlist on pro, max, ultra and team in 153 countries. eligibility depends on your billing country. the uk, switzerland and the european economic area don’t qualify.[^21] chatgpt plus includes a personal assistant called a dot, though some plus accounts still have to wait.[^22]"
     },
     {
-      "q": "how do i use dusk from a phone?",
-      "a": "**get the app and pair it to the machine holding your bots.** iphone uses the app store; android uses the .apk from dusk.bot/download, as it is not on google play yet. paired with your computer, that computer must be on. paired with dusk cloud, it works with your computer off.[^6]"
-    },
-    {
-      "q": "must a personal agent run in the cloud?",
-      "a": "**no, choose where the work needs to happen.** dusk bots can live on your computer, cloud or server. local routines stop when the computer sleeps or dusk closes."
+      "q": "which personal ai agent is open source?",
+      "a": "openclaw is open source under the mit license.[^7] dusk bot is source-available under polyform noncommercial.[^11] personal and other noncommercial use is free. a work license costs $12 a month.[^10]"
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: personal bots and ai choices",
+      "label": "poke pricing",
+      "url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke docs: where it works",
+      "url": "https://poke.com/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: get started with cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: scheduled tasks",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n license",
+      "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: getting started",
       "url": "/docs/getting-started"
     },
     {
-      "label": "dusk bot docs: where bots live",
-      "url": "/docs/dusk-cloud"
+      "label": "dusk bot pricing",
+      "url": "/pricing"
     },
     {
-      "label": "poke docs: supported messaging channels",
-      "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
+      "label": "dusk bot license",
+      "url": "/license"
     },
     {
-      "label": "manus: cloud computers and task types",
-      "url": "https://manus.im/blog/manus-joins-meta-for-next-era-of-innovation",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "n8n: visual agents and workflow builder",
-      "url": "https://github.com/n8n-io/n8n",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: phone browser and pairing",
+      "label": "dusk bot docs: the phone app",
       "url": "/docs/phone"
     },
     {
-      "label": "dusk bot docs: memory controls",
-      "url": "/docs/memory"
+      "label": "claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: app permissions",
-      "url": "/docs/files-and-apps"
+      "label": "openclaw on hosting and costs",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: charges and work licensing",
-      "url": "/docs/account-and-billing"
+      "label": "n8n plans and hosting",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke pricing",
-      "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "label": "openai on where chatgpt tasks run",
+      "url": "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+      "checked": "2026-12-28"
     },
     {
-      "label": "manus pricing",
-      "url": "https://manus.im/pricing",
-      "checked": "2026-11-12"
+      "label": "cognition on how poke works",
+      "url": "https://cognition.com/blog/interaction",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: license and moving bots",
-      "url": "/docs/faq"
-    },
-    {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot routines and missed runs",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot docs: a bot's computer and approvals",
-      "url": "/docs/computer"
+      "label": "dusk bot models and usage limits",
+      "url": "/docs/bots"
     },
     {
-      "label": "dusk bot docs: tips",
-      "url": "/docs/tips"
+      "label": "dusk bot files and connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "claude duet availability",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on access to dots",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot and the ai provider's own apps",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot docs: memory and about me",
+      "url": "/docs/memory"
+    },
+    {
+      "label": "dusk bot docs: included models",
+      "url": "/docs/faq"
     }
   ],
-  "quick": {
-    "steps": [
-      "make one bot for a small personal job",
-      "attach a non-sensitive document you know well",
-      "ask for questions, with no file changes or messages",
-      "compare the answer with the document before adding a related task"
-    ]
-  },
-  "decide": {
-    "h": "what do you want to return to?",
-    "cols": [
-      "your main habit",
-      "consider"
-    ],
-    "rows": [
-      [
-        "texting in an existing messaging app",
-        "poke"
-      ],
-      [
-        "keeping separate helpers and their memory",
-        "dusk bot"
-      ],
-      [
-        "asking a cloud agent for a finished deliverable",
-        "manus"
-      ],
-      [
-        "building and maintaining a visual process",
-        "n8n"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "starting with \"manage my life\"",
-      "fix": "choose one recurring frustration and a result you can judge."
-    },
-    {
-      "mistake": "testing phone access only beside an awake laptop",
-      "fix": "try the conditions you expect to use. local bots need that machine running."
-    },
-    {
-      "mistake": "pricing the download instead of the work",
-      "fix": "count ai usage, hosting and any work license you need."
-    }
-  ],
-  "tip": {
-    "text": "if one helper does not make the day easier, a whole team gives you more to manage."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "chat",
+    "at": "how is a personal ai agent different from a chatbot?",
+    "caption": "nova offers a train reminder for saturday at 8. to confirm the routine, look for the schedule card in chat with the next run.[^18] demo data."
+  }
 }

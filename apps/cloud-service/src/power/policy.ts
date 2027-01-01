@@ -8,7 +8,7 @@ import type { SpendView } from "./ceiling.ts";
 import { HOUR, MINUTE, breakEvenMs, startValueCents, type ProviderCostProfile, type ShadowPrices } from "./cost.ts";
 import { connectorShare, DEFAULT_PREDICTOR, GRID_MS, observe, predict, type PredictorParams } from "./predictor.ts";
 import { DEFAULT_RAILS, startRefusal, stopRefusal, type PoolView, type PowerMemory, type RailSettings, type StartKind } from "./rails.ts";
-import { createWakePlanner, nextRun, plannedRuns, prewake, runnableFrom, wakeBy, type PlannedRun, type ScheduleParams } from "./schedule.ts";
+import { createWakePlanner, lateRun, nextRun, plannedRuns, prewake, runnableFrom, wakeBy, type PlannedRun, type ScheduleParams } from "./schedule.ts";
 
 /** what the lifecycle knows about one home when it asks; nothing provider-specific */
 export interface PowerSnapshot {
@@ -47,7 +47,9 @@ export interface PowerDecision {
   stayCents?: number;
   stayMs?: number;
 }
-export interface WakePlan { start: boolean; kind: StartKind; reason: string; recheckAt: number; latest: number | null }
+export interface WakePlan { start: boolean; kind: StartKind; reason: string; recheckAt: number; latest: number | null;
+  /** the missed run a "routine_late" start is for */
+  missed?: number }
 
 export interface PolicyParams {
   prices: ShadowPrices;
@@ -68,8 +70,9 @@ export const DEFAULT_POLICY: PolicyParams = {
 
 export interface SleepPolicy {
   decide(snapshot: PowerSnapshot): PowerDecision;
-  /** for a stopped home: whether to start it now for a routine */
-  wake(snapshot: Pick<PowerSnapshot, "now" | "cloudId" | "nextDueAt" | "upcoming" | "memory" | "spend">): WakePlan;
+  /** for a stopped home: whether to start it now for a routine. `missedSince`: it was asleep from then on, so a run that
+   *  came due after it was missed (its start held, the service down) and still gets one wake; absent or null: none can be */
+  wake(snapshot: Pick<PowerSnapshot, "now" | "cloudId" | "nextDueAt" | "upcoming" | "memory" | "spend"> & { missedSince?: number | null }): WakePlan;
   /** an event that needed the home (a person's use, a connector's), for the home's own activity model */
   observe(memory: PowerMemory, at: number, kind: "user" | "connector"): void;
 }
@@ -179,6 +182,16 @@ export function createPowerPolicy(options: { profile: ProviderCostProfile; pool(
     },
     wake(s) {
       const { now } = s, runs = plannedRuns(s.nextDueAt, s.upcoming, now), next = nextRun(runs, now);
+      const missed = s.missedSince == null ? null : lateRun(s.nextDueAt, s.upcoming, s.missedSince, now);
+      if (missed !== null) {
+        // many homes late at once (a hold that ended) share the minutes like pre-wakes do
+        const latest = now + 30 * MINUTE, at = planner.slot(s.cloudId, now, latest, now);
+        const refusal = now < at ? { reason: "late_run_spread", recheckAt: at }
+          : startRefusal({ now, kind: "routine", latest, memory: s.memory, pool: options.pool(), profile, spend: s.spend ?? null }, params.rails);
+        // its minute stays taken once it starts, so the others late with it wait for theirs
+        if (refusal) return { start: false, kind: "routine", reason: refusal.reason, recheckAt: refusal.recheckAt, latest };
+        return { start: true, kind: "routine", reason: "routine_late", recheckAt: now, latest, missed };
+      }
       if (!next) return { start: false, kind: "routine", reason: "nothing_due", recheckAt: now + HOUR, latest: null };
       const plan = prewake(s.cloudId, next, params.schedule);
       // reserved only once the run is near: the reservation order is the order homes come up to it

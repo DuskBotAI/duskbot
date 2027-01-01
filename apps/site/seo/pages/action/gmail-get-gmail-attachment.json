@@ -29,7 +29,8 @@
   "related": [
     "/integrations/gmail",
     "/use-cases/file-organizer",
-    "/integrations/gmail/list-drafts"
+    "/integrations/gmail/create-email-draft",
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",
@@ -45,7 +46,7 @@
     "toolkit": "gmail",
     "slug": "GMAIL_GET_ATTACHMENT"
   },
-  "what": "**last month's unsigned contract is no help on today's call.** the bot finds the email, reads its attachment list and downloads the file you mean. it can name the downloaded copy so you recognise it.\n\ngive it the sender and rough date as well as the filename. open the returned file and look for the signature.\n\n**it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](/integrations/gmail/reply-to-email-thread).",
+  "what": "**last month's unsigned contract is no help on today's call.** the bot finds the email, reads its attachment list and downloads the file you mean. it can name the downloaded copy so you recognise it.\n\ngive it the sender and rough date as well as the filename. open the returned file and look for the signature.\n\n**it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](/integrations/gmail/create-email-draft).",
   "uses": [
     "**bring the signed agreement to the call.** fetch it from the venue booking email.",
     "**use the corrected drawing.** choose the supplier message that replaced the earlier version.",

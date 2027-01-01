@@ -11,6 +11,8 @@ import {
   acquireDataDirLease,
   acquireDataDirLeaseForProcess,
   clearRecordsFromOtherMachines,
+  parseTasklistProgram,
+  windowsOwnerMatches,
 } from "./data-dir-lease.mjs";
 
 const MODULE_URL = new URL("./data-dir-lease.mjs", import.meta.url).href;
@@ -680,6 +682,65 @@ test("a live but unrelated Windows pid reused within the same boot is treated as
   } finally {
     lease.release();
   }
+});
+
+test("a server record whose Windows pid another program now holds never blocks a launch", async (t) => {
+  if (process.platform !== "win32") return t.skip("Windows-only: process-identity check");
+  const { dataDir } = temporaryDirectory();
+  const other = spawn("ping", ["-n", "60", "127.0.0.1"], { stdio: "ignore", windowsHide: true });
+  await new Promise((resolve, reject) => { other.once("spawn", resolve); other.once("error", reject); });
+  t.after(() => other.kill());
+  const childPath = path.join(dataDir, SERVER_CHILD_DIR, LEASE_NAME);
+  mkdirSync(path.dirname(childPath));
+  // recorded after the other program started, so its start time alone can't tell them apart
+  writeFileSync(childPath, JSON.stringify({ version: 1, pid: other.pid, host: hostname(), token: randomUUID(), createdAt: Date.now() + 60_000, boot: null, uptime: 0 }));
+
+  const lease = acquireDataDirLease(dataDir);
+  assert.equal(lease.release(), true);
+});
+
+test("tasklist's answer names the program behind a pid, or says there is none in any language", () => {
+  const row = '"dusk bot.exe","25268","Console","1","184,320 K"\r\n';
+  assert.equal(parseTasklistProgram(row, 25268), "dusk bot.exe");
+  assert.equal(parseTasklistProgram(row, 2526), undefined);
+  assert.equal(parseTasklistProgram("INFO: No tasks are running which match the specified criteria.\r\n", 25268), null);
+  assert.equal(parseTasklistProgram("INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgeführt.\r\n", 25268), null);
+  assert.equal(parseTasklistProgram("", 25268), undefined);
+});
+
+test("a Windows pid now held by another program is not the server's, even when its start time can't be read", () => {
+  const owner = { pid: 25268, createdAt: 1_000_000 };
+  const unreadable = () => null;
+  const matches = (program, createdAt = unreadable) => windowsOwnerMatches(owner, { program: () => program, createdAt, ownProgram: "dusk bot.exe" });
+  assert.equal(matches("chrome.exe"), false);
+  assert.equal(matches(null), false);
+  // the server itself, or a PC that answers nothing: never treated as gone
+  for (const program of ["dusk bot.exe", "node.exe", undefined]) assert.equal(matches(program), true, String(program));
+  assert.equal(matches("dusk bot.exe", () => owner.createdAt - 5_000), true);
+  assert.equal(matches("dusk bot.exe", () => owner.createdAt + 5_000), false);
+  assert.equal(windowsOwnerMatches(owner, { program: () => "my build.exe", createdAt: unreadable, ownProgram: "my build.exe" }), true);
+});
+
+test("a new launch waits for the last run's server to finish exiting instead of refusing", async () => {
+  const { dataDir } = temporaryDirectory();
+  const current = recordWrittenByThisProcess(dataDir);
+  const child = spawn(process.execPath, ["--eval", "setTimeout(() => {}, 6_000);"], { stdio: "ignore", detached: true });
+  child.unref();
+  const childPath = path.join(dataDir, SERVER_CHILD_DIR, LEASE_NAME);
+  mkdirSync(path.dirname(childPath));
+  writeFileSync(childPath, JSON.stringify({ ...current, start: null, pid: child.pid, token: randomUUID(), createdAt: Date.now() + 1_000 }));
+  assert.throws(() => acquireDataDirLease(dataDir), (error) => {
+    assert.match(error.message, /still shutting down/);
+    assert.ok(error.message.includes(JSON.stringify(childPath)));
+    return true;
+  });
+  // the wait holds this process, so its own child would stay a zombie: another process does the launching
+  const launched = await runNode(`
+    const { acquireDataDirLease } = await import(${JSON.stringify(MODULE_URL)});
+    process.stdout.write(String(acquireDataDirLease(${JSON.stringify(dataDir)}, { previousServerWaitMs: 20_000 }).release()));
+  `);
+  assert.equal(launched.stderr, "");
+  assert.equal(launched.stdout, "true");
 });
 
 // A Cloud home's volume mounts on one machine at a time, and each new home on it has a new hostname and boot.

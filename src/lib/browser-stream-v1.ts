@@ -13,7 +13,8 @@ export interface LiveStreamClient extends PreviewStreamClient {
 }
 
 /** The view a panel had when its stream dropped. The server gives that view's hold back to the panel's next view only. */
-export interface LiveResume { viewer: string }
+/** `wake`: the last view found the browser asleep, so the person opening it again starts it. */
+export interface LiveResume { viewer: string; wake?: boolean }
 
 const RECONNECT_DELAYS = [1_000, 2_000, 4_000, 8_000, 15_000];
 // The server sends a heartbeat every 10 s: a view that heard nothing for longer lost its stream without an error.
@@ -251,6 +252,8 @@ export function createLiveStreamClient(botId: string, events: PreviewStreamEvent
     retry = null;
     if (stopped) return;
     const params = new URLSearchParams(resume.viewer ? { resume: resume.viewer } : {});
+    if (resume.wake) params.set("wake", "1");
+    resume.wake = false;
     const opening = size;
     if (size) {
       params.set("width", String(Math.round(size.width)));
@@ -314,7 +317,7 @@ export function createLiveStreamClient(botId: string, events: PreviewStreamEvent
         try {
           const data = JSON.parse(event.data) as { retryable?: unknown; message?: unknown; asleep?: unknown };
           retryable = data.retryable === true;
-          if (data.asleep === true) events.onMessage?.({ type: "asleep" });
+          if (data.asleep === true) { resume.wake = true; events.onMessage?.({ type: "asleep" }); }
           else if (typeof data.message === "string") {
             dropReason = data.message;
             events.onMessage?.({ type: "notice", message: data.message });

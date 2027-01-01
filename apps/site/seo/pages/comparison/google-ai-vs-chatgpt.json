@@ -1,0 +1,224 @@
+{
+  "path": "/vs/google-ai-vs-chatgpt",
+  "type": "comparison",
+  "title": "Google AI vs ChatGPT for web search and writing",
+  "nav": "google ai vs chatgpt",
+  "h1": "google ai vs chatgpt",
+  "description": "When should you use Google AI Mode or ChatGPT Search? Find out how each handles sources, where the Gemini app fits and what Google AI plans add.",
+  "keyword": "google ai vs chatgpt",
+  "keywords": [
+    "google ai mode vs chatgpt",
+    "chatgpt vs google ai",
+    "gemini vs chatgpt"
+  ],
+  "tags": [
+    "google ai mode",
+    "gemini",
+    "chatgpt",
+    "web search",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/gemini",
+    "/ai-plans/chatgpt",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "google-ai-mode",
+    "name": "Google AI Mode",
+    "url": "https://google.com/ai"
+  },
+  "art": {
+    "label": "Google AI / ChatGPT",
+    "props": [
+      "p-magnifier",
+      "s-notebook"
+    ],
+    "bubble": "where's the source?"
+  },
+  "og_line": "when to search and when to stay in chat.",
+  "answer": "use google ai mode when one question takes several searches.[^products.google-ai-mode.web_search] use chatgpt search when you need a source for a claim in your draft.[^products.chatgpt.projects_or_workspaces] if you're choosing a chat app, compare gemini with chatgpt.[^products.gemini.what_it_is] google ai plus, pro and ultra are subscriptions that raise gemini's usage limits.[^5]",
+  "verdict": {
+    "them_title": "google ai mode",
+    "them": [
+      "you want to compare local options by price and availability.[^6]",
+      "you have the pages open in chrome and want to ask about those tabs together.[^1]"
+    ],
+    "dusk_title": "chatgpt search",
+    "dusk": [
+      "you want to open a citation right beside the sentence it supports.[^products.chatgpt.sources_shown]",
+      "you want to keep an answer with your project files for the next round of edits.[^products.chatgpt.projects_or_workspaces]"
+    ]
+  },
+  "compare": {
+    "h": "how does google ai mode compare with chatgpt search?",
+    "cols": [
+      "Google AI Mode",
+      "ChatGPT Search"
+    ],
+    "rows": [
+      {
+        "label": "best for",
+        "cells": [
+          "comparing options across several sites",
+          "looking up facts and revising a draft in the same chat"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "where to start",
+        "cells": [
+          "the ai mode tab in google search. gemini is a separate chat app",
+          "web search in a new or existing chatgpt conversation"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "does it always search?",
+        "cells": [
+          "yes. ai mode looks up different parts of your question at once",
+          "a regular chat can skip the search. choose web search to request one"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "fact": "products.sources_shown",
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
+        "label": "can i see the sources?"
+      },
+      {
+        "fact": "products.projects_or_workspaces",
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
+        "label": "can i keep my research together?"
+      },
+      {
+        "fact": "products.scheduled_tasks",
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
+        "label": "can i get updates later?"
+      },
+      {
+        "label": "how plans affect search",
+        "cells": [
+          "google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode",
+          "you can search on any plan or without signing in. usage limits vary by plan"
+        ],
+        "src": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "label": "what can go wrong",
+        "cells": [
+          "ai mode can miss context on a page it links to",
+          "a search citation can be out of date or wrong"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "is google ai mode the same as the gemini app?",
+      "md": "no. ai mode is part of google search. google uses the name gemini for both its chat app and the models behind ai mode.[^products.gemini.what_it_is][^products.google-ai-mode.sources_shown]\n\n- **in google search**, the summary above some results is an ai overview. you can ask a follow-up there and move into ai mode without repeating the original question.[^6]\n- **in the gemini app**, you can ask the assistant to summarize gmail threads or add events to google calendar. those connections need your permission. on the web and on iphone, they stop working if you turn off gemini history.[^products.gemini.connected_apps]\n- **on a subscription screen**, compare [google ai plans](/ai-plans/gemini) with [chatgpt plans](/ai-plans/chatgpt). google includes extra storage for drive, gmail and photos.[^5] count that storage only if you'd pay for it separately."
+    },
+    {
+      "h": "does chatgpt search the web every time?",
+      "md": "no. chatgpt can answer from what it learned during training.[^products.chatgpt.known_limit] in a browser, choose **web search** from the plus menu when you need current information. if chatgpt has already answered, ask for a search in a follow-up. name the site or date you care about.[^products.chatgpt.web_search]\n\nboth tools can turn your question into several searches. google runs them side by side.[^1] when chatgpt uses a search provider, the first results can shape what chatgpt looks up next.[^2]\n\nfor a fair comparison, give both the same location and dates. chatgpt can use your approximate location and saved memories when it rewrites a search.[^2] ai mode can draw on past searches if you have history and personalization on. google offers that memory to adults using english in the us.[^products.google-ai-mode.memory]"
+    },
+    {
+      "h": "which answer should i trust if they disagree?",
+      "md": "trust the original source that answers your exact question. google says ai mode can misread a page.[^1] openai warns that chatgpt can even invent a citation.[^products.chatgpt.known_limit]\n\nsay you're looking for a museum you can visit after work on friday. a link to the opening hours might prove the museum stays open late. the detail you need is the last admission time for that friday.\n\nin chatgpt, open the citation beside the claim first. **view sources** also lists related pages the answer didn't cite.[^products.chatgpt.sources_shown] in ai mode, follow the link to the original page and look for the line that settles the question.[^products.google-ai-mode.sources_shown]\n\nif you need an exact quote, skip both summaries. take the words straight from the original."
+    },
+    {
+      "h": "can i take my research from ai mode into gemini?",
+      "md": "yes. with a personal google account, you can share notebook sources and instructions across ai mode and gemini. the chats stay separate.[^products.google-ai-mode.projects_or_workspaces]\n\nif a decision only appears in the conversation, copy it into the notebook as a text source. that gives gemini the decision as well as the pages behind it.[^products.google-ai-mode.projects_or_workspaces]\n\nin a chatgpt project, you can save a reply as a project source. later chats in that project can use the reply alongside your files.[^products.chatgpt.projects_or_workspaces]"
+    },
+    {
+      "h": "do google ai mode and chatgpt train on what i ask?",
+      "md": "google can use your saved search history to train its ai models. to opt out and keep your history, open your **search services history** settings and untick **allow model training with your search services history**. google's help page doesn't say whether the box starts ticked. the setting is still rolling out, so you may not see it yet.[^products.google-ai-mode.training_on_your_chats]\n\nopting out covers future searches. history saved while the box was ticked can still be used unless you delete it. google says it doesn't train on this history from school accounts.[^products.google-ai-mode.training_on_your_chats]\n\nchatgpt has sharing on by default for personal free, plus and pro accounts. it's off by default for business, enterprise and edu. temporary chats aren't used. turn off **improve the model for everyone** under data controls. your chat history stays.[^products.chatgpt.training_on_your_chats]\n\nkeep names, client details and anything secret out of both."
+    }
+  ],
+  "method": "we read google's and openai's guides on 28 december 2026. we compared when each tool searches, how you can trace a claim and what carries over to your next chat. these sources don't tell us which tool gets more answers right.",
+  "faq": [
+    {
+      "q": "do i need google ai pro or chatgpt plus to search?",
+      "a": "no. google offers a gemini model to everyone where ai mode is available. if you reach a daily model limit, you can wait for it to reset.[^products.google-ai-mode.web_search] openai includes web search on the chatgpt free plan.[^products.chatgpt.web_search]"
+    },
+    {
+      "q": "can the gemini app search google too?",
+      "a": "yes. gemini can use public google search results even with history off.[^products.gemini.connected_apps] if you don't see a sources button, gemini didn't include links with that reply.[^products.gemini.sources_shown]"
+    },
+    {
+      "q": "why did google ai mode only give me links?",
+      "a": "google sometimes shows links alone when it has too little confidence in the answer it could write. you can open the results directly or narrow the question to the part you still need help with.[^products.google-ai-mode.what_it_is]"
+    },
+    {
+      "q": "can google ai mode or chatgpt tell me when something changes?",
+      "a": "both can. ai mode can alert you to price drops in the google app. you must be 18 or older with history on for your personal google account.[^products.google-ai-mode.scheduled_tasks] [chatgpt scheduled tasks](/guides/chatgpt-scheduled-tasks) can send email or push notifications. a task you create inside a project can't read that project's files.[^products.chatgpt.scheduled_tasks]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google search help, how ai mode works and who can use it",
+      "url": "https://support.google.com/websearch/answer/16011537?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai, web search and citations in chatgpt",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai, saving sources and writing in chatgpt projects",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, how the gemini app works with connected apps",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai subscriptions and what each plan includes",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, follow-up questions and local searches in ai mode",
+      "url": "https://blog.google/products-and-platforms/products/search/search-io-2026/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

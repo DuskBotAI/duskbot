@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "../testing/cleanup.ts";
+import { catalogServer } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { buildMcpServers } from "./pi-mcp-servers.ts";
@@ -311,6 +312,36 @@ describe("Pi MCP extension registration", () => {
     expect(payload.tools.map((tool) => tool.function.name)).toEqual(["read"]);
   });
 
+  describe("rarely used dusk bot tools", () => {
+    const LISTS = `import{createInterface}from"node:readline";const t=(name,cold)=>({name,description:name,inputSchema:{type:"object",properties:{}},...(cold?{_meta:{"anthropic/alwaysLoad":false}}:{})});createInterface({input:process.stdin}).on("line",(l)=>{const m=JSON.parse(l);if(m.id===undefined)return;console.log(JSON.stringify({jsonrpc:"2.0",id:m.id,result:m.method==="initialize"?{protocolVersion:"2024-11-05",capabilities:{tools:{}},serverInfo:{name:"s",version:"1"}}:{tools:[t("hot"),t("cold",true)]}}))})`;
+    const mounted = async (piHas: string[], toolScope?: unknown) => {
+      const server = { command: process.execPath, args: [fakeMcpScript(LISTS)] };
+      scopeConfig(toolScope, { mcpServers: { agents: server, data: server, notes: { ...server, scope: "custom" } } });
+      const f = scopedApi(["read"]);
+      // As pi does it: a tool with no exposure is active once registered, a deferred one only when something loads it.
+      const registerTool = (tool: RegisteredTool) => { f.tools.push(tool); if (tool.exposure !== "deferred") f.restore([...f.current(), tool.name]); };
+      await extension({ ...f.api, registerTool, getAllTools: () => [...piHas, ...f.tools.map((tool) => tool.name)].map((name) => ({ name })) });
+      await f.handlers.get("session_start")?.({});
+      const active = f.current();
+      await f.handlers.get("before_agent_start")?.({});
+      expect(f.current(), "the list does not change from one turn to the next").toEqual(active);
+      f.handlers.get("session_shutdown")?.({});
+      return active.sort();
+    };
+
+    it("wait behind Pi's own tool_search, and the person's servers stay listed", async () => {
+      expect(await mounted(["read", "tool_search"])).toEqual(["agents_hot", "data_cold", "data_hot", "notes_cold", "notes_hot", "read", "tool_search"]);
+    });
+
+    it("are all listed on a Pi with no tool_search", async () => {
+      expect(await mounted(["read"])).toEqual(["agents_cold", "agents_hot", "data_cold", "data_hot", "notes_cold", "notes_hot", "read"]);
+    });
+
+    it("are all listed for a bot with a tool selection", async () => {
+      expect(await mounted(["read", "tool_search"], { allow: ["native:read", "mcp:agents:*"] })).toEqual(["agents_cold", "agents_hot", "read"]);
+    });
+  });
+
   it("does not confirm a refused active-tool clamp or restore a tool another extension disabled", async () => {
     const directory = scopeConfig({ allow: ["native:read", "native:write"] });
     const readyPath = join(directory, "ready.json");
@@ -378,6 +409,25 @@ describe("Pi MCP extension registration", () => {
       expect(await f.handlers.get("tool_call")?.({ toolName: "mail_read_notes_2" })).toMatchObject({ block: true });
     } finally { await f.handlers.get("session_shutdown")?.(); }
   });
+  it.each([["ask", true], ["auto", true], ["full", false]] as const)("at %s asks before a tool of its own browser, computer or phone that acts, never before one that looks", async (approvalMode, asks) => {
+    const fakes = { browser: ["agent_browser_open", "agent_browser_click"], computer: ["get_window_state", "run_steps"], phone: ["read_screen", "tap"], agents: ["list_bots"] };
+    const catalogs = Object.entries(fakes).map(([name, tools]) => [name, catalogServer(tools)] as const);
+    tempDirs.push(...catalogs.map(([, { dir }]) => dir));
+    scopeConfig(undefined, { mcpServers: Object.fromEntries(catalogs.map(([name, { server }]) => [name, server])), approvalMode });
+    const tools: RegisteredTool[] = [];
+    const handlers = new Map<string, ShutdownHandler>();
+    await extension({ registerTool(tool) { tools.push(tool); }, on(event, handler) { handlers.set(event, handler); } });
+    try {
+      const asked: string[] = [];
+      const ui = { confirm: async (title: string) => { asked.push(title); return false; } };
+      const answers: string[] = [];
+      for (const tool of tools) answers.push(((await tool.execute(tool.name, {}, undefined, undefined, { ui })).content[0] as { text: string }).text);
+      expect(asked).toEqual(asks ? ["Allow browser:agent_browser_click?", "Allow computer:run_steps?", "Allow phone:tap?"] : []);
+      expect(answers.filter((text) => text === "Blocked by the user.")).toHaveLength(asks ? 3 : 0);
+      expect(answers.filter((text) => text.startsWith("ran "))).toHaveLength(asks ? 4 : 7);
+    } finally { await handlers.get("session_shutdown")?.(); }
+  });
+
   it("registers a big URL server as three tools, asking only about the tool call_tool runs", async () => {
     const remote = await startFakeHttpMcp({ tools: whopLikeCatalog(300) });
     try {

@@ -10,6 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { writeFileAtomic } from "./atomic.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { commitPendingWorkspaceRestore, createWorkspaceBackup, stageWorkspaceBackup } from "./workspace-backup.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const NOT_THE_APP = "Only the dusk bot app on this computer can let a bot use it.";
@@ -157,6 +158,25 @@ describe("this computer belongs to the desktop app's own server", () => {
     expect(failed.join("\n")).not.toMatch(/CUA|Cua Driver|DevTools|descriptor/);
     expect(existsSync(dumpFile)).toBe(false);
     await idle(bot.id, task.threadId);
+  });
+
+  it("a bot moved here from the app's computer answers, though it was set to work on that computer", async () => {
+    await start(true);
+    const { bot } = await apiOk("POST", "/api/bots", { name: "Moved Bot" });
+    await apiOk("PATCH", `/api/bots/${bot.id}`, { computer: "local" });
+    const { task } = await apiOk("POST", `/api/bots/${bot.id}/tasks`, {});
+    await apiOk("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { surface: "local" });
+    await stop();
+    const password = "a fixture password";
+    const backup = await createWorkspaceBackup(data, { password });
+    commitPendingWorkspaceRestore(data, (await stageWorkspaceBackup(data, backup.path, { password })).id);
+    await start(false);
+    resetTurn();
+    await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "hello", threadId: task.threadId });
+    expect((await dump()).mcpConfig?.mcpServers?.computer).toBeUndefined();
+    writeFileSync(finishFile, "finish");
+    await idle(bot.id, task.threadId);
+    expect((await rows(task.threadId)).join("\n")).not.toContain(NOT_THE_APP);
   });
 
   itHost("the app's own server still uses this computer, from the record the app hands it", async () => {

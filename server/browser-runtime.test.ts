@@ -516,6 +516,32 @@ describe("server-owned browser MCP runtime", () => {
     }
   });
 
+  it("restarts a browser whose engine still does not answer on a second check after a lost call, as after a tab crash", async () => {
+    const daemon = daemonSpec();
+    const closeBrowser = vi.fn(async () => { rmSync(daemon.busy, { force: true }); return true; });
+    const value = runtime({ requestTimeoutMs: 250, recoveryCheckMs: 300, closeBrowser });
+    try {
+      const lost = await value.agentRpc("s", daemon.spec, "tools/call", { name: "hang" }) as { content: Array<{ text: string }> };
+      expect(lost.content[0].text).toContain("did not answer this hang call");
+      await expect(value.agentRpc("s", daemon.spec, "tools/call", { name: "echo" }))
+        .resolves.toMatchObject(refusedWith(/still busy with an earlier hang call/));
+      expect(closeBrowser).not.toHaveBeenCalled();
+      const restarted = await Promise.all([1, 2].map(() => value.agentRpc("s", daemon.spec, "tools/call", { name: "echo" }))) as Array<{ isError?: boolean; content: Array<{ text: string }> }>;
+      expect(closeBrowser).toHaveBeenCalledOnce();
+      for (const result of restarted) {
+        expect(result.isError).toBeUndefined();
+        expect(result.content[0].text).toMatch(/stopped answering after the earlier hang call, so dusk bot restarted it\. This call did not run/);
+      }
+      expect(value.interrupted("s")).toBe(false);
+      expect(daemon.calls().filter((name) => name !== "agent_browser_get_url")).toEqual(["hang"]);
+      await expect(value.agentRpc("s", daemon.spec, "tools/call", { name: "echo", arguments: { text: "back" } }))
+        .resolves.toMatchObject({ content: [{ text: expect.stringContaining("back") }] });
+    } finally {
+      await value.closeAll();
+      daemon.cleanup();
+    }
+  });
+
   it("does not let an engine check clear uncertainty a person left behind", async () => {
     const value = runtime({ recoveryCheckMs: 1_000 });
     const daemon = daemonSpec();

@@ -1,0 +1,318 @@
+{
+  "path": "/mcp/context7",
+  "type": "mcp",
+  "server": "context7",
+  "part": "code",
+  "title": "Context7 MCP server setup and free limits",
+  "nav": "context7",
+  "h1": "how to set up context7 mcp without an api key",
+  "description": "Connect Context7 MCP to Claude Code, Claude, Codex or Grok Build without an API key. See what it sends and what private repos cost.",
+  "keyword": "context7 mcp",
+  "keywords": [
+    "context7 mcp server",
+    "context7 mcp url",
+    "context7 mcp without api key",
+    "context7 free limits",
+    "context7 claude code",
+    "context7 codex",
+    "context7 cursor",
+    "context7 cli vs mcp"
+  ],
+  "tags": [
+    "mcp",
+    "context7",
+    "documentation",
+    "coding"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/github",
+    "/mcp/microsoft-learn",
+    "/mcp/playwright",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Context7",
+    "props": [
+      "s-books",
+      "p-magnifier"
+    ],
+    "bubble": "which version?"
+  },
+  "og_line": "get the docs for the version you use.",
+  "answer": "upstash runs the official context7 mcp server at `{{mcp.context7.address}}`.[^mcp.context7.made_by][^mcp.context7.address] sign in with oauth in your browser and pick a teamspace, without an api key.[^mcp.context7.sign_in][^5]\n\non free, you get 1,000 api calls a month for public libraries.[^mcp.context7.cost][^2] anonymous lookups have a separate limit. upstash doesn’t publish the number.[^mcp.context7.anonymous_limit]",
+  "before": "for public docs, choose your personal free teamspace at sign-in. on pro, lookups never stop at the limit. context7 charges $5 per 1,000 calls past 2,000 per seat each month.[^2] keep secrets and private code out of lookup questions.[^2][^3]\n\ncontext7 can enable a feedback tool automatically. for lookups only, open the context7 dashboard → **Tools**. turn off **All experimental tools**, individual experiments and **Allow experimental tools by default** if it appears.[^4]\n\nprefer to stay signed out? add `https://mcp.context7.com/mcp?experimental=0` as a custom server without credentials. skip the plugins and login steps. quote the address in a terminal.[^4][^mcp.context7.cost]",
+  "after": "look for `resolve-library-id` and `query-docs` in your app.[^1] after a signed-in lookup, open your context7 dashboard → **Overview** → **Requests** to see usage.[^11]",
+  "apps": {
+    "steps": {
+      "claude-code": [
+        {
+          "text": "already connected through claude? open `/mcp` first. the same claude login brings context7 into claude code.[^5][^6]"
+        },
+        {
+          "code": "/plugin install context7@claude-plugins-official",
+          "label": "otherwise, type this in claude code"
+        },
+        {
+          "text": "restart claude code. open `/mcp`, select **Context7** and choose **Authenticate** to sign in.[^5][^mcp.context7.sign_in]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "find **Context7** in the claude directory under **Reference docs**. choose **Add to Claude** and sign in when prompted.[^7][^5]"
+        }
+      ],
+      "codex": [
+        {
+          "code": "codex mcp add context7 --url https://mcp.context7.com/mcp/oauth",
+          "label": "run in your terminal"
+        },
+        {
+          "code": "codex mcp login context7",
+          "label": "then start sign-in"
+        },
+        {
+          "text": "pick a teamspace in your browser and select **Connect**.[^9][^mcp.context7.sign_in] on a remote terminal, add `--no-browser` to the login command. open the link and paste the full redirect url back into the terminal.[^9]"
+        }
+      ]
+    },
+    "notes": {
+      "codex": "the manual connection skips the plugin’s automatic lookup skill.[^8] to allow only the two lookup tools, add `enabled_tools = [\"resolve-library-id\", \"query-docs\"]` under `[mcp_servers.context7]` in `~/.codex/config.toml`.[^9]",
+      "cursor": "open **Customize** and click **context7** when it shows **Needs authentication**.[^10][^5] sign in, pick a teamspace and select **Connect**.[^mcp.context7.sign_in] grok build asks before each tool call by default. expand the arrow beside `query-docs` to inspect the question and library id before sending.[^10][^1]"
+    }
+  },
+  "can": {
+    "intro": "neither core tool edits your files.[^mcp.context7.core_tools] claude’s **Research** can run connector tools without asking again.[^22]",
+    "rows": [
+      {
+        "label": "library search",
+        "cells": [
+          "find matching library ids, source reputation and snippet counts",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "docs and examples",
+        "cells": [
+          "look up one topic by library, version and programming language",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "private docs",
+        "cells": [
+          "read sources your teamspace has added",
+          "no"
+        ],
+        "src": [
+          1,
+          14
+        ]
+      },
+      {
+        "label": "feedback, when enabled",
+        "cells": [
+          "use the docs result to rate its usefulness",
+          "send the library id, score, comment, issue type when applicable, optional query and tool name, client name and version, plus account details with oauth or a key"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ],
+    "after": "with `submit-docs-feedback` enabled, context7 asks your app to rate each library after answering.[^4]"
+  },
+  "first": {
+    "ask": "use context7 query-docs for /vercel/next.js with version 16. what replaces middleware.ts in a project with src/app? return only the new file path and a source link. leave my files alone.",
+    "why": "expect `src/proxy.ts` beside `src/app`.[^13] on context7’s next.js library page, choose **Info**, enter `proxy file location` and select **Show Results**.[^12]\n\nif you get `middleware.ts`, look at the version your app sent.[^1]"
+  },
+  "sections": [
+    {
+      "h": "what does context7 see from my chat?",
+      "md": "your app writes a lookup query and sends it with the library name or id. your full conversation and codebase stay with your assistant. the tool instructions tell it to strip secrets.[^3]\n\ncontext7 also receives client and session details, sometimes a conversation id, and your ip for rate limits.[^3]\n\nit sends queries to models to rank results. it stores lookup queries without your identity for benchmarking, signed in or not. it excludes enterprise teamspaces from benchmarking.[^mcp.context7.query_storage][^3]\n\ncontext7 keeps api logs for 30 days for debugging and analytics.[^3]"
+    },
+    {
+      "h": "what does a private repo cost?",
+      "md": "you can look up public library docs while working on private code for free.[^2]\n\nto index your own docs, an owner or admin opens **Sources** → **Add Private Source**. every teamspace member can read and refresh them.[^14]\n\npro costs {{mcp.context7.pro_price}}.[^mcp.context7.pro_price] each seat gets 2,000 calls, then $5 per 1,000 more.[^2]\n\nprivate parsing costs $1 per 100 pages on pro and enterprise. each page holds up to 5 kb. unchanged pages cost nothing on refresh.[^2]\n\nleave **Generate docs** off to avoid another charge. each run costs $3 up to 1 mb of source, $5 up to 10 mb or $10 above that, plus the pages it writes.[^2]\n\nwith **Generate docs** on, every refresh with new commits triggers another charge. private github repos can refresh automatically after every push.[^14]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the server connects but never opens sign-in",
+      "why": "the plain `/mcp` address accepts anonymous requests.",
+      "fix": "use `{{mcp.context7.address}}` and start authentication from your app’s mcp settings.",
+      "src": [
+        1,
+        23
+      ]
+    },
+    {
+      "see": "an older cursor plugin hits the quota even after you upgrade",
+      "why": "older marketplace installs could keep using anonymous access.",
+      "fix": "update or reinstall the context7 plugin in grok build and sign in when prompted.",
+      "src": [
+        18
+      ]
+    },
+    {
+      "see": "the example uses an api missing from your installed version",
+      "why": "context7 defaults to the latest docs. it can also return the closest available version.",
+      "fix": "give your app the library id and installed version. ask it to pass the version separately in `query-docs`",
+      "src": [
+        1,
+        19
+      ]
+    },
+    {
+      "see": "free lookups stop after 1,000 calls",
+      "why": "you reached the monthly allowance.",
+      "fix": "you get 20 bonus calls each day while blocked. the full allowance resets on the first of the month in utc.",
+      "src": [
+        1,
+        2,
+        11
+      ]
+    }
+  ],
+  "simpler": "for one question, use node.js 22.13 or newer. this works without signing in.[^15]\n\n```sh\nnpx ctx7 docs /vercel/next.js \"where does proxy.ts go with src/app?\" --tag 16\n```\n\nfor repeat lookups in one [claude code](/guides/claude-code-mcp-servers) project, install the `find-docs` skill and its rule without mcp. setup signs you in and generates a key.[^15]\n\n```sh\nnpx ctx7 setup --cli --claude --project\n```\n\nthe key’s lookups count against your plan’s monthly calls, counted per seat on pro.[^2] it can read your teamspace’s settings and usage.[^16] a key needs **Write access** to change the teamspace. context7 doesn’t say if setup grants it.[^15][^16]\n\nin **Settings**, the **Access** column of the **API Keys** card shows if your key is read only or has write access. keep it out of chat and git. revoke it under **Settings** → **API Keys** → **Revoke** → **Revoke API Key**.[^16][^17]",
+  "faq": [
+    {
+      "q": "can i restrict searches to one library?",
+      "a": "yes. an owner or admin can open **Policies** → **Library Filters** → **Select Manually**. add `/vercel/next.js` to allow that public library alone. the change affects everyone in the teamspace.[^20]"
+    },
+    {
+      "q": "why did claude code connect without a consent screen?",
+      "a": "claude code may already have your signed-in claude.ai connector.[^6] the plain `/mcp` address also accepts anonymous requests.[^23] run a lookup and watch **Overview** → **Requests** in your context7 teamspace.[^11]\n\non enterprise, your employer may use okta cross-app access. claude code then uses your corporate sign-in and skips individual oauth consent.[^21]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "context7: mcp clients and tool parameters",
+      "url": "https://context7.com/docs/resources/all-clients",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: plans and private parsing charges",
+      "url": "https://context7.com/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: data privacy and query handling",
+      "url": "https://context7.com/docs/security/data-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: experimental tools and feedback",
+      "url": "https://context7.com/docs/howto/experimental-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: installation and claude plugin",
+      "url": "https://context7.com/docs/installation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code and claude.ai connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: context7 directory listing",
+      "url": "https://claude.com/marketplace/plugins/context7-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: codex plugin and manual setup",
+      "url": "https://context7.com/docs/clients/codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp login and tool restrictions",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp settings and tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: usage dashboard and monthly reset",
+      "url": "https://context7.com/docs/howto/usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: next.js library and search filters",
+      "url": "https://context7.com/vercel/next.js",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "next.js: proxy file location and migration",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: adding private sources and member permissions",
+      "url": "https://context7.com/docs/howto/private-sources",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: cli commands and skills setup",
+      "url": "https://context7.com/docs/clients/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: api key permissions and revocation",
+      "url": "https://context7.com/docs/howto/api-keys",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: protecting api keys",
+      "url": "https://context7.com/docs/security/best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "upstash: cursor plugin anonymous quota fix",
+      "url": "https://github.com/upstash/context7/issues/3406",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "upstash: context7 library ids and versions",
+      "url": "https://github.com/upstash/context7",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: teamspace library filters",
+      "url": "https://context7.com/docs/howto/policies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "context7: enterprise-managed authorization with okta",
+      "url": "https://context7.com/docs/enterprise/enterprise-managed-auth/okta",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connector permissions during research",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "upstash: anonymous endpoint and oauth behavior",
+      "url": "https://github.com/upstash/context7/issues/3385",
+      "checked": "2026-12-29"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+ "path": "/ja/claude-code-install",
+ "en": "/guides/install-claude-code",
+ "title": "Claude Codeのインストール方法（Windows・Mac）",
+ "nav": "Claude Codeの導入",
+ "h1": "Claude Codeのインストールから初回ログインまで",
+ "description": "Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。",
+ "keywords": [
+  "Claude Code インストール",
+  "Claude Code Windows",
+  "Claude Code ログイン",
+  "Claude Code インストール Mac",
+  "Claude Code VSCode",
+  "Claude Code アップデート",
+  "Claude Code アンインストール"
+ ],
+ "answer": "Claude CodeはPowerShellなら`irm https://claude.ai/install.ps1 | iex`、MacやLinuxなら`curl -fsSL https://claude.ai/install.sh | bash`でインストールします。[^setup-ja]新しいターミナルで`claude`を起動し、ブラウザでログインします。[^auth-en]",
+ "sections": [
+  {
+   "h": "必要なアカウントと動作環境",
+   "md": "**すでにClaude Proを契約していれば、追加契約は不要です。**[^setup-ja]\n\n個人向けではPro、Max、Ultraが対象で、[Claude無料版](/ja/claude-muryo)にはClaude Codeが含まれません。[^setup-ja]勤務先のTeamプランやEnterpriseプランに招待されている場合は、そのアカウントを使いましょう。[^auth-en]\n\n月額プランを契約せず、Claude Consoleで前払いのAPIクレジットを使う方法もあります。[^quick-en]使い方に合う支払い方法は[Claude Codeの料金](/ja/claude-code-ryokin)で比較できます。\n\n対応OSの最低バージョンは次のとおりです。[^setup-ja]\n\n| OS | 最低バージョン |\n| --- | --- |\n| Windows 10 | 1809 |\n| Windows Server | 2019 |\n| macOS | 13.0 |\n| Ubuntu | 20.04 |\n| Debian | 10 |\n| Alpine Linux | 3.19 |\n\nほかに、x64またはARM64のCPU、4GB以上のメモリ、インターネット接続が必要です。[^setup-ja]"
+  },
+  {
+   "h": "VS Codeやデスクトップアプリで使う場合",
+   "md": "**VS Codeの中で使うだけなら、拡張機能を入れれば十分です。**[^trouble-en]\n\nClaude Codeの拡張機能には専用のコマンドライン版（CLI）が含まれています。ただし、拡張機能を入れてもターミナルから`claude`を呼び出せるようにはなりません。ターミナルでも使う場合は、以下の手順でCLIも入れてください。[^trouble-en]\n\n画面上で操作したい場合は、ターミナルを使わずにClaude Codeを使えるデスクトップアプリもあります。Mac、Windows、Linux向けに配布されています。[^setup-en]"
+  },
+  {
+   "h": "環境別のインストールコマンド",
+   "md": "**Windowsでは、入力欄の左端に`PS`があるかを確認してください。**[^setup-ja]\n\n以下から環境に合うコマンドを1つ選びます。公式の推奨は、自動更新に対応したネイティブインストールです。[^setup-ja]\n\n**Windows PowerShell**\n\n`PS C:\\`で始まる画面では次のコマンドを使います。管理者権限は不要です。[^setup-ja]\n\n```sh\nirm https://claude.ai/install.ps1 | iex\n```\n\n**Windowsのコマンドプロンプト（CMD）**\n\n`PS`がなく、`C:\\`で始まる画面ではこちらです。[^setup-ja]\n\n```sh\ncurl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd\n```\n\n**Mac、Linux、WSL**\n\nWSLを使う場合は、インストールも起動もWSL内のターミナルで行います。[^setup-ja]\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nAlpine Linuxでは先に`apk add bash curl`を実行してください。[^setup-ja]\n\n**Homebrew**\n\nHomebrewで安定版を管理する場合は、次のコマンドを使います。Homebrew版は自動更新されないため、定期的に手動で更新してください。[^setup-ja]\n\n```sh\nbrew install --cask claude-code\n```\n\n**WinGet**\n\nWindowsのパッケージ管理ツールを使う場合はこちらです。WinGet版も自動更新されないため、定期的に手動で更新してください。[^setup-ja]\n\n```sh\nwinget install Anthropic.ClaudeCode\n```"
+  },
+  {
+   "h": "動作確認と初回ログイン",
+   "md": "**バージョン番号が表示されれば、インストールは成功です。**[^setup-ja]\n\nダウンロード中は進捗が表示されません。完了したら新しいターミナルを開き、次の2行を順に実行します。[^setup-ja]\n\n```sh\nclaude --version\nclaude doctor\n```\n\n2行目の`claude doctor`は、設定を変更せずにインストール状況や設定ファイルの問題を調べ、修正案を表示します。[^setup-ja]\n\n1. 作業したいプロジェクトのフォルダで`claude`を実行します。[^quick-en]\n2. 自動で開いたブラウザで、契約中のClaudeアカウントかConsoleアカウントにログインします。[^auth-en]\n3. ターミナルに`Login successful`と表示されたらEnterキーを押します。[^auth-en]\n\nブラウザに認証コードが表示された場合は、ターミナルの`Paste code here if prompted`と表示された欄に貼り付けてください。[^auth-en]\n\n最初は「このプロジェクトのフォルダ構成を教えて」と入力してみましょう。Claudeが必要なファイルを読み、構成を説明します。[^quick-en]"
+  },
+  {
+   "h": "インストールとログインでよくある5つのエラー",
+   "md": "**インストール直後に`claude`が見つからなければ、まずターミナルを開き直します。**[^trouble-en]\n\n| エラー・症状 | 対処法 |\n| --- | --- |\n| `command not found` | インストール先を`PATH`に追加。[^trouble-en] |\n| `&&`でエラー | PowerShell用の`irm`で始まる行を実行。[^setup-ja] |\n| `irm`が認識されない | CMD用の`install.cmd`を含む行を実行。[^setup-ja] |\n| `403`または`<`の構文エラー | 通信制限を確認し、数分後に再試行。[^trouble-en] |\n| ブラウザが開かない | `c`キーでログインURLをコピーし、ブラウザに貼り付ける。[^auth-en] |\n\nネイティブ版のインストール後もコマンドが見つからない場合、Windowsではユーザー環境変数の「Path」に`%USERPROFILE%\\.local\\bin`を追加します。[^trouble-en]\n\nMacのZshなら`~/.zshrc`、LinuxのBashなら`~/.bashrc`に次の1行を追記し、ターミナルを開き直します。[^trouble-en]\n\n```sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\n```\n\n`syntax error near unexpected token '<'`は、スクリプトの代わりにHTMLが返ったときに出るエラーです。社内回線で`403`が続く場合は、プロキシやファイアウォールが`downloads.claude.ai`への接続を遮断していないか確認してください。[^trouble-en]"
+  },
+  {
+   "h": "アップデートとアンインストール",
+   "md": "**ネイティブ版は自動で更新され、次回の起動時に反映されます。**[^setup-ja]\n\n今すぐ更新するには、ターミナルで次のコマンドを実行します。[^setup-ja]\n\n```sh\nclaude update\n```\n\nHomebrewとWinGetは初期設定では手動更新です。インストールに使ったツールで更新や削除を行います。[^setup-ja]\n\n- Homebrew：更新は`brew upgrade claude-code`、削除は`brew uninstall --cask claude-code`。[^setup-ja]\n- WinGet：更新は`winget upgrade Anthropic.ClaudeCode`、削除は`winget uninstall Anthropic.ClaudeCode`。[^setup-ja]\n\nネイティブ版を削除する場合は、ホームフォルダ内の`.local/bin/claude`（Windowsでは`.local\\bin\\claude.exe`）と、バージョンの保存先`.local/share/claude`を削除します。[^setup-ja]\n\n設定や会話履歴は`~/.claude`と`~/.claude.json`に保存されています。残したい場合は、これらを削除しないでください。[^setup-ja]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "WindowsでClaude Codeを使うにはGitやWSLが必要ですか？",
+   "a": "どちらも必須ではありません。Git for Windowsがない場合、Claude CodeはPowerShellでコマンドを実行します。Bashツールを使いたい場合はGit for Windowsを入れてください。[^setup-ja]"
+  },
+  {
+   "q": "Node.jsを先にインストールする必要はありますか？",
+   "a": "ネイティブ版なら不要です。npm経由でインストールする場合はNode.js 18以上が必要です。[^setup-en]"
+  },
+  {
+   "q": "Claude ProでもAPIキーの発行は必要ですか？",
+   "a": "不要です。Proを契約したClaudeアカウントでログインしてください。環境変数`ANTHROPIC_API_KEY`を設定済みの場合、そのキーの使用を承認するとブラウザでのログインが省略され、Proのログインよりもそのキーが優先して使われます。Proで使う場合は、確認時にキーを承認しないでください。[^auth-en]"
+  },
+  {
+   "q": "Claude Codeで別のアカウントにログインし直すには？",
+   "a": "Claude Codeの起動中に`/login`と入力します。[^quick-en]初回設定からやり直したい場合は、`/logout`でログアウトしてから再度`claude`を起動してください。[^auth-en]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "setup-ja": {
+   "label": "Claude Code公式ドキュメント：高度なセットアップ",
+   "url": "https://code.claude.com/docs/ja/setup",
+   "checked": "2026-12-29"
+  },
+  "setup-en": {
+   "label": "Claude Code公式ドキュメント：動作環境とインストール方法（英語）",
+   "url": "https://code.claude.com/docs/en/setup",
+   "checked": "2026-12-29"
+  },
+  "quick-en": {
+   "label": "Claude Code公式クイックスタート（英語）",
+   "url": "https://code.claude.com/docs/en/quickstart",
+   "checked": "2026-12-29"
+  },
+  "trouble-en": {
+   "label": "Claude Code公式ドキュメント：インストールとログインのトラブル対処法（英語）",
+   "url": "https://code.claude.com/docs/en/troubleshoot-install",
+   "checked": "2026-12-29"
+  },
+  "auth-en": {
+   "label": "Claude Code公式ドキュメント：ログインと認証方法（英語）",
+   "url": "https://code.claude.com/docs/en/authentication",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

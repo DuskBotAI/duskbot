@@ -316,6 +316,11 @@ const __APP_VERSION__: string;
         makeHome?: (id: string) => Promise<{ started: true }>;
         /** Opens a server the rail lists with `cloudMove`, with its move to dusk cloud sheet. */
         cloudMove?: (id: string) => Promise<boolean>;
+        /** Whether the Server menu leaves This computer out while another place is on screen (`hidden`), and whether that
+         * choice is offered at all (`offered`: there is another place to list). Absent on an older app. */
+        localInMenu?: () => Promise<{ offered: boolean; hidden: boolean }>;
+        /** Hides or shows This computer in the Server menu, from the person's click. */
+        hideLocal?: (hidden: boolean) => Promise<{ offered: boolean; hidden: boolean }>;
         /** Main's word that the places or the sign-in changed: read them again. */
         onChanged?: (callback: () => void) => () => void;
         /** Main's word that a switch to another place began (true) or ended without a new page (false). */

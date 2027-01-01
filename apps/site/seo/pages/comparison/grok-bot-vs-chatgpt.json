@@ -1,0 +1,272 @@
+{
+  "path": "/vs/grok-bot-vs-chatgpt",
+  "type": "comparison",
+  "title": "Grok Bot vs ChatGPT for work that runs unattended",
+  "nav": "grok bot vs chatgpt",
+  "h1": "grok bot vs chatgpt",
+  "description": "Compare Grok Bot and ChatGPT on cloud work, recurring tasks and approvals. See when you can shut your laptop and which emails wait for you to press Send.",
+  "keyword": "grok bot vs chatgpt",
+  "keywords": [
+    "chatgpt vs grok bot"
+  ],
+  "tags": [
+    "grok-bot",
+    "chatgpt",
+    "agents",
+    "comparison"
+  ],
+  "related": [
+    "/vs/chatgpt-work-vs-chat",
+    "/vs/grok-bot-vs-muse",
+    "/guides/chatgpt-scheduled-tasks",
+    "/guides/grok-tasks",
+    "/vs/grok-vs-chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "grok-bot",
+    "name": "Grok Bot",
+    "url": "https://grok.com/product/bot"
+  },
+  "art": {
+    "label": "Grok Bot / ChatGPT",
+    "props": [
+      "s-computer",
+      "p-shield"
+    ],
+    "bubble": "did it send?"
+  },
+  "og_line": "both can work with your laptop shut.",
+  "answer": "pick grok bot for recurring jobs where bots share files and website logins.[^1][^14] pick chatgpt’s work tools to compare proposals and turn them into slides in one chat.[^agents.chatgpt-work.best_for][^agents.chatgpt-work.what_it_is] both can work in the cloud with your laptop shut.[^15][^agents.chatgpt-work.parallel_work] grok bot lets most actions run without asking.[^3] chatgpt’s local approvals depend on the app, file or action.[^agents.chatgpt-work.permission_default]",
+  "verdict": {
+    "them_title": "grok bot",
+    "them": [
+      "you want a change in a ticket price to start a routine.[^6]",
+      "you want to set a rule for when a bot has to ask before sending mail.[^3][^7]"
+    ],
+    "dusk_title": "chatgpt",
+    "dusk": [
+      "your proposals are already in a chatgpt project with your instructions for comparing them.[^products.chatgpt.projects_or_workspaces][^agents.chatgpt-work.best_for]",
+      "you need a recurring reminder and already have a free account.[^products.chatgpt.scheduled_tasks]"
+    ]
+  },
+  "compare": {
+    "h": "what can grok bot and chatgpt do while you’re away?",
+    "cols": [
+      "Grok Bot",
+      "ChatGPT"
+    ],
+    "rows": [
+      {
+        "label": "where it works",
+        "cells": [
+          "a cloud computer with a browser, files and a terminal shared across your bots",
+          "a browser in chatgpt on the web, or the desktop app for local work"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "unattended work",
+        "cells": [
+          "cloud routines on a schedule or when an event happens",
+          "scheduled tasks and multi-step work in cloud chats"
+        ],
+        "src": [
+          4,
+          2
+        ]
+      },
+      {
+        "label": "access to your computer",
+        "cells": [
+          "asks before each local command by default",
+          "local chats use the desktop app. computer control varies by region"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "when it asks",
+        "cells": [
+          "automatic review is on by default. you can add rules to pause specific actions",
+          "local work has approval controls. the cloud browser asks in chat before actions that could be hard to undo, like confirming a booking or making a payment."
+        ],
+        "src": [
+          3,
+          2,
+          17
+        ]
+      },
+      {
+        "label": "plans for browser work",
+        "cells": [
+          "the x subscription’s premium plan ({{plans.grok.premium.month}} a month), super or ultra",
+          "plus ({{plans.chatgpt.plus.month}} a month), pro, business, enterprise or edu"
+        ],
+        "src": [
+          5,
+          2
+        ]
+      },
+      {
+        "label": "what shares the allowance",
+        "cells": [
+          "grok bot, grok and grok build share a weekly pool",
+          "on plus, local messages and cloud chats draw from the same allowance"
+        ],
+        "src": [
+          15,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i close my laptop while the agent works?",
+      "md": "**yes, if the job can finish with what’s already in the cloud.**[^15][^agents.chatgpt-work.parallel_work]\n\nsay you want slides comparing venues for a conference. open chatgpt on the web and attach the proposals.[^products.chatgpt.file_uploads][^agents.chatgpt-work.best_for] if chatgpt needs the latest quote from a folder on your laptop, keep the desktop app open and the computer online.[^agents.chatgpt-work.known_limit]\n\nyour grok bots share a cloud computer. the bot making your slides can open the spreadsheet another bot saved. it can also use the same signed-in accounts.[^1]\n\nin grok bot on mac or windows, open **Settings → Computer → Your computer**. leave **Execution on this computer** at **Ask every time**, the default, or choose **Never allow** to block local commands. cloud work continues either way.[^3] if the desktop isn’t listed yet, look for **Execution on local computer**.[^11]"
+    },
+    {
+      "h": "does scheduling a chatgpt task give it a browser?",
+      "md": "**no. the free plan includes scheduled tasks. chatgpt’s cloud browser starts on plus.**[^products.chatgpt.scheduled_tasks][^products.chatgpt.agent_actions]\n\nfor a reminder to revisit ticket prices on friday, use a [scheduled task](/guides/chatgpt-scheduled-tasks). to work on the ticket site itself, use chatgpt on the web with plus, pro, business, enterprise or edu.[^2] ask for the registration fee and cancellation deadline with a link beside each.\n\nopenai lists **Browser in ChatGPT Web** separately from **Use ChatGPT with Chrome** and **Computer Use**. those last two depend on your region.[^2]\n\nchatgpt’s general minimum age is 13, with a parent’s permission under 18.[^products.chatgpt.minimum_age] the plan table gives no separate age cutoff for the web browser.[^2]"
+    },
+    {
+      "h": "which agent can tell me when the ticket price drops?",
+      "md": "**a personal grok bot can watch the registration site for a price drop.**[^6]\n\n1. paste the registration link in your private chat with the bot. ask it to watch the standard pass price and report changes in that chat. tell it to stop before registration.[^6][^3]\n2. on desktop, click the bot’s name, open **Details** and select the routine. read **When to run**. if the trigger is wrong, choose **Edit** and describe the change.[^4]\n3. ask for the current price separately. grok bot uses the first price it sees as the starting point. that price won’t trigger an alert.[^commands.grok-bot-routines.watch_baseline]\n\ngrok bot looks at a given page at most once every 15 minutes. one routine can watch up to 3 apps or pages, with a limit of 5 web pages across all routines.[^6][^commands.grok-bot-routines.web_watch_limits] for a sale that could end between visits, set a reminder for opening time too."
+    },
+    {
+      "h": "will either agent ask before sending an email?",
+      "md": "**if every email needs your approval, ask for the draft in chat and send it yourself.**\n\nchatgpt’s local permissions depend on the app, file or action.[^agents.chatgpt-work.permission_default] the cloud browser asks in chat before actions that could be hard to undo.[^products.chatgpt.agent_actions] don’t count on a prompt for every email.\n\ngrok bot has specific rules for mail from its built-in `mail.grokbot.com` address.[^1] don’t assume they apply to connected gmail or outlook accounts.\n\n| what starts the email | what happens next |\n| --- | --- |\n| you ask in chat to send it | it can go out as soon as automatic review allows it.[^commands.grok-bot-safety-approvals.chat_email] |\n| a routine or incoming message starts it | it stays a draft until you press **Send**.[^commands.grok-bot-safety-approvals.routine_email] |\n| the bot forwards mail or automatic review can’t fully read an attachment | it always needs your approval.[^3] |\n\non a team, **Agent Email** starts off. an admin has to enable it before you can claim an address.[^1]"
+    },
+    {
+      "h": "can denying an approval undo a purchase?",
+      "md": "**no. in grok bot’s example, the bot has already bought the conference pass when it asks to email the receipt.**[^8] declining the email leaves the purchase in place.[^commands.grok-bot-safety-approvals.no_undo]\n\nif you want to approve every payment, keep cards out of **Vault**.[^commands.grok-bot-safety-approvals.vault_card] no setting makes the bot ask every time it uses a saved card.[^9] **Ask first** only guides the reviewer.[^7] in grok bot 0.75.2 or later, open **Settings → Vault**, select a saved card and choose **Remove**.[^9]\n\nwhen entering a card, leave **Securely save to Bot's vault** unchecked. if the form lacks that checkbox, don’t submit it. it saves the card automatically.[^9][^commands.grok-bot-safety-approvals.vault_form_save]\n\nif you see an order card in the app, the bot enters your saved card details after you tap **Pay**.[^commands.grok-bot-safety-approvals.order_card_pay] if you leave the card unsaved, the bot skips the order card and asks you to approve the exact total in chat.[^commands.grok-bot-safety-approvals.unsaved_card_total]\n\nfor the receipt email, open **Settings → General** on desktop. under **Bot**, leave **Auto-review** on and open **Custom rules**. describe the action, such as emailing the receipt to finance. choose **Ask first** and press **Add Rule**.[^3]\n\nwhen the action matches, you see its details with **Allow** and **Not now**.[^commands.grok-bot-safety-approvals.rule_card] a model decides what matches. it skips memory writes and most settings changes.[^7]\n\non other cards, **Allow once** covers that action. **Always allow** saves a rule for similar actions too.[^3]"
+    },
+    {
+      "h": "can a job spend extra money overnight?",
+      "md": "**yes. both services can draw on credits after you use up your allowance.**[^12][^2]\n\n**grok bot** counts every routine run. an hourly routine or a trigger on a busy slack channel can use a week’s allowance in a day.[^commands.grok-bot-usage-limits.routine_cost] **Test** can change files and call connected tools too.[^4]\n\non the x subscription, **Auto Top-up** only runs after you enable and save it.[^12] on an individual plan, open [Billing & invoices](https://grok.com/dashboard/billing) → **Additional usage credits**. click the setting next to **Auto Top-up** and turn it off to stop new automatic charges.[^12] existing credit stays available until spent or expired.[^commands.grok-bot-usage-limits.prepaid_after_topup_off]\n\nin the same section, click **Edit** next to **Monthly additional usage limit** to cap paid extra usage. leave it unset for no cap. credit purchases don’t count toward the limit.[^12][^commands.grok-bot-usage-limits.monthly_limit]\n\nin grok bot on desktop, open **Settings → Usage & billing** and look under **Grok Bot usage** for **By Bot** or **By source**.[^11]\n\n**chatgpt plus** shares its five-hour and weekly limits with codex.[^plans.chatgpt.plus.usage] local messages and cloud chats draw from that allowance.[^commands.chatgpt-work.shared_cloud_allowance] after the limit, eligible codex requests on plus and pro can automatically use existing credits.[^2] open **Settings** > **Usage** to see what’s left and when it resets.[^commands.chatgpt-work.usage_settings]"
+    },
+    {
+      "h": "where do the files go, and who can train on them?",
+      "md": "**grok bot’s cloud disk is in the us. chatgpt stores data in the us and other countries.**[^commands.grok-bot-privacy.computer_location][^products.chatgpt.data_stored_in]\n\ngrok bot needs cloud storage. its training opt-out follows your account settings.[^15] **Privacy Mode** keeps grok bot data out of training. on a team, the team’s choice applies to you.[^10]\n\non personal chatgpt accounts, training is on by default. turn off **Improve the model for everyone** in **Data Controls** to opt out.[^products.chatgpt.training_on_your_chats] openai excludes business, enterprise and edu data from training by default.[^2]"
+    }
+  ],
+  "method": "we compared the makers’ guides and plan tables for cloud work, local access and approvals on 29 december 2026. the conference purchase is grok bot’s example.[^8] openai’s feature table lists local approval tools.[^2] its cloud browser guide explains when chatgpt asks for confirmation in chat.[^17]",
+  "faq": [
+    {
+      "q": "where do i find chatgpt work?",
+      "a": "start a regular chat. the tools for longer jobs are now part of [chatgpt’s normal chats](/vs/chatgpt-work-vs-chat).[^agents.chatgpt-work.what_it_is] if you meant dots, see [grok bot vs dots and muse](/vs/grok-bot-vs-muse)."
+    },
+    {
+      "q": "what if i miss a grok bot approval?",
+      "a": "routine approvals expire after about 30 minutes.[^commands.grok-bot-not-working.approval_expiry] turn on **Notifications** for bots that run routines.[^commands.grok-bot-not-working.routine_notifications]\n\na card from a request you made in chat has no timer.[^commands.grok-bot-safety-approvals.chat_card_timer] sending another message in that chat closes the card. changing auto review settings also closes open cards.[^commands.grok-bot-safety-approvals.card_closure] if it says **Expired**, the action didn’t run. ask the bot to retry that step.[^13]"
+    },
+    {
+      "q": "can chatgpt split a job between agents too?",
+      "a": "yes. chatgpt can put specialist agents to work in parallel.[^agents.chatgpt-work.subagents] grok bot gives each role a name, a separate conversation and working context you can come back to.[^commands.grok-bot-what-it-is.bots]"
+    },
+    {
+      "q": "can grok bot read my apps without a routine?",
+      "a": "yes. your primary bot can read connected apps during its check-ins without a request.[^commands.grok-bot-initiative.app_reads] turning off **Notifications** silences alerts. disconnecting the app stops those reads and removes access for your other bots too.[^16]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot’s shared computer and built-in email",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s chatgpt and codex plans, features and credits",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s approval cards and desktop permissions",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "setting up, testing and pausing grok bot routines",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription’s individual plans",
+      "url": "https://docs.grok.com/x-subscription/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s website watches and trigger limits",
+      "url": "https://docs.grok.com/grok-bot/routine-triggers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what grok bot’s automatic review covers",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s conference pass example",
+      "url": "https://docs.grok.com/grok-bot/how-grok-bot-works",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s vault and payment settings",
+      "url": "https://docs.grok.com/grok-bot/vault",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s training and data storage rules",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s desktop settings and usage charts",
+      "url": "https://docs.grok.com/grok-bot/settings-and-notifications",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "prepaid credit and automatic top-ups on the x subscription",
+      "url": "https://docs.grok.com/x-subscription/prepaid-balance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s guide to expired approvals and failed sign-ins",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how grok bots hand off recurring work",
+      "url": "https://docs.grok.com/grok-bot/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot’s cloud work and subscription limits",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what a primary grok bot can do without a request",
+      "url": "https://docs.grok.com/grok-bot/initiative",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chatgpt help: cloud browser",
+      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,186 @@
+{
+  "path": "/guides/cursor-usage-limits",
+  "type": "guide",
+  "title": "Cursor usage limits and what to do when you hit one",
+  "nav": "cursor usage limits",
+  "h1": "hit a cursor usage limit mid-task?",
+  "description": "Find your Cursor reset date, see which models spend prepaid credit and stop extra charges on the X Subscription or a legacy Pro plan.",
+  "keyword": "cursor usage limits",
+  "keywords": [
+    "cursor usage",
+    "cursor usage dashboard",
+    "cursor pro limits",
+    "cursor hit usage limit"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "usage limits"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/guides/codex-usage",
+    "/ai-plans/claude-limits"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "p-chart",
+      "s-clock"
+    ],
+    "bubble": "limit, mid-task"
+  },
+  "og_line": "find the limit before you buy more credit.",
+  "answer": "cursor is now grok build.[^agents.cursor.what_it_is] switch to grok or composer if their pool has room.[^6] otherwise, wait for the reset or pay for extra usage if available.[^1][^3] find your balance and reset date under **grok dashboard > usage** on paid x subscription plans (weekly) or **grok dashboard > billing** on legacy plans like pro (monthly).[^1]",
+  "table": {
+    "h": "which cursor usage limit applies to me?",
+    "cols": [
+      "what counts",
+      "the x subscription (paid)",
+      "legacy cursor plans"
+    ],
+    "rows": [
+      {
+        "label": "grok 4.7, grok 4.6, grok 4.5 and composer 2.5",
+        "cells": [
+          "one weekly pool shared with eligible activity across grok and grok build",
+          "a monthly first-party models pool on every legacy plan"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "models from other companies, like claude and gemini",
+        "cells": [
+          "prepaid credit from the first request on premium, super and ultra. unavailable on plus",
+          "a separate monthly other models pool on pro, pro+, ultra and teams. hobby and start don't include it"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "when included usage resets",
+        "cells": [
+          "weekly on the date under **usage**",
+          "monthly with your billing cycle. everyone on a legacy team resets together"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "how you pay for extra requests",
+        "cells": [
+          "buy prepaid credit upfront, with optional automatic top-ups",
+          "on-demand usage goes on a monthly bill after you use it. unavailable on hobby and start"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what to do when cursor hits a usage limit",
+      "md": "**you can get a buy-credits message with weekly usage left on the x subscription.**[^6]\n\n1. **switch models.** open the picker at the top of chat and choose grok 4.7 or composer 2.5.[^5] `Cmd+/` or `Ctrl+/` cycles through models in chat or the agent panel.[^5]\n2. **wait if that pool is empty.** grok and composer draw from the same included allowance.[^1] jot down the last change and the failing test so you know where to pick up after the reset.\n3. **decide whether to pay for extra usage.** on the x subscription, a top-up charges you immediately.[^4] a blank monthly limit means there's no cap.[^plans.grok.facts.cap] legacy pro, pro+ and ultra bill on-demand usage monthly after you use it.[^3] hobby and start have no on-demand usage, so ai features pause until the reset.[^3]\n4. **set a cap before you resume.** on the x subscription, open **billing & invoices > additional usage credits**.[^8] set or check **monthly additional usage limit** before choosing **buy credits**.[^8] teams need a billing admin.[^8] on legacy pro, pro+ or ultra, enable on-demand usage under **billing** and set a monthly spend limit.[^3]"
+    },
+    {
+      "h": "where is the cursor usage dashboard?",
+      "md": "**on the x subscription, look for cursor in the usage breakdown even if you worked in the grok build terminal.**[^plans.grok.facts.cursor_line]\n\nopen `grok.com/dashboard/usage` to see how much of your weekly pool you've used, the next reset date and your prepaid credit.[^1] your editor settings also show the remaining usage and reset date.[^2]\n\ntwo details can make a fresh reset look wrong. {{commands.cursor-usage-limits.meter_floor}}.[^commands.cursor-usage-limits.meter_floor] {{commands.cursor-usage-limits.reset_countdown}}, so **it resets in 1 day** can mean less than 24 hours remain.[^commands.cursor-usage-limits.reset_countdown]\n\non a legacy plan, open `grok.com/dashboard/billing` for the remaining allowance and reset date.[^1] **included usage** is covered by your subscription and **on-demand usage** costs extra.[^4] {{commands.cursor-usage-limits.legacy_reset}}.[^commands.cursor-usage-limits.legacy_reset]"
+    },
+    {
+      "h": "why am i spending credit with weekly usage left?",
+      "md": "**on the x subscription's premium, super and ultra plans, claude and gemini spend credit from the first request.**[^2] the weekly reset won't refill that credit balance.[^1]\n\nopen **billing & invoices > additional usage credits** to see where the credit went.[^4] the usage dashboard also shows costs for individual requests.[^1]\n\nif you remember picking grok or auto, look at two things.\n\n- **auto mode.** {{commands.cursor-usage-limits.cost_mode}}.[^commands.cursor-usage-limits.cost_mode] on teams and enterprise with grok build router on, **balance** and **intelligence** can send requests to third-party models at their list prices.[^1]\n- **subagents.** these agents handle parts of a larger task.[^5] {{commands.cursor-usage-limits.subagent_model}}.[^commands.cursor-usage-limits.subagent_model] grok build bills those requests at the list price of the third-party model the subagent uses.[^1]\n\non teams and enterprise, eligible third-party requests also cost {{plans.grok.facts.team_rate}} extra per million tokens, the units used to price model input and output.[^plans.grok.facts.team_rate] individual plans don't pay this rate, and cost mode requests are exempt.[^2]"
+    },
+    {
+      "h": "how to stop automatic charges on the x subscription",
+      "md": "**turning off auto top-up leaves credit you already bought available to spend.**[^4]\n\nopen **billing & invoices > additional usage credits**.[^8] on a team, only admins who manage billing can see that page.[^8]\n\n- **stop automatic purchases.** auto top-up charges your saved payment method whenever the balance falls below your chosen threshold.[^7] open **set auto top-up** and turn it off.[^8]\n- **limit paid usage.** leaving the monthly limit blank means there's no cap.[^plans.grok.facts.cap] choose **edit** next to **monthly additional usage limit**, enter an amount and save it.[^8]\n\n{{commands.cursor-usage-limits.separate_cap}}.[^commands.cursor-usage-limits.separate_cap] if you've reached the cap, paid usage pauses until next month or until you raise it, even with credit left.[^4]"
+    },
+    {
+      "h": "how to avoid an extra bill on legacy cursor pro",
+      "md": "**raising your spend limit mid-cycle can put earlier usage back on your bill.**[^commands.cursor-usage-limits.legacy_limit_increase]\n\nrequests can briefly run past a spending limit before enforcement catches up.[^4] on legacy plans, grok temporarily credits that excess.[^4] leave the limit unchanged or turn off on-demand usage to keep the credit.[^4]\n\non legacy pro, pro+ and ultra, on-demand usage starts off.[^3] if you've enabled it, open **billing** and turn it off in your spending settings to stop at your included allowance.[^4]\n\n{{commands.cursor-usage-limits.legacy_teams_default}}.[^commands.cursor-usage-limits.legacy_teams_default] an admin can disable it or set a team-wide limit in the team dashboard.[^3]\n\nswitching from pro to the x subscription is permanent and gives up your included third-party allowance.[^3] any unbilled on-demand usage goes on one final invoice, and the switch waits until you pay it.[^3] compare the [cursor plans](/ai-plans/cursor) first."
+    },
+    {
+      "h": "why did my cursor usage go so fast?",
+      "md": "**look at what ran outside the editor before blaming the last prompt.**\n\non the x subscription, eligible activity in grok chat, voice, imagine and grok bot draws from the same weekly pool as grok build.[^2] different activities draw different amounts from it.[^plans.grok.facts.rates]\n\non premium, super and ultra, [cloud agents](/guides/cursor-cloud-agents) use the same allowance as the editor at the selected model's rate.[^commands.cursor-cloud-agents.model_billing][^2] include those runs when you look back over a busy day.\n\nmodel choice affects how quickly both kinds of plan use up their allowance.[^1] once you're paying for additional usage, grok 4.7 in fast mode costs more than standard speed for the same amount of input and output.[^2] try standard speed for the next routine fix."
+    },
+    {
+      "h": "how many prompts do i have left?",
+      "md": "**grok publishes no fixed prompt count for a week on the x subscription or a month on cursor pro.**[^2][^3]\n\nthe x subscription's premium plan includes {{plans.grok.premium.usage_x}} times the weekly usage of plus.[^plans.grok.premium.usage_x] grok doesn't give a token total or dollar value for that base weekly pool.[^2] it doesn't give a fixed dollar amount for either legacy pro pool in its plan breakdown either.[^3]\n\nfor a rough estimate, read the percentage used before and after a typical fix. say it went from 70% to 76%, with no other grok activity during the fix.\n\n```text\n76% - 70% = 6 percentage points per fix\n100% - 76% = 24 percentage points left\n24 / 6 = 4 more fixes at the same rate\n```\n\nuse that estimate for similar work on the same model. take another reading when you change models or start a bigger job."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does starting a new cursor chat switch me back to an included model?",
+      "a": "no. {{commands.cursor-usage-limits.model_selection}}.[^commands.cursor-usage-limits.model_selection] open the picker at the top of chat to see which model is active and change it.[^5]"
+    },
+    {
+      "q": "does unused cursor usage roll over?",
+      "a": "{{commands.cursor-usage-limits.rollover}}.[^commands.cursor-usage-limits.rollover] prepaid credit on the x subscription survives the weekly reset and stays available until you spend it or it expires.[^1]"
+    },
+    {
+      "q": "can someone else on my team use up my weekly allowance?",
+      "a": "no. on a self-serve team under the x subscription, {{commands.cursor-usage-limits.team_pool}}.[^commands.cursor-usage-limits.team_pool] teammates can still use up the shared prepaid credit you'd fall back on through third-party requests or usage beyond their weekly pools.[^6] enterprise limits depend on the contract and admin settings.[^6]"
+    },
+    {
+      "q": "what happens when cursor pro runs out of other models usage?",
+      "a": "legacy pro has a separate allowance for grok and composer.[^3] switch to one of those models if that allowance has room. continuing with a third-party model after its pool runs out costs extra through on-demand usage, which starts off on pro.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build usage and limits",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build models and pricing",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "legacy grok build plans",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build usage charges",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/overages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build available models",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/available-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x subscription usage limits",
+      "url": "https://docs.grok.com/x-subscription/usage-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x subscription extra usage credits and top-ups",
+      "url": "https://docs.grok.com/x-subscription/extra-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "managing the x subscription",
+      "url": "https://docs.grok.com/x-subscription/manage",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

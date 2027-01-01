@@ -11,7 +11,7 @@ import { Readable, Transform } from "node:stream";
 import { BROWSER_UPLOAD_MAX_BYTES as UPLOAD_MAX_BYTES } from "../../shared/upload-limits.ts";
 import type { Audience } from "../audience.ts";
 import { storeUploads } from "../browser-upload.ts";
-import type { BrowserLive } from "../browser-live.ts";
+import { BROWSER_ASLEEP_ERROR, type BrowserLive } from "../browser-live.ts";
 import type { LiveRouter } from "../browser/engines.ts";
 import type { ClosedBrowser } from "../browser-recent-tabs.ts";
 import { requestedSize } from "../browser/viewers/viewport.ts";
@@ -42,8 +42,9 @@ export interface BrowserViewerRouteDeps {
   /** Whose browser of the bot this person's view shows (`threadId` names the conversation they look at); null when
    * they may not see that conversation. */
   audience(auth: RequestAuth, threadId: string | null): Audience | null;
-  /** A bot with its browser on, and the session and spec that audience's browser runs as. */
-  browser(botId: string, audience: Audience): Promise<{ botId: string; session: string; spec: Spec } | Failure>;
+  /** A bot with its browser on, and the session and spec that audience's browser runs as. `asleep`: the desktop it runs
+   * in is not up; `wake`: the person asked to start it. */
+  browser(botId: string, audience: Audience, wake: boolean): Promise<{ botId: string; session: string; spec: Spec } | (Failure & { asleep?: true })>;
   /** Hosted workspaces check the member's sign-in again before a view opens. */
   authorize(req: IncomingMessage, auth: RequestAuth): Promise<Failure | null>;
   /** Whether a view opened for `session` still shows the bot's current browser to a live sign-in. */
@@ -181,8 +182,14 @@ export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteHa
     const threadId = url.searchParams.get("threadId");
     const audience = deps.audience(auth, threadId);
     if (!audience) return json(res, 404, { error: "no such conversation" });
-    const browser = await deps.browser(botId, audience);
-    if ("error" in browser) return json(res, browser.status, { error: browser.error });
+    const browser = await deps.browser(botId, audience, live?.[2] === "live" && url.searchParams.get("wake") === "1");
+    if ("error" in browser) {
+      if (!browser.asleep || live?.[2] !== "live" || method !== "GET") return json(res, browser.status, { error: browser.error });
+      // an EventSource never sees the body of a refused request, so this one is told inside a stream
+      const { type, ...asleep } = BROWSER_ASLEEP_ERROR;
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      return void res.end(`event: ${type}\ndata: ${JSON.stringify(asleep)}\n\n`);
+    }
     // discovery may outlast revocation; never open a replacement on the earlier authorization.
     const failure = await deps.authorize(req, auth);
     if (failure) return json(res, failure.status, { error: failure.error });

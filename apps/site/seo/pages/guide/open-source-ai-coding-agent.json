@@ -1,0 +1,515 @@
+{
+  "path": "/guides/open-source-ai-coding-agent",
+  "type": "guide",
+  "title": "Open source AI coding agents by licence and permissions",
+  "nav": "open source coding agents",
+  "h1": "which open source ai coding agent should i use?",
+  "description": "Compare nine coding tools by release date, licence, model support and what they edit without asking. Set up OpenCode with Ollama for offline work.",
+  "keyword": "open source ai coding agent",
+  "keywords": [
+    "best open source ai coding agent",
+    "open source ai coding assistant",
+    "open source coding agents",
+    "open source claude code alternative",
+    "open source cursor alternative"
+  ],
+  "tags": [
+    "coding agents",
+    "open source",
+    "opencode",
+    "local models",
+    "codex"
+  ],
+  "related": [
+    "/vs/opencode-vs-pi",
+    "/ai-plans/codex-vs-opencode",
+    "/alternatives/claude-code",
+    "/alternatives/cursor",
+    "/guides/best-computer-for-local-ai"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-laptop",
+      "s-key"
+    ],
+    "bubble": "who gets my code?"
+  },
+  "og_line": "your model, your key, and who can edit.",
+  "answer": "start with opencode if you want an open source terminal agent that takes your own api key or a local ollama model.[^1][^5] choose kilo code for vs code or jetbrains, and codex cli for chatgpt plus.[^2][^3] kilo applies edits automatically in vs code and asks first in jetbrains.[^4]",
+  "table": {
+    "h": "when was the last release of each open source coding agent?",
+    "intro": "as of 29 december 2026, we chose a sample of open source tools you can use with your own key or model without switching editors. we compared licences, releases, platforms, model access and default permissions on the makers' pages. nobody here ran them side by side.\n\nwe left out void and zed because they're full editors.[^52][^53] for terminal work on a kimi code subscription, we included pi and skipped kimi code's own cli to avoid covering that setup twice.[^20][^54]\n\nrelease dates follow the component named below. aider's date comes from its python package.",
+    "cols": [
+      "coding agent",
+      "licence and latest release",
+      "where it runs",
+      "plans or local models",
+      "what happens without asking"
+    ],
+    "rows": [
+      {
+        "label": "opencode",
+        "cells": [
+          "mit. {{products.opencode.release}}[^products.opencode.release]",
+          "terminal, desktop",
+          "chatgpt plus or pro, ollama, lm studio",
+          "build runs commands and edits files, even outside the project"
+        ],
+        "src": [
+          1,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "codex cli",
+        "cells": [
+          "apache 2.0. {{products.codex.release}}[^products.codex.release]",
+          "terminal",
+          "chatgpt plus, pro, business, enterprise or edu for cli access. api key, ollama or lm studio",
+          "edits and runs commands in a trusted git workspace. starts read-only outside version control"
+        ],
+        "src": [
+          3,
+          7,
+          8,
+          34
+        ]
+      },
+      {
+        "label": "cline",
+        "cells": [
+          "apache 2.0. {{products.cline.release}}[^products.cline.release]",
+          "vs code, terminal, desktop on macos and windows. jetbrains plugin is closed source",
+          "chatgpt via codex, your provider key, ollama, lm studio",
+          "editor asks first. a prompt passed to the cli runs tools automatically"
+        ],
+        "src": [
+          9,
+          10,
+          11,
+          12,
+          48
+        ]
+      },
+      {
+        "label": "kilo code",
+        "cells": [
+          "mit. vs code and cli {{products.kilo.release}}[^products.kilo.release]. jetbrains {{products.kilo.jetbrains_release}}[^products.kilo.jetbrains_release]",
+          "vs code, jetbrains, terminal",
+          "chatgpt go, plus or pro, your provider key, ollama, lm studio",
+          "vs code and cli edit directly. jetbrains asks. some shell commands run automatically"
+        ],
+        "src": [
+          2,
+          4,
+          13,
+          47
+        ]
+      },
+      {
+        "label": "aider",
+        "cells": [
+          "apache 2.0. {{products.aider.release}}[^products.aider.release]",
+          "terminal",
+          "your provider key or ollama",
+          "commits its edits and can commit your existing changes first"
+        ],
+        "src": [
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "label": "goose",
+        "cells": [
+          "apache 2.0. {{products.goose.release}}[^products.goose.release]",
+          "desktop, terminal",
+          "chatgpt plus or pro, your provider key, ollama or models loaded inside goose",
+          "can change and delete files and use extensions"
+        ],
+        "src": [
+          17,
+          18,
+          49
+        ]
+      },
+      {
+        "label": "pi",
+        "cells": [
+          "mit. {{products.pi.release}}[^products.pi.release]",
+          "terminal",
+          "chatgpt, github copilot, kimi code or your api key",
+          "reads, writes and runs files with your account's permissions"
+        ],
+        "src": [
+          19,
+          20,
+          21
+        ]
+      },
+      {
+        "label": "qwen code",
+        "cells": [
+          "apache 2.0. cli {{products.qwen-code.release}}[^products.qwen-code.release]",
+          "terminal, editor, desktop, browser",
+          "qwen plus or pro, ollama, vllm or your api key",
+          "trusted folders start on auto. most project edits go through and a model judges shell commands. untrusted folders start on ask permissions"
+        ],
+        "src": [
+          22,
+          23,
+          50
+        ]
+      },
+      {
+        "label": "openhands",
+        "cells": [
+          "mit. agent canvas {{products.openhands.release}}[^products.openhands.release]",
+          "browser with a local, docker or remote backend",
+          "your provider key, ollama, lm studio",
+          "default npm install gives full filesystem access. the local default profile loads enabled mcp servers and gets every saved secret"
+        ],
+        "src": [
+          24,
+          25,
+          26
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what's a good open source alternative to claude code?",
+      "md": "**pick opencode if you want to change models without changing your terminal workflow.** use `/connect` for a provider and `/models` to choose what handles the next request.[^1][^33]\n\nthe opencode readme gives this installer.[^5][^agents.opencode.install_command]\n\n```bash\n{{agents.opencode.install_command}}\n```\n\n**plan runs shell commands without asking by default.** it blocks direct edits outside its own plan files, but a shell command can still change your project.[^6][^45]\n\nthe readme says plan asks before running bash commands. the current permission docs show no such rule for `shell`.[^5][^6]\n\nto review each command, add this rule to the `permissions` list in `opencode.jsonc`.[^6]\n\n```json\n{ \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"ask\" }\n```\n\nrun `opencode` in your project and use `/agents` to select **plan**.[^33] choose **allow once** for commands you approve.[^6]\n\nthere's a catch if you're trying to replace claude code entirely. choosing **claude agent** inside opencode launches claude code on your computer.[^1] pick a different provider to leave that dependency behind.\n\nif you'd prefer to build your own terminal workflow, compare [opencode and pi](/vs/opencode-vs-pi). pi has no built-in permission system.[^19]"
+    },
+    {
+      "h": "what should i install in vs code or jetbrains?",
+      "md": "**pick kilo code for both editors if you want the same project settings.** the default for file edits changes when you switch editors.[^4][^31]\n\nin vs code, run the extension install command from kilo's setup guide.[^30]\n\n```bash\ncode --install-extension kilocode.kilo-code\n```\n\nfor jetbrains, open **settings → plugins → marketplace**, search for **kilo code** and click **install**. restart if the editor asks.[^2][^46]\n\nin vs code, open **settings → auto approve** and set **edit** to **ask** if you want to review each patch. reload the window after changing a project permission rule.[^31]\n\nwant the terminal version too? the readme gives this separate install command.[^2]\n\n```bash\nnpm install -g @kilocode/cli\n```\n\nif you want to replace the editor itself, see the [cursor alternatives](/alternatives/cursor). cursor is now grok build.[^agents.cursor.what_it_is]"
+    },
+    {
+      "h": "can i use the chatgpt plan i already pay for?",
+      "md": "**yes. start with codex cli if you already have chatgpt plus.** as of 29 december 2026, plus costs {{plans.chatgpt.plus.month}} a month and includes cli access.[^plans.chatgpt.plus.month][^34]\n\nopenai includes codex across all chatgpt plans. for free and go, its pricing page lists desktop access subject to rollout. plus and pro include the cli.[^37][^34]\n\non mac or linux, use openai's installer, then start codex in your project.[^3][^agents.codex.install_command]\n\n```bash\n{{agents.codex.install_command}}\ncodex\n```\n\nchoose **sign in with chatgpt**. entering an api key puts the session on a separate bill.[^3][^plans.chatgpt.facts.key]\n\nopenai also lists kilo code, opencode and pi for plan usage. signing in and allowing an app to spend your allowance are separate decisions.[^35] cline and goose also offer chatgpt sign-in through codex.[^48][^49]\n\nin kilo's vs code extension, open **settings → providers → openai** and sign in with chatgpt to connect directly. for cloud agents, **byok → your chatgpt subscription** sends your requests and included code through the kilo gateway to openai.[^13]\n\nwhen you hit your chatgpt limit, kilo stops eligible requests without charging a saved key or credits.[^13] if the gateway can't renew your sign-in before sending a request, it may use a saved api key or kilo credits instead.[^13]\n\ncompare [codex and opencode on the same plan](/ai-plans/codex-vs-opencode) before buying another subscription. check your provider's current terms before connecting a work account."
+    },
+    {
+      "h": "how do i run a coding agent fully offline?",
+      "md": "**use opencode with a downloaded ollama model and disconnect the machine from the internet.** download the tools, model and project dependencies first. leave local connections available so opencode can reach ollama.[^1][^39]\n\nwith ollama running, download a model while you're online. here's the example from ollama's command reference.[^40]\n\n```bash\nollama pull gemma4\nollama ls\n```\n\nset `OLLAMA_NO_CLOUD=1` in ollama's environment and restart ollama. that turns off its hosted models and web search.[^39]\n\nopen your project, run `opencode`, then enter `/models`. choose the downloaded model under **ollama**. opencode discovers it on your computer without an account.[^1][^33]\n\n**the memory catch:** ollama recommends {{products.ollama.coding_context}} of context for coding.[^products.ollama.coding_context] raise the context slider in ollama's settings if your hardware allows it. a larger window needs more memory.[^41]\n\nask for a small edit. in another terminal, run this to see the loaded model, context size and how much work falls to the cpu.[^41]\n\n```bash\nollama ps\n```\n\nif the model barely fits, read the [local ai hardware guide](/guides/best-computer-for-local-ai) before buying a bigger machine."
+    },
+    {
+      "h": "does an open source coding agent keep my code private?",
+      "md": "**a hosted model can receive your code even when the entire agent runs on your laptop.** who receives it depends on the model and how you connect.[^36][^13]\n\nsay you sign in to openai from opencode. opencode keeps the sign-in tokens on your device. it sends the prompt, included files and code directly to openai. anomaly says its servers don't receive that content.[^36]\n\nin kilo, the **byok** connection for chatgpt sends your request and code through the kilo gateway first. choose the local openai provider in vs code or the cli to send them straight to openai.[^13]\n\nopenai says it can store personal data in the us or in countries or territories where its affiliates, partners, vendors or service providers are located.[^38] for codex on chatgpt plus or pro, openai may use conversations to improve models unless you turn off training in chatgpt's data controls.[^37]\n\nollama says it doesn't receive your prompts when you run a model locally.[^39] an agent can still run a command that contacts the internet. restrict network access separately if the repository must stay on your machine.[^6]"
+    },
+    {
+      "h": "how do i make opencode ask before changing files?",
+      "md": "**give file edits and shell commands separate permission rules.** opencode's default build agent can edit outside your project. a command runs with your account's access to files and the network.[^6]\n\nfor a new project configuration, put this in `opencode.jsonc`. if you already have a permissions list, merge the rules into it.[^32][^6]\n\n```json\n{\n  \"permissions\": [\n    { \"action\": \"edit\", \"resource\": \"*\", \"effect\": \"ask\" },\n    { \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"ask\" },\n    { \"action\": \"external_directory\", \"resource\": \"*\", \"effect\": \"ask\" }\n  ]\n}\n```\n\nthe edit rule covers writes and patches. the shell rule matters because a command can also change a file. the last matching rule wins, so look for later exceptions.[^6]\n\nfor a repository you don't trust, use an [agent sandbox](/glossary/ai-agent-sandbox) with a disposable copy and no personal credentials. a container can still reach network services you leave available.[^21]"
+    },
+    {
+      "h": "what happened to roo code, continue, cline and gemini cli?",
+      "md": "**skip roo code and continue for a new installation. cline still works with your own provider.** here's where each stands as of 29 december 2026.[^27][^28]\n\n- **roo code** shut down its extension and archived the repository.[^27] if you still have the installation, open kilo's vs code settings and choose **about kilo code → import sessions from roo code** to bring over conversation history.[^29]\n- **continue** made its repository read-only and stopped active maintenance. its final release covered the cli and both editor extensions.[^28]\n- **cline** is joining replit. new account sign-ups have closed.[^10] existing credits and clinepass work until {{products.cline.credits_end}}.[^products.cline.credits_end]\n- **gemini cli** still accepts a paid gemini api key. we left it out because google now maintains it for enterprise gemini code assist.[^51] google moved free individual access and google ai pro and ultra users to antigravity cli on {{products.gemini-cli.individual_move}}.[^products.gemini-cli.individual_move][^51]\n\nin cline's vs code settings, choose **local models** for ollama or lm studio. you can also connect a provider key. changing providers preserves your task history, so you can resume an old task.[^10]\n\nanaconda acquired kilo. you can still bring your own provider key or run local models with ollama or lm studio.[^47]\n\naider deserves a separate look. its latest python package dates to {{products.aider.release}}.[^products.aider.release] we'd choose a project with more recent releases if you depend on new model support."
+    },
+    {
+      "h": "how can i tell if a github project is open source?",
+      "md": "**open the licence for the component you're about to install.** the open source initiative's definition requires access to source code and permission to modify and redistribute it.[^42]\n\n- **claude code** has a public repository. its licence reserves all rights and points to anthropic's commercial terms.[^43]\n- **github copilot cli** grants installation and use rights. github expressly withholds permission to modify the software.[^44]\n- **cline** publishes the vs code extension and cli under apache 2.0. its readme excludes the jetbrains plugin.[^9]\n\ncodex is another reason to read the component name. openai's apache 2.0 licence covers the cli repository.[^3] that tells you nothing about the licence of a model you connect to it."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i run a local coding agent without ollama?",
+      "a": "yes. goose can load supported models directly in its own process. its default mode can change or delete files without asking. choose **manual approval** in settings before starting a new session if you want to review tool calls.[^17][^18]"
+    },
+    {
+      "q": "does aider commit changes i made myself?",
+      "a": "yes. if aider needs to edit a file with uncommitted work, it can commit your changes first. it then commits its own edits separately. use `/undo` to discard its last change, or start with `--no-dirty-commits` to stop it committing your existing work.[^16]"
+    },
+    {
+      "q": "why does github show a different version of qwen code?",
+      "a": "qwen code publishes the cli and its development kits separately. as of 29 december 2026, github marks the typescript sdk {{products.qwen-code.sdk_release}} as latest.[^products.qwen-code.sdk_release] the cli release is {{products.qwen-code.release}}.[^products.qwen-code.release]"
+    },
+    {
+      "q": "can i limit which keys openhands can use?",
+      "a": "yes, if your agent server supports secret controls. create a named profile in **agents** and choose **none** or **selected** for secrets. the built-in local openhands profile gets every saved secret. if the picker is missing, the server leaves profiles unrestricted.[^26]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "opencode on provider keys, subscriptions and local model discovery",
+      "url": "https://opencode.ai/docs/providers/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code repository, licence and installation instructions",
+      "url": "https://github.com/Kilo-Org/kilocode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex cli readme, licence and chatgpt sign-in",
+      "url": "https://github.com/openai/codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code on default tool permissions in each editor and the cli",
+      "url": "https://kilo.ai/docs/automate/how-tools-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode repository, mit licence and installers",
+      "url": "https://github.com/anomalyco/opencode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on shell access, external directories and permission rules",
+      "url": "https://opencode.ai/docs/permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex sandbox defaults and workspace trust",
+      "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on local model providers in codex",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline repository and which editor clients have published source",
+      "url": "https://github.com/cline/cline",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline on joining replit, account closure and switching providers",
+      "url": "https://docs.cline.bot/joining-replit",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline on approvals in the editor",
+      "url": "https://docs.cline.bot/cline-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline cli reference on automatic approval for prompts",
+      "url": "https://docs.cline.bot/cli/cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code on connecting chatgpt and reaching plan limits",
+      "url": "https://kilo.ai/docs/ai-providers/openai-chatgpt-plus-pro",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aider repository, apache licence and terminal workflow",
+      "url": "https://github.com/Aider-AI/aider",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aider on using ollama models",
+      "url": "https://aider.chat/docs/llms/ollama.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aider on automatic git commits and undo",
+      "url": "https://aider.chat/docs/git.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goose repository, apache licence and built-in local inference",
+      "url": "https://github.com/aaif-goose/goose",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goose on default permissions and manual approval",
+      "url": "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pi repository, mit licence and operating system permissions",
+      "url": "https://github.com/earendil-works/pi",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pi on supported subscription sign-ins",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/subscriptions.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pi on filesystem access, containers and network isolation",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "qwen code repository, apache licence and supported providers",
+      "url": "https://github.com/QwenLM/qwen-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "qwen code on default approval mode and command classification",
+      "url": "https://qwenlm.github.io/qwen-code-docs/en/users/features/approval-mode/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openhands agent canvas repository, mit licence and deployment options",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openhands on local backends and model connections",
+      "url": "https://docs.openhands.dev/openhands/usage/agent-canvas/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openhands on default profiles, enabled servers and saved secrets",
+      "url": "https://docs.openhands.dev/openhands/usage/agent-canvas/agent-profiles",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roo code shutdown notice and repository archive",
+      "url": "https://github.com/RooCodeInc/Roo-Code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "continue on ending active maintenance and its final release",
+      "url": "https://github.com/continuedev/continue",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code on importing roo code sessions in vs code",
+      "url": "https://kilo.ai/docs/code-with-ai/platforms/vscode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code's vs code extension install command",
+      "url": "https://kilo.ai/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code on changing tool approval rules and reloading the editor",
+      "url": "https://kilo.ai/docs/getting-started/settings/auto-approving-actions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on project configuration files",
+      "url": "https://opencode.ai/docs/config/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode terminal commands for choosing models and agents",
+      "url": "https://opencode.ai/docs/cli/tui/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex access by plan and separate api billing",
+      "url": "https://developers.openai.com/codex/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on which coding tools can use a chatgpt allowance",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode privacy policy for sign-in tokens and model requests",
+      "url": "https://opencode.ai/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on model training and codex data controls",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai privacy policy on international data storage",
+      "url": "https://openai.com/policies/row-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on local prompts and turning off cloud features",
+      "url": "https://docs.ollama.com/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama commands for downloading and listing models",
+      "url": "https://docs.ollama.com/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on context length, memory and processor use",
+      "url": "https://docs.ollama.com/context-length",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "open source initiative definition of open source",
+      "url": "https://opensource.org/osd",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's claude code licence",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot cli licence and restrictions on modification",
+      "url": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on what build and plan can change",
+      "url": "https://opencode.ai/docs/agents/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo code's jetbrains marketplace installation instructions",
+      "url": "https://kilo.ai/docs/code-with-ai/platforms/jetbrains",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on its acquisition by anaconda, provider keys and local models",
+      "url": "https://kilo.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline on openai codex subscription sign-in without an api key",
+      "url": "https://docs.cline.bot/provider-config/openai-codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goose on chatgpt plus and pro sign-in, provider keys and ollama",
+      "url": "https://goose-docs.ai/docs/getting-started/providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "qwen code on signing in with a qwen plus or pro subscription",
+      "url": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/auth.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini cli maintenance, paid api keys and the move to antigravity cli",
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "void on its standalone ai development environment",
+      "url": "https://raw.githubusercontent.com/voideditor/void/main/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed repository on its standalone code editor",
+      "url": "https://raw.githubusercontent.com/zed-industries/zed/main/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "moonshot ai on kimi code cli, compatible providers and sign-in",
+      "url": "https://raw.githubusercontent.com/MoonshotAI/kimi-code/main/README.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

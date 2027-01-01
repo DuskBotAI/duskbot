@@ -1,0 +1,178 @@
+{
+  "path": "/guides/codex-remote-control",
+  "type": "guide",
+  "title": "Codex remote control from a phone or another computer",
+  "nav": "codex remote control",
+  "h1": "how to control codex remotely over ssh or from your phone",
+  "description": "Connect Codex to a Linux server over SSH, get a CLI pairing code and fix dropped connections without opening a public port.",
+  "keyword": "codex remote control",
+  "keywords": [
+    "codex remote control",
+    "codex remote control cli",
+    "codex remote control linux",
+    "codex remote ssh",
+    "codex remote connections"
+  ],
+  "tags": [
+    "codex",
+    "remote control",
+    "ssh",
+    "linux"
+  ],
+  "related": [
+    "/guides/codex-mobile",
+    "/guides/codex-app-server",
+    "/claude-code-from-your-phone"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-laptop",
+      "s-phone"
+    ],
+    "bubble": "drive it from here"
+  },
+  "og_line": "keep the right computer awake.",
+  "answer": "for codex remote control over ssh, open **settings > connections** in the chatgpt desktop app and add your server.[^1] from a phone, connect through an awake mac or windows pc running chatgpt.[^1] for a short-lived manual pairing code, run `codex remote-control start` followed by `codex remote-control pair`.[^2] this doesn't connect the chatgpt phone app.[^commands.codex-mobile.no_cli_setup]",
+  "table": {
+    "h": "which codex connection fits your setup?",
+    "cols": [
+      "connection",
+      "where to start",
+      "what must stay running"
+    ],
+    "rows": [
+      {
+        "label": "iphone or android phone to a mac or windows pc",
+        "cells": [
+          "open **settings > connections > control this mac or pc** in chatgpt and [pair your phone](/guides/codex-mobile)",
+          "the computer, awake and online with the desktop app open"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "desktop app to a server over ssh",
+        "cells": [
+          "add the server under **settings > connections** and choose its project folder",
+          "the computer, awake with the desktop app running, plus a server it can reach over ssh"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "manual pairing for managed remote control clients",
+        "cells": [
+          "run `codex remote-control start` then `codex remote-control pair` for a short-lived code. this doesn't set up phone access",
+          "the machine and its codex background service"
+        ],
+        "src": [
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i connect the desktop app to a server over ssh?",
+      "md": "**test the ssh login from the computer running the chatgpt desktop app.**[^1]\n\nssh is how the app logs in to the remote computer, also called the host.[^1] use a trusted key and give the account only the access your project needs.[^1]\n\n**1. give the server a name.** on the computer running chatgpt, add an entry to `~/.ssh/config` like this one.[^commands.codex-remote-control.ssh_aliases] replace the example address, username and key path with yours.\n\n```text\nHost devbox\n  HostName devbox.example.com\n  User you\n  IdentityFile ~/.ssh/id_ed25519\n```\n\n**2. try the login.** open a terminal on that same computer and connect using the name you chose.[^1]\n\n```sh\nssh devbox\n```\n\n**3. install codex and sign in on the server.** the desktop app starts the [codex app server](/guides/codex-app-server) through your remote account's login shell.[^commands.codex-app-server.ssh_start] that shell needs to find `codex` on its `PATH`, the list of folders it searches for commands.[^commands.codex-remote-control.login_shell]\n\nfor [codex on linux](/guides/codex-linux), you can use the standalone installer.[^commands.codex-install.unix_script]\n\n```sh\ncurl -fsSL https://chatgpt.com/codex/install.sh | sh\n```\n\nif the server has no browser, use the beta device sign-in command below.[^commands.codex-sign-in.device_code] your personal security settings or workspace admin must allow device sign-in.[^commands.codex-linux.device_settings]\n\n```sh\ncodex login --device-auth\n```\n\n**4. choose the remote folder.** back in the desktop app, open **settings > connections**. add or enable the ssh host named `devbox` and select the project folder on that server.[^1]"
+    },
+    {
+      "h": "how do i get a pairing code from the codex cli?",
+      "md": "**start the background service before you request a pairing code.**[^commands.codex-remote-control.pair]\n\nmanaged remote control clients and ssh workflows use these commands.[^2] on macos, `codex remote-control --help` in codex-cli 0.177.3 marks the command as experimental. phone setup still requires the desktop app.[^commands.codex-mobile.no_cli_setup]\n\non the host, run these commands in the codex command line interface (cli). the first starts the app server as a background service, also called a daemon.[^commands.codex-remote-control.start] the second prints a short-lived code for manual pairing.[^commands.codex-remote-control.pair]\n\n```sh\ncodex remote-control start\ncodex remote-control pair\n```\n\nkeep the code private. enter it only in a client you trust that asks for a manual pairing code.\n\nopenai doesn't name a specific app for entering the code or publish a fixed lifetime for it.[^2] add `--json` to the pairing command and look for `expiresAt` to see when yours expires.[^commands.codex-remote-control.pair_expiry]\n\nrunning `codex remote-control` alone uses the managed background server when eligible and can fall back to running in your terminal.[^commands.codex-remote-control.bare] to keep it in the foreground, use `codex remote-control --no-daemon` on its own. the flag cannot be combined with `start`, `stop` or `pair`.[^2]"
+    },
+    {
+      "h": "can i close my laptop if the server stays on?",
+      "md": "**your phone still needs the desktop host when that host connects to a server over ssh.**[^commands.codex-remote-control.phone_route]\n\nsay your tests run on a linux server and your phone connects through the mac at work. if the mac sleeps, loses its connection or closes chatgpt, you lose remote access.[^1] the server can be perfectly healthy.\n\non a mac laptop, keep the power connected. with the lid closed, you need an external display as well.[^commands.codex-app-mac-linux.closed_lid] choosing **sleep** still stops remote access.[^1]\n\non windows, tasks using **computer use** need an unlocked desktop because they run in the foreground.[^1] avoid leaving an unlocked work computer where someone else can reach it."
+    },
+    {
+      "h": "what travels between my phone and the server?",
+      "md": "**{{commands.codex-remote-control.ssh_edits}}.**[^commands.codex-remote-control.ssh_edits]\n\nyour phone sends prompts, approvals and follow-up messages to chatgpt.[^1] you can review changed files, test results, terminal output and screenshots remotely.[^1]\n\nthe connected host provides the credentials, local tools and browser setup available to the session.[^1] its sandbox restrictions and approval rules still apply.[^1]\n\nsyncing a conversation doesn't copy the project folder to another computer.[^commands.codex-vs-chatgpt.folder_sync] before asking for your first edit, open the project terminal. use `pwd` to confirm the directory and `git status` to confirm the branch.[^5]"
+    },
+    {
+      "h": "do i need to open a port for codex remote control?",
+      "md": "**never open the codex app server port directly to the internet or a shared network.**[^1]\n\nthe desktop connection uses a secure relay to reach authorized devices without making the host public.[^1] for a server outside your current network, use ssh through a vpn or mesh network if needed.[^1]\n\nthere's a particular risk if you set up your own [app server connection](/guides/codex-app-server). during rollout, a websocket listener that accepts connections from other machines can let them in without authentication by default.[^commands.codex-remote-control.websocket_default]\n\nkeep plain `ws://` connections on the same computer or inside an ssh tunnel.[^3] for other remote websocket connections, configure authentication and tls encryption.[^3]"
+    },
+    {
+      "h": "who can pair a device and how do i revoke access?",
+      "md": "**phone pairing requires codex access and the same chatgpt account and workspace on both devices.**[^1]\n\nonly pair devices you own and trust.[^4] your workspace admin may need to enable **remote control** first.[^1]\n\non the host, open **settings > connections** to manage connected devices.[^1] openai doesn't publish steps for revoking a single device's access.[^1]\n\nif you no longer trust a device, turn off **remote control** on the host to stop remote access.[^1] {{commands.codex-remote-control.sign_out}}.[^commands.codex-remote-control.sign_out] turning remote control back on restores the previous connections.[^1]\n\nopenai doesn't publish a cli command to revoke one individual pairing.[^2] to shut down the whole background service, save your work first, then run this on the host.[^commands.codex-remote-control.stop]\n\n```sh\ncodex remote-control stop\n```"
+    },
+    {
+      "h": "why isn't codex remote control working?",
+      "md": "**start with the last connection that worked.**\n\n- **the ssh host is missing.** codex ignores entries that contain only host patterns.[^commands.codex-remote-control.ssh_aliases] give the server a concrete name like `devbox` in your ssh config.\n- **ssh works but codex won't start.** confirm the remote login shell can find codex.[^commands.codex-remote-control.login_shell] run `codex login status` on the server to see the sign-in method.[^commands.codex-sign-in.status] use `codex doctor` there to inspect the installation and configuration.[^commands.codex-status.doctor]\n- **the pairing code expired.** with the daemon running, request a fresh code using `codex remote-control pair` on the host.[^commands.codex-remote-control.pair]\n- **remote control disappeared after signing back in.** turn **remote control** back on to restore existing connections.[^1] if **add** returns an error, restart the host's desktop app.[^1]\n- **an approval never arrives.** on ios, open **codex** or **remote** if your app still uses that label.[^1] confirm the account and workspace match the host.[^1]\n- **the app and terminal behave differently.** they can include different codex versions.[^commands.codex-app-mac-linux.version_gap] run `codex --version` in the terminal to identify the installed cli release.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use codex remote control on linux?",
+      "a": "for a linux server, use the desktop app's ssh connection to open the remote project and run commands there.[^1] the phone setup supports desktop hosts on macos and windows.[^commands.codex-mobile.hosts] starting the cli service doesn't set up that phone connection.[^commands.codex-mobile.no_cli_setup]\n\nif you'd rather text a job than keep a codex session open, we make dusk bot, an app that runs openai's codex cli for you. your bots can live on your own ubuntu 22.04 or 24.04 server, so no laptop has to stay awake.[^6]\n\nsign in to codex from the app, never on the server. for personal use you pay us nothing. you pay for the server and look after it,[^6] and codex work still uses your plan. work use needs a license.[^9]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day.[^7] set **Sending on your behalf** to **Ask every time** to see each one first.\n\nfor commands and file changes, choose **Ask for approval** before you give it your code.[^8]"
+    },
+    {
+      "q": "can i control my work mac from another computer?",
+      "a": "yes, when the feature is available on your mac or windows pc. open **settings > connections > control other devices** in the chatgpt desktop app and add the work computer.[^1] keep the work computer awake, online and running chatgpt.[^1]"
+    },
+    {
+      "q": "what's the difference between codex --remote and codex remote-control?",
+      "a": "use `codex --remote` to connect your terminal to an existing app server.[^3] use `codex remote-control` on the host to start managed remote access.[^commands.codex-remote-control.bare] in a remotely connected terminal, `/status` shows the remote address and server version.[^2]"
+    },
+    {
+      "q": "can i move an existing codex chat to my server?",
+      "a": "yes. if the chat is still running, handoff interrupts the current response.[^1] let the response finish before handing off. save the same git repository as a project on both computers, matching any subfolder.[^1]\n\nbelow the chat, select the run location, choose the server, review the branch and select **hand off**.[^1] codex creates or reuses a worktree on the server and transfers the chat and git state.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on remote connections and ssh setup",
+      "url": "https://learn.chatgpt.com/docs/remote-connections",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex command line reference",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex app server connections and authentication",
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex mobile access and trusted devices",
+      "url": "https://learn.chatgpt.com/docs/mobile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on troubleshooting codex",
+      "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

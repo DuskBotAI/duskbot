@@ -189,9 +189,14 @@ describe("buildMcpServers", () => {
     });
     expect(servers).toEqual({
       composio: { command: "node", args: ["c"], env: { A: "1" } },
-      agents: { command: "node", args: ["a"], env: { B: "2" } },
+      agents: { command: "node", args: ["a"], env: { B: "2", DUSK_AGENTS_DEFER: "1", DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" } },
       phone: { command: "node", args: ["p"], env: {} },
     });
+  });
+
+  it("gives a bot with a tool selection the whole agents list, since the selection is enforced on Pi's active tools", () => {
+    const servers = buildMcpServers({ threadId: "t", text: "hi", toolScope: { allow: ["mcp:agents:*"] }, integrations: { agents: { command: "node", args: ["a"], env: { B: "2" } } } });
+    expect(JSON.stringify(servers)).not.toContain("DUSK_AGENTS_DEFER");
   });
 
   it("passes a local computer (Cua/VPS) through as a direct stdio server", () => {
@@ -276,6 +281,21 @@ describe("PiDriver catalog (fake CLI)", () => {
     ]);
     // no ~/.pi/agent/settings.json in the throwaway home → first option wins
     expect(catalog.default).toBe("ollama-cloud/glm-5.2");
+  });
+
+  it("never defaults to a saved model Pi no longer offers, which it would refuse on every turn", async () => {
+    const home = mkdtempSync(join(tmpdir(), "dusk-pi-stale-default-"));
+    mkdirSync(join(home, ".pi", "agent"), { recursive: true });
+    const saved = (defaultProvider: string, defaultModel: string) => writeFileSync(join(home, ".pi", "agent", "settings.json"), JSON.stringify({ defaultProvider, defaultModel }));
+    const listed = () => fetchPiModels(FAKE_CLI, { PATH: process.env.PATH ?? "", HOME: home });
+    try {
+      saved("anthropic", "signed-out");
+      expect((await listed()).default).toBe("ollama-cloud/glm-5.2");
+      saved("openai", "gpt-4o");
+      expect((await listed()).default).toBe("openai/gpt-4o");
+    } finally {
+      await removeTempDir(home);
+    }
   });
 
   it("keeps an empty catalog when the probe reports no models", async () => {
@@ -672,7 +692,7 @@ describe("PiDriver turns (fake CLI)", () => {
     const done = await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
     expect(done).toMatchObject({ ok: false, stopReason: "failed" });
     expect(recorder.events.find((e) => e.type === "runtime.error")).toMatchObject({
-      message: "pi prompt failed",
+      message: "Pi stopped: fake pi: compaction in progress",
     });
     recorder.stop();
     await instance.dispose();
@@ -1413,6 +1433,28 @@ describe("PiDriver snapshot", () => {
     expect(snap.version).toBe("pi 0.84.2 (fake)");
     expect(snap.authenticated).toBe(true);
     await instance.dispose();
+  });
+
+  it("reads as not signed in while pi itself lists no model, and says how to sign in when a turn is tried", async () => {
+    vi.stubGlobal("fetch", async () => { throw new Error("no local host"); });
+    const home = mkdtempSync(join(tmpdir(), "dusk-pi-no-login-"));
+    const environment: Record<string, string> = { HOME: home, FAKE_PI_MODE: "no-models" };
+    const instance = await PiDriver.create({ instanceId: "pi-no-login", displayName: undefined, environment, enabled: true, config: { cli: FAKE_CLI, fullAuto: false } });
+    const recorder = recordEvents(instance.adapter);
+    try {
+      await instance.refreshModels!();
+      expect(await instance.snapshot()).toMatchObject({ state: "available", authenticated: false, reason: expect.stringContaining("/login") });
+      await instance.adapter.sendTurn({ threadId: "t-no-login", text: "hi" });
+      await recorder.until((e) => e.type === "turn.completed");
+      expect(recorder.events.find((e) => e.type === "runtime.error")).toMatchObject({ setup: true, message: expect.stringContaining("/login") });
+      await instance.adapter.sendTurn({ threadId: "t-gone-model", text: "hi", model: "openai/gone" });
+      await recorder.until((e) => e.type === "turn.completed" && e.threadId === "t-gone-model");
+      expect(recorder.events.find((e) => e.type === "runtime.error" && e.threadId === "t-gone-model")).toMatchObject({ message: "Pi stopped: Model not found: openai/gone" });
+    } finally {
+      recorder.stop();
+      await instance.dispose();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("reports unavailable with a reason when the CLI is missing", async () => {

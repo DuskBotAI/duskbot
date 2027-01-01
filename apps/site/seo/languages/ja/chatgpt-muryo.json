@@ -1,0 +1,130 @@
+{
+ "path": "/ja/chatgpt-muryo",
+ "en": "/ai-plans/chatgpt-limits",
+ "title": "ChatGPT無料版の回数制限とリセット時刻の見方",
+ "nav": "ChatGPT無料版の制限",
+ "h1": "ChatGPTはどこまで無料？機能別の上限と対処法",
+ "description": "ChatGPT無料版の通常のテキストチャットに回数制限はありません。画像生成やファイル添付の上限、再開時刻の見方、チャットがいっぱいになったときの対処法、学習させない設定を紹介します。",
+ "keywords": [
+  "ChatGPT 無料",
+  "ChatGPT 無料版 制限",
+  "ChatGPT 回数制限",
+  "ChatGPT 制限 解除時間",
+  "ChatGPT 画像生成 無料",
+  "ChatGPT 学習させない"
+ ],
+ "answer": "ChatGPTの無料版は、アカウントを作成しなくてもchatgpt.comから使えます。[^home-ja]通常のテキストチャットでは、不正利用防止のための制限を除き、何度でも質問できます。[^chatgpt-pricing-jp]画像生成やファイル添付などには個別の上限があります。上限に達したら、ChatGPTの通知で再開時刻を確認してください。[^free-ja]",
+ "sections": [
+  {
+   "h": "アカウントなしで無料版を始める方法",
+   "md": "**ブラウザなら、アプリを入れずに試せます。**\n\n公式サイトの`chatgpt.com`を開き、入力欄に質問を書きます。地域やネットワークによっては、送信前にログインを求められます。[^home-ja]料金ページから始める場合は「無料版をはじめる」を選びます。[^chatgpt-pricing-jp]\n\n偽アプリを避けるには、公式サイトの「ダウンロード」から「iOS」か「Android」を選び、各ストアに進みましょう。[^download-ja]\n\n無料版でもウェブ検索やPDFの要約、表計算ファイルの分析ができます。[^free-ja][^uploads-en]じっくり考えてほしい質問には、パソコンのブラウザなら入力欄の「思考」、スマホなら「+」→「より深く思考」を選んでから送信します。[^free-ja]"
+  },
+  {
+   "h": "無料版の回数制限を機能別に見る",
+   "md": "**画像を送るときと、画像を作ってもらうときは、別々の利用枠を使います。**\n\n日本語の記事で今も見かける「5時間ごとに何回まで」という送信回数の説明は、現在の無料版の通常の質問には当てはまりません。2026年12月29日時点で、OpenAIは通常のテキストチャットを「無制限」と明記しています。[^chatgpt-pricing-jp][^free-ja]\n\n| 機能 | 無料版の上限 |\n| --- | --- |\n| 通常のテキストチャット | 固定の回数制限なし[^free-ja] |\n| ファイル・画像の添付 | 1日最大3ファイル[^uploads-en] |\n| 画像生成 | 枚数は非公表[^free-ja] |\n| データ分析 | 回数は非公表[^free-ja] |\n| deep research | 一律の件数は非公表[^research-ja] |\n| 音声会話 | 時間は非公表[^voice-ja] |\n\nファイルの上限は混雑時に下がる場合があります。サイズにも制限があり、画像は1枚20MB、文書は1ファイル512MB、CSVや表計算ファイルは約50MBまでです。[^uploads-en]"
+  },
+  {
+   "h": "制限はいつ解除される？",
+   "md": "**再開できる時刻は、上限に達した機能の通知で確認します。**\n\n画像生成が止まったら、表示された時刻まで待ってからもう一度依頼します。待っている間も、どんな構図にするかを文章で相談できます。[^free-ja]\n\ndeep researchに専用カウンターが表示されていれば、残り件数とリセット時刻を確認できます。月ごとの件数が固定されている場合は、初回利用日から30日ごとにリセットされます。[^research-ja]\n\nファイルをほとんど送っていないのに上限に達したら、ログイン中のアカウントを確認してください。アップロードに失敗した分も数に入る場合があります。[^uploads-en]\n\nウェブ版の「設定」→「ストレージ」で確認できるのは、保存済みファイルの使用容量です。あと何回アップロードできるかは表示されません。[^uploads-ja]"
+  },
+  {
+   "h": "「チャットのメモリがいっぱいです」の対処法",
+   "md": "**無料のまま、すぐに新しいチャットで続きを始められます。**\n\n「コンテキストウィンドウがいっぱいです」「チャットのメモリがいっぱいです」は、今の会話で扱える情報量が上限に達したという通知です。ChatGPTの返信も容量を使うため、長文なら数回のやり取りでいっぱいになることもあります。リセット時刻は表示されません。[^free-ja]\n\n要約して新しいチャットに引き継ぐ選択肢が通知に表示されたら、それを使う方法もあります。ただし、元の文面や指示が抜けることがあります。[^free-ja]\n\nメールの推敲なら、履歴から直したい段落をコピーし、新しいチャットに貼り付けます。「この段落だけ、日付と宛名は変えずに短くしてください」と添えれば、作業を再開しやすくなります。ほかのチャットや保存済みのメモリを消す必要はありません。[^free-ja]"
+  },
+  {
+   "h": "無料版で会話を学習させない設定",
+   "md": "**チャット履歴を残したまま、今後の会話を学習に使わない設定に変えられます。**\n\n個人向け無料版では、初期設定でデータ共有がオンになっています。[^data-ja]\n\n1. ウェブ版ではプロフィールメニューから「設定」を開きます。スマホではサイドバーのプロフィールアイコンをタップします。[^data-ja]\n2. 「データ管理」を選び、「すべてのユーザー向けにモデルを改善する」をオフにします。[^data-ja]\n\n日本語の公式ヘルプでは、同じ項目を「データコントロール」「すべての人のためにモデルを改善する」とも表記しています。ログイン中は、同じアカウントのウェブ版とスマホアプリに設定が反映されます。[^data-ja][^gpt-data]\n\n音声モードには、学習用のデータ共有について別の設定があります。[^gpt-data]\n\nオフにしていても、回答に評価を送ると、その会話全体が学習に使われる場合があります。[^gpt-data]"
+  },
+  {
+   "h": "無料版で十分な人と有料プランを選ぶ目安",
+   "md": "**質問や文章の推敲が中心なら、無料版で十分です。**\n\nファイル添付や画像生成、音声会話の上限でたびたび作業が止まるなら、まずGo（2026年12月29日時点で月額{{local.jp.chatgpt.go.month}}）を検討しましょう。deep researchの利用枠を増やしたい場合はPlus（{{local.jp.chatgpt.plus.month}}）が候補です。[^chatgpt-pricing-jp]\n\nGoからPlusに変更した場合の差額は{{diff local.jp.chatgpt.plus.month local.jp.chatgpt.go.month}}です。[^chatgpt-pricing-jp]迷ったら、[ChatGPT GoとPlusの違い](/ja/chatgpt-go-plus)でよく使う機能を比べてみてください。ほかの有料プランも含めた比較は[ChatGPTの料金プラン](/ja/chatgpt-ryokin)にまとめています。"
+  }
+ ],
+ "faq": [
+  {
+   "q": "ログインなしで前の会話を読み返せますか？",
+   "a": "ログインせずに新しいチャットを始めると、直前の会話には戻れません。後から読み返したい場合は、ログインするか無料アカウントを作成してください。[^home-ja]"
+  },
+  {
+   "q": "ChatGPT無料版のモデルはGPT-6ですか？",
+   "a": "OpenAIのモデル選択ガイドでは、無料版の標準はGPT-6 Lunaです。一方、日本語と英語の無料版FAQにはGPT-5.6 Lunaを利用できるとあり、公式の案内でモデル名が一致していません。[^chatgpt-models][^free-ja][^free-en]"
+  },
+  {
+   "q": "無料版で録音ファイルを文字起こしできますか？",
+   "a": "無料版でも音声で会話はできますが、録音ファイルを添付して文字起こしを頼む機能は対象外です。[^voice-ja][^uploads-en]"
+  },
+  {
+   "q": "ChatGPTの広告は無料のまま消せますか？",
+   "a": "広告のテスト対象地域では、無料で広告を非表示にできる場合があります。ただし、送信できるメッセージが減り、画像生成やdeep researchが使えなくなることがあります。[^chatgpt-ads]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "home-ja": {
+   "label": "OpenAI公式ヘルプ：アカウントを作成せずにChatGPTを使う方法",
+   "url": "https://help.openai.com/ja-jp/articles/9125172-the-chatgpt-home-page",
+   "checked": "2026-12-29"
+  },
+  "download-ja": {
+   "label": "ChatGPT公式アプリのダウンロード",
+   "url": "https://chatgpt.com/ja-JP/download/",
+   "checked": "2026-12-29"
+  },
+  "free-ja": {
+   "label": "OpenAI公式ヘルプ：ChatGPT無料版に関するよくある質問",
+   "url": "https://help.openai.com/ja-jp/articles/9275245-chatgpt-free-tier-faq",
+   "checked": "2026-12-29"
+  },
+  "free-en": {
+   "label": "OpenAI公式ヘルプ：ChatGPT無料版の機能と利用上限（英語）",
+   "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+   "checked": "2026-12-29"
+  },
+  "uploads-en": {
+   "label": "OpenAI公式ヘルプ：ファイルのアップロード回数とサイズの上限（英語）",
+   "url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+   "checked": "2026-12-29"
+  },
+  "uploads-ja": {
+   "label": "OpenAI公式ヘルプ：ファイルのアップロードとストレージの確認方法",
+   "url": "https://help.openai.com/ja-jp/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "research-ja": {
+   "label": "OpenAI公式ヘルプ：deep researchの利用上限とリセット時刻",
+   "url": "https://help.openai.com/ja-jp/articles/10500283-deep-research-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "voice-ja": {
+   "label": "OpenAI公式ヘルプ：ChatGPT音声モードのプラン別利用上限",
+   "url": "https://help.openai.com/ja-jp/articles/20001274-chatgpt-voice",
+   "checked": "2026-12-29"
+  },
+  "data-ja": {
+   "label": "OpenAI公式ヘルプ：ChatGPTのデータ管理と学習設定",
+   "url": "https://help.openai.com/ja-jp/articles/7730893-data-controls-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "gpt-data": {
+   "label": "OpenAI公式ヘルプ：モデルの学習とチャット履歴の管理（英語）",
+   "url": "https://help.openai.com/en/articles/7730893-data-controls-faq",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-models": {
+   "label": "OpenAI公式ヘルプ：ChatGPTのモデル選択と標準モデル（英語）",
+   "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-ads": {
+   "label": "OpenAI公式ヘルプ：ChatGPTの広告とプライバシー設定（英語）",
+   "url": "https://help.openai.com/en/articles/20001047",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

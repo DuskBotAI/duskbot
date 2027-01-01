@@ -7,6 +7,7 @@ import { installFailedText, installReasonOf } from "@/lib/install-failure";
 import { copyText } from "@/lib/copy-text";
 import { DEVICE_SIGN_IN_COPY, DeviceSignIn, deviceSignInProvider } from "./DeviceSignIn";
 import { ClaudeSignIn } from "./ClaudeSignIn";
+import { claudeUpdateCommandIn } from "./ClaudeUpdatePrompt";
 import { RefreshEngines } from "./EngineLibrary";
 import { AppCopyNotice, AppCopySetup } from "./EngineAppCopy";
 import { installCommandFor, installsHere, noteAppCopySwitch } from "@/state/engine-install";
@@ -161,6 +162,7 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fixCommand, setFixCommand] = useState<string | null>(null);
   const standalone = instance.install?.server?.standalone;
 
   const run = async () => {
@@ -168,6 +170,7 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
     setBusy(true);
     setDone(false);
     setError(null);
+    setFixCommand(null);
     try {
       const { instances, usingAppCopy } = await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/install`, { method: "POST" });
       noteAppCopySwitch(instance.instanceId, usingAppCopy === true);
@@ -177,7 +180,9 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
       setDone(true);
       await refreshModels(instance.instanceId).catch(() => {});
     } catch (cause) {
-      setError(installFailedText(installReasonOf(cause), instance.displayName));
+      const command = claudeUpdateCommandIn(cause);
+      setFixCommand(command);
+      setError(command ? friendlyError(cause) : installFailedText(installReasonOf(cause), instance.displayName));
     } finally {
       setBusy(false);
     }
@@ -196,6 +201,7 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
         {done && !busy && <NoteRow>{t("engineSetup.installVerified")}</NoteRow>}
         {!busy && <AppCopyNotice instance={instance} className={rowCls} />}
         {error && <NoteRow tone="danger">{error}</NoteRow>}
+        {error && fixCommand && <CopyRow title={t("settings.s2.engine.command")} text={fixCommand} copyLabel={t("engineSetup.copyCommand")} />}
       </>
     );
   }
@@ -221,6 +227,7 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
       {done && !busy && <p role="status" className="text-center text-[11px] text-success">{t("engineSetup.installVerified")}</p>}
       {!busy && <AppCopyNotice instance={instance} />}
       {error && <p role="alert" className="text-center text-[12px] leading-relaxed text-danger">{error}</p>}
+      {error && fixCommand && <CommandRow command={fixCommand} actionLabel={t("engineSetup.openUpdate")} compact />}
     </div>
   );
 }

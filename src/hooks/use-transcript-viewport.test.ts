@@ -84,6 +84,7 @@ vi.mock("@/lib/focus-message", () => ({ useFocusMessage: () => {} }));
 vi.mock("@/hooks/use-arrival-flow", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/hooks/use-arrival-flow")>()), useArrivalFlow: () => {} }));
 
 import { noteSentHere } from "@/state/optimistic-id";
+import { transcriptPieces } from "@/lib/transcript-pieces";
 import { useTranscriptViewport } from "./use-transcript-viewport";
 
 type Row = { id: string; role?: "user" | "bot"; hidden?: boolean; sendId?: string };
@@ -151,6 +152,8 @@ const onPhone = () => vi.stubGlobal("document", { documentElement: { dataset: { 
 let clip: { style: { transform: string } };
 let dispatched: unknown[];
 
+const rowPieces = (thread: Row[], drawn: (row: Row) => boolean) => transcriptPieces(thread, thread.filter(drawn).map((row) => [row]));
+
 function mount(initial: Partial<Props> = {}) {
   let props: Props = { ownerId: "bot", threadId: "thread", messages: rows(10), pinOn: [false], ...initial };
   let result!: ReturnType<typeof useTranscriptViewport<Row>>;
@@ -163,7 +166,8 @@ function mount(initial: Partial<Props> = {}) {
     result.transcriptRef.current = transcript as unknown as HTMLDivElement;
     result.topSentinelRef.current = {} as HTMLDivElement;
     result.clipRef.current = clip as unknown as HTMLDivElement;
-    const drawn = props.isVisible ? result.windowedMessages.filter(props.isVisible) : result.windowedMessages;
+    const { pieces } = props;
+    const drawn = pieces ? result.windowedMessages.filter((row) => pieces.leads.includes(row)) : result.windowedMessages;
     scroller.rows = drawn.length;
     scroller.ids = drawn.map((row) => row.id);
     scroller.scrollTop = Math.min(scroller.scrollTop, scroller.bottom);
@@ -415,6 +419,7 @@ describe("transcript viewport", () => {
 
   it("slides back to the latest window when the reader returns to the bottom", () => {
     const view = mount({ messages: rows(300) });
+    scroller.scrollTop = 0;
     view.act(() => view.current.showEarlier());
     expect(view.current.laterCount).toBe(60);
     view.act(() => {
@@ -630,6 +635,7 @@ describe("transcript viewport", () => {
     expect(view.current.laterCount).toBe(180);
     expect(view.current.following).toBe(false);
 
+    scroller.scrollTop = scroller.bottom;
     view.act(() => view.current.showLater());
     expect(view.current.laterCount).toBe(120);
     expect(view.current.windowedMessages).toHaveLength(120);
@@ -986,7 +992,7 @@ describe("transcript viewport", () => {
       { id: "reply1", role: "bot" },
       { id: "reply2", role: "bot" },
     ];
-    const view = mount({ messages: thread, isVisible });
+    const view = mount({ messages: thread, pieces: rowPieces(thread, isVisible) });
     expect(view.current.hiddenCount).toBe(0);
     expect(view.current.laterCount).toBe(0);
     expect(view.current.windowedMessages.filter(isVisible)).toHaveLength(43);
@@ -1000,16 +1006,18 @@ describe("transcript viewport", () => {
       longThread.push({ id: `h${i}a`, role: "bot", hidden: true });
       longThread.push({ id: `h${i}b`, role: "bot", hidden: true });
     }
-    const longView = mount({ messages: longThread, isVisible });
+    const longView = mount({ messages: longThread, pieces: rowPieces(longThread, isVisible) });
     expect(longView.current.windowedMessages.filter(isVisible)).toHaveLength(120);
     expect(longView.current.hiddenCount).toBe(80);
     expect(longView.current.laterCount).toBe(0);
 
+    scroller.scrollTop = 0;
     longView.act(() => longView.current.showEarlier());
     expect(longView.current.hiddenCount).toBe(20);
     expect(longView.current.laterCount).toBe(60);
     expect(longView.current.windowedMessages.filter(isVisible)).toHaveLength(120);
 
+    scroller.scrollTop = scroller.bottom;
     longView.act(() => longView.current.showLater());
     expect(longView.current.hiddenCount).toBe(80);
     expect(longView.current.laterCount).toBe(0);
@@ -1042,10 +1050,81 @@ describe("transcript viewport", () => {
     expect(view.current.windowedMessages[0]?.id).toBe("m60");
     expect(view.current.laterCount).toBe(60);
 
-    // An explicit upward gesture re-enables paging earlier as expected.
+    // An explicit upward gesture re-enables paging earlier as expected. m80..m119 are on screen, and half a screen of
+    // 10px rows under them stays too.
     view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
     expect(view.current.windowedMessages[0]?.id).toBe("m0");
-    expect(view.current.laterCount).toBe(120);
+    expect(view.current.laterCount).toBe(100);
+  });
+
+  describe("when most rows are steps folded into one line", () => {
+    /** Turns of an ask, `steps` rows drawn as one line, and an answer. */
+    const turns = (count: number, steps: number, from = 0) => {
+      const thread: Row[] = [];
+      const drawn: Row[][] = [];
+      for (let n = from; n < from + count; n++) {
+        const ask: Row = { id: `ask${n}`, role: "user" };
+        const rest: Row[] = [...Array.from({ length: steps }, (_, i): Row => ({ id: `step${n}-${i}`, role: "bot" })), { id: `answer${n}`, role: "bot" }];
+        thread.push(ask, ...rest);
+        drawn.push([ask], rest);
+      }
+      return { thread, drawn, pieces: transcriptPieces(thread, drawn) };
+    };
+    const wholeTurns = (rowsShown: readonly Row[], steps: number) => {
+      const count = new Map<string, number>();
+      for (const row of rowsShown) { const n = /^(?:step|answer)(\d+)/.exec(row.id)?.[1]; if (n) count.set(n, (count.get(n) ?? 0) + 1); }
+      return [...count.values()].every((rows) => rows === steps + 1);
+    };
+
+    it("keeps every turn whole and the reader's rows mounted however far they page, either way", () => {
+      vi.stubGlobal("document", { documentElement: { dataset: { mobileApp: "android" } } });
+      const { thread, pieces } = turns(90, 47);
+      const view = mount({ messages: thread, pieces });
+      expect(view.current.hiddenCount).toBe(120);
+      view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+      for (let step = 0; step < 60 && view.current.hiddenCount + scroller.scrollTop > 0; step++) {
+        const reading = scroller.ids[Math.floor(scroller.scrollTop / ROW)];
+        view.act(() => { scroller.scrollTop = Math.max(0, scroller.scrollTop - 300); view.current.scrollHandlers.onScroll(); });
+        expect(scroller.ids).toContain(reading);
+        expect(wholeTurns(view.current.windowedMessages, 47)).toBe(true);
+        expect(view.current.windowedMessages.length).toBeLessThanOrEqual(60 * 49);
+      }
+      expect(view.current.hiddenCount).toBe(0);
+      while (view.current.laterCount > 0) {
+        scroller.scrollTop = scroller.bottom;
+        view.act(() => view.current.showLater());
+        expect(wholeTurns(view.current.windowedMessages, 47)).toBe(true);
+      }
+    });
+
+    it("lets go of nothing on screen when the rows of a page are almost nothing to look at", () => {
+      onPhone();
+      const thread = rows(200);
+      scroller.heights = new Map(thread.map((row, index) => [row.id, index < 195 ? 2 : 60]));
+      const view = mount({ messages: thread });
+      const seen = [...scroller.ids];
+      scroller.scrollTop = 0;
+      view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+      expect(view.current.hiddenCount).toBe(110);
+      expect(scroller.ids.slice(-seen.length)).toEqual(seen);
+      expect(view.current.laterCount).toBe(0);
+      // thirty rows of 2px came in above, and the reader's rows did not move
+      expect(scroller.scrollTop).toBe(60);
+    });
+
+    it("stays where it is when an older page only brings more steps of the first turn", () => {
+      const { thread, drawn } = turns(3, 40);
+      const part = thread.slice(20);
+      const partPieces = transcriptPieces(part, [part.slice(0, 22), ...drawn.slice(2)]);
+      const view = mount({ messages: part, pieces: partPieces, hasMore: true });
+      scroller.scrollTop = 0;
+      view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+      expect(dispatched).toEqual([{ type: "loadOlderMessages", threadId: "thread" }]);
+      view.rerender({ messages: thread, pieces: transcriptPieces(thread, drawn) });
+      expect(view.current.windowedMessages).toHaveLength(thread.length);
+      expect(wholeTurns(view.current.windowedMessages, 40)).toBe(true);
+      expect(view.current.laterCount).toBe(0);
+    });
   });
 
   it("pages forward on mobile touch swipe down toward newer rows", () => {

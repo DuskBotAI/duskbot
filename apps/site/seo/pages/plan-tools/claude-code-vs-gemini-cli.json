@@ -1,0 +1,128 @@
+{
+  "path": "/ai-plans/claude-code-vs-gemini-cli",
+  "type": "plan-tools",
+  "title": "Claude Code vs Gemini CLI after the move to Antigravity",
+  "nav": "claude code vs gemini cli",
+  "h1": "should i use claude code or gemini cli?",
+  "description": "Claude Pro includes Claude Code. Google moved personal accounts to Antigravity CLI. See who can still use Gemini CLI and when an API key costs extra.",
+  "keyword": "claude code vs gemini cli",
+  "keywords": [
+    "claude code vs gemini cli",
+    "gemini cli vs claude code",
+    "gemini cli free tier",
+    "gemini cli pricing"
+  ],
+  "answer": "claude pro includes claude code for {{claude.pro.month}} a month.[^claude-pricing] google moved personal accounts from gemini cli to antigravity cli, which starts at {{gemini.free.month}}.[^gemini-cli][^antigravity-pricing] for terminal work, use claude code on pro or antigravity on google ai pro ({{gemini.pro.month}} a month).[^google-plans] keep gemini cli if your company provides gemini code assist standard or enterprise.[^gemini-cli]",
+  "tags": [
+    "claude code",
+    "gemini cli",
+    "antigravity",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/antigravity",
+    "/ai-plans/claude-code",
+    "/ai-plans/gemini",
+    "/ai-plans/claude-code-vs-codex"
+  ],
+  "art": {
+    "label": "Claude code",
+    "props": [
+      "s-signpost",
+      "p-newspaper"
+    ],
+    "bubble": "check the date on that post"
+  },
+  "og_line": "personal google accounts now use antigravity.",
+  "sections": [
+    {
+      "h": "what counts toward my coding limit?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "gemini.free",
+          "gemini.pro"
+        ],
+        "cols": [
+          "month",
+          "tool",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**claude chat and [claude code](/ai-plans/claude-code) share your pro allowance.** if you spend the morning planning a refactor in chat, you may have less left for the code changes. open **settings > usage** in claude to see both reset times.[^claude-limits]\n\n**[antigravity](/ai-plans/antigravity) counts the work each prompt takes.** finding a function can use less quota than updating every call to it. if you use up the week’s allowance on google ai pro by tuesday, the next session refresh won’t help. run `/usage` in antigravity cli to see when you can resume.[^antigravity-plans]"
+    },
+    {
+      "h": "who can still use gemini cli?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "gemini.facts.cli_moved",
+            "who had to move"
+          ],
+          [
+            "gemini.facts.cli_old",
+            "newer models"
+          ],
+          [
+            "gemini.facts.payg",
+            "what still works"
+          ]
+        ]
+      },
+      "md": "**gemini cli still works with a paid gemini api key or a gemini code assist standard or enterprise license.** for a work license, set `GOOGLE_CLOUD_PROJECT` to your organization’s project id before running `gemini` in your terminal.[^gemini-cli]\n\ngoogle’s [old quota table](https://geminicli.com/docs/resources/quota-and-pricing/) still lists a daily allowance for individuals. that row no longer applies to [personal google accounts](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)."
+    },
+    {
+      "h": "how do i switch from gemini cli to antigravity?",
+      "md": "**start antigravity cli with `agy` and choose which settings and extensions to import.** if you skipped the extensions on first launch, run `agy plugin import gemini` to convert them to plugins.\n\nleave `GEMINI.md` where it is. [move project skills](https://antigravity.google/docs/cli/gcli-migration/) from `.gemini/skills/` to `.agents/skills/` so antigravity can find them."
+    },
+    {
+      "h": "how much does gemini cli cost with an api key?",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "claude.pro"
+        ],
+        "models": [
+          "gemini-4-carbon",
+          "gemini-helium",
+          "claude-opus-5-6",
+          "claude-sonnet-5-6"
+        ]
+      },
+      "md": "**google charges by the token on a paid gemini api key, even if you have google ai pro.**[^gemini-cli][^antigravity-plans] the table shows how many example hours you can buy with a budget of {{claude.pro.month}}. neither plan guarantees that many coding hours.\n\nsay you run friday’s code review on a paid key. with the same mix of tokens as our example hour, the review adds to your monthly bill.\n\n```text\ngoogle ai pro                  {{gemini.pro.month}}\nexample hour via gemini helium {{job gemini-helium coding}}\ntotal before tool fees {{withhours gemini.pro.month gemini-helium 1}}\n```\n\nif you have quota left, sign in to antigravity with google ai pro for that review. the plan covers it.[^antigravity-plans]"
+    },
+    {
+      "h": "how do i avoid extra charges?",
+      "md": "**sign in with your subscription and turn off paid overages.**\n\n- **claude code** uses `ANTHROPIC_API_KEY` if it’s set. unset it before starting claude code. run `/login` to select your subscription. turn off **usage credits** in **settings > usage** and decline offers to use api credits.[^claude-code-plan]\n- **antigravity cli** can inherit the credit setting from the desktop app. run `/config` and turn off **use ai credits**. when you run out of quota, requests will wait for the reset.[^antigravity-plans]"
+    },
+    {
+      "h": "can i use my plan in a script or a bot?",
+      "md": "**you can sign in to the unmodified claude code app with your own plan.**[^claude-code-legal] [google’s rules](https://antigravity.google/docs/faq) allow a script or another app to run `agy -p` through the unmodified antigravity cli. google forbids reusing sign-in tokens directly or turning the cli into a model proxy.\n\nwe make dusk bot, a desktop app that runs the providers’ own command-line apps on your computer. you sign in with anthropic or google without giving the bot your password.[^dusk-start] each provider bills you for ai usage.[^dusk-billing] if you reach a limit, [switch the bot’s model](/docs/bots) or wait for the reset."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is gemini cli still free with a personal google account?",
+      "a": "no. google moved individual access to antigravity cli (`agy`).[^gemini-cli] the {{gemini.free.month}} plan includes gemini helium and hydrogen.[^antigravity-plans] claude’s free plan leaves out claude code.[^claude-pricing]"
+    },
+    {
+      "q": "does the estimated cost in claude code mean i owe money?",
+      "a": "no. on claude pro, `/usage` shows what the session would cost at api rates even when your plan covers it.[^claude-code-costs]"
+    },
+    {
+      "q": "does claude code write better code than gemini cli?",
+      "a": "we haven’t tested them head to head. google cautions against benchmarking newer models in gemini cli.[^gemini-cli]\n\nfor a personal account, compare claude code and antigravity on separate copies of your project. give each the same failing test and ask for a fix that leaves the test untouched. if both pass the full suite, compare what you’d need to change before merging."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

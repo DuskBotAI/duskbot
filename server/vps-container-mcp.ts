@@ -3,6 +3,7 @@ import { runMcpBridge } from "./mcp-bridge.ts";
 import { vpsContainerMcpArgs, vpsDockerArgs } from "./vps-computer.ts";
 import { DATA_DIR } from "./config.ts";
 import { augmentedPath, withSystemPath } from "./env-path.ts";
+import { hostEnvironment } from "./host-programs.ts";
 import { prepareVpsSsh } from "./vps-ssh.ts";
 import { sandboxComputerResultLine } from "./sandbox-computer-guidance.ts";
 import { createSandboxComputerSession } from "./sandbox-computer-session.ts";
@@ -29,7 +30,7 @@ const session = createSandboxComputerSession();
 runMcpBridge({
   command: "docker",
   args,
-  env: { ...process.env, PATH: ssh.path },
+  env: hostEnvironment({ ...process.env, PATH: ssh.path }),
   label: "VPS Cua Driver",
   // Probe the transport, not the driver: a busy desktop mid-tool-call must never look dead.
   liveness: { command: "docker", args: vpsDockerArgs(sshAlias, ["version", "--format", "{{.Server.Version}}"]) },

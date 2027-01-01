@@ -280,6 +280,27 @@ export function isImageFile(file: { type: string; size?: number }): boolean {
   );
 }
 
+/** Chromium names a clipboard bitmap image.png and dates it when it is read; a file on disk keeps its own name and date. */
+function clipboardBitmap(files: readonly File[], now: number): File | undefined {
+  return files.filter((file) => file.name === "image.png" && file.type === "image/png" && now - file.lastModified < 1_000)
+    .sort((a, b) => b.lastModified - a.lastModified)[0];
+}
+
+/** A clipboard holding a copied file and its picture (screenshot tools put both there) gives the file alone. */
+export function withoutBitmapTwin(files: File[], now = Date.now()): File[] {
+  const bitmap = files.length > 1 ? clipboardBitmap(files, now) : undefined;
+  return bitmap ? files.filter((file) => file !== bitmap) : files;
+}
+
+/** Every copied file, images among them, once one of them is not an image; else none, and the images paste as images.
+ * An image bots cannot read (a TIFF) with its picture beside it pastes as the picture. */
+export function copiedDocuments(files: Iterable<File> | null | undefined): File[] {
+  const all = Array.from(files ?? []);
+  const copied = withoutBitmapTwin(all);
+  const pictured = copied.length < all.length;
+  return copied.some((file) => !isImageFile(file) && !(pictured && file.type.startsWith("image/"))) ? copied : [];
+}
+
 /** Items first: Chromium on macOS exposes screenshots via items while clipboardData.files may stay empty. */
 export function clipboardImageFiles(
   clipboardData: {
@@ -298,10 +319,10 @@ export function clipboardImageFiles(
         }
       }
     }
-    if (fromItems.length > 0) return fromItems;
+    if (fromItems.length > 0) return withoutBitmapTwin(fromItems);
   }
   if (clipboardData.files) {
-    return Array.from(clipboardData.files).filter(isImageFile);
+    return withoutBitmapTwin(Array.from(clipboardData.files).filter(isImageFile));
   }
   return [];
 }
@@ -634,17 +655,15 @@ export function decodeAttachmentAttribute(value: string): string {
 }
 
 /** Control and bidi characters can make an untrusted name misleading. */
-function transcriptFileName(path: string, suppliedName?: string): string {
-  const decoded = suppliedName ? decodeAttachmentAttribute(suppliedName) : attachmentBasename(path);
+export function transcriptFileName(path: string, name?: string): string {
   const clean = (value: string) => Array.from(value, (character) => {
     const code = character.codePointAt(0) ?? 0;
     const control = code <= 31 || (code >= 127 && code <= 159);
     const bidiControl = (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
     return control || bidiControl ? " " : character;
   }).join("").replace(/\s+/g, " ").trim();
-  const safe = clean(attachmentBasename(decoded));
-  const fallback = clean(attachmentBasename(path));
-  return Array.from(safe || fallback || "Attached file").slice(0, 180).join("");
+  const safe = name && clean(attachmentBasename(name));
+  return Array.from(safe || clean(attachmentBasename(path)) || "Attached file").slice(0, 180).join("");
 }
 
 export function isPrivateAttachmentPath(path: string): boolean {
@@ -800,7 +819,7 @@ export function splitTranscriptAttachments(
         if (path) {
           const attachment = {
             path,
-            name: transcriptFileName(path, match[3]),
+            name: transcriptFileName(path, match[3] && decodeAttachmentAttribute(match[3])),
             ...(isPrivateAttachmentPath(path) ? { private: true } : {}),
           };
           if (kind === "image") images.push(attachment);

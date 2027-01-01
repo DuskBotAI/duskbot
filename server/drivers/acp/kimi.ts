@@ -491,7 +491,9 @@ function readKimiModelCatalog(env: Record<string, string | undefined>): ModelCat
       return;
     }
     seen.add(current.slug);
-    options.push({ id: current.slug, label: current.name || current.slug, custom: true });
+    // Kimi Code writes its own plan's models here at sign-in, under this prefix; every other block is the person's.
+    const own = current.slug.startsWith("kimi-code/");
+    options.push({ id: current.slug, label: current.name || current.slug, ...(own ? {} : { custom: true }) });
     current = null;
   };
   for (const line of text.split(/\r?\n/)) {

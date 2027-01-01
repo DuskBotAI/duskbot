@@ -10,6 +10,8 @@ import { openStore } from './waitlist-store.js';
 import { openMongoStore } from './waitlist-mongo.js';
 import { emailFromToken } from './unsubscribe.js';
 import { serveMirrored, serveVoiceModel } from './release-mirror.js';
+import { createStatus } from './status/index.js';
+import { createCatalog } from './catalog/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = process.argv[2] || 'landing';
@@ -24,8 +26,10 @@ const port = Number(process.env.PORT) || 3000;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.sh': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
   '.sha256': 'text/plain; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -47,7 +51,7 @@ function resolveFile(urlPath) {
   let rel;
   try { rel = decodeURIComponent(urlPath); } catch { return null; }
   // a name that starts with _ is the build's note to this server (the redirects), not something to serve
-  if (rel.includes('\0') || rel === '/_redirects.json' || rel === '/_gone.json') return null;
+  if (rel.includes('\0') || rel === '/_redirects.json' || rel === '/_gone.json' || rel === '/_status.json' || rel === '/_shell.json') return null;
   let file = path.join(root, path.normalize(rel));
   if (file !== root && !file.startsWith(root + path.sep)) return null;
   if (statOf(file)?.isDirectory()) file = path.join(file, 'index.html');
@@ -72,6 +76,16 @@ function isGone(urlPath) {
   return gone.set.has(urlPath.length > 1 ? urlPath.replace(/\/+$/, '').toLowerCase() : urlPath);
 }
 
+// an assistant that asks for markdown first gets the page's markdown copy (build-pages.mjs writes one beside every page)
+function wantsMarkdown(req) {
+  const q = {};
+  for (const part of String(req.headers.accept || '').split(',')) {
+    const [type, ...params] = part.trim().toLowerCase().split(/\s*;\s*/);
+    q[type] = Number(params.find((p) => p.startsWith('q='))?.slice(2) ?? 1);
+  }
+  return (q['text/markdown'] || 0) > 0 && q['text/markdown'] >= (q['text/html'] || 0);
+}
+
 // short and old addresses the build listed in _redirects.json, each with the page that answers it; read again when it changes
 let redirects = { at: 0, map: {} };
 function redirectFor(urlPath) {
@@ -89,6 +103,20 @@ if (waitlistFile.startsWith(path.join(here, 'public') + path.sep)) throw new Err
 const store = site !== 'landing' ? null
   : process.env.MONGODB_URI ? openMongoStore(process.env.MONGODB_URI, process.env.MONGODB_DB || 'dusk') : openStore(waitlistFile);
 if (store) console.log(`waitlist: stored in ${process.env.MONGODB_URI ? 'mongodb' : 'a jsonl file'}`);
+// the "is it down" pages (status/): one poller in this process, and a history file beside the waitlist's so a deploy keeps it
+// (DUSK_STATUS_DIR moves it). DUSK_STATUS=0 turns the live part off and the built pages stand as they are; "still" shows
+// what is on disk and asks nobody (the checks and tests)
+const statusMode = process.env.DUSK_STATUS || '1';
+const statusDir = path.resolve(here, process.env.DUSK_STATUS_DIR || path.dirname(waitlistFile));
+if (`${statusDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_STATUS_DIR must not be inside public/');
+// the pages made from data (catalog/), each family in a thread of its own. only with a DUSK_CATALOG_DIR, which deploy.sh sets, so a
+// test or a server started by hand never asks thousands of companies how they are. DUSK_CATALOG=0 is as if they never existed, "still"
+// shows what is on disk and asks nobody; a STOP file in DUSK_CATALOG_DIR turns them off while the server runs
+const catalogMode = process.env.DUSK_CATALOG_DIR ? process.env.DUSK_CATALOG || '1' : '0', catalogDir = path.resolve(here, process.env.DUSK_CATALOG_DIR || 'data/catalog');
+if (`${catalogDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_CATALOG_DIR must not be inside public/');
+let catalog = null;
+if (site === 'landing' && !HOME_ONLY && catalogMode !== '0') try { catalog = createCatalog({ dir: catalogDir, root, siteData: statusDir, poll: catalogMode !== 'still', news: process.env.DUSK_CATALOG_NEWS === '1' && !NO_INDEX, named: process.env.DUSK_CATALOG_FAMILIES?.split(',') || null }); } catch (err) { console.error(`catalog: could not be set up (${err.message}); the site goes on without it`); }
+const isItDown = site !== 'landing' || HOME_ONLY || statusMode === '0' ? null : createStatus({ root, dir: statusDir, file: NO_INDEX ? 'ai-status-preview.json' : 'ai-status.json', sitemapIndex: (xml) => catalog?.sitemapIndex(xml) ?? xml, more: () => Boolean(catalog?.has('status')) });
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const JUNK = new Set(['mailinator.com', 'guerrillamail.com', 'guerrillamail.net', 'sharklasers.com', 'grr.la', '10minutemail.com', 'temp-mail.org',
   'tempmail.com', 'tempmail.dev', 'yopmail.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'throwawaymail.com', 'maildrop.cc',
@@ -277,6 +305,17 @@ function handle(req, res) {
   res.setHeader('X-Frame-Options', 'DENY');
   if (store && /^\/api\/waitlist(\/count)?$/.test((req.url || '/').split('?')[0])) return waitlist(req, res, (req.url || '/').split('?')[0]);
   if (store && (req.url || '/').split('?')[0] === '/unsubscribe') return unsubscribe(req, res);
+  if (isItDown?.handle(req, res, (req.url || '/').split('?')[0], { markdown: wantsMarkdown(req), ip: netOf(String(req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '')) })) return;
+  const asked = (req.url || '/').split('?')[0];
+  // an address the site itself sends on (/status/claude to /is-claude-down) stays that way whatever becomes of the catalog
+  // every page's footer names it, so with the catalog switched off it leads to the page that is always there
+  if (!catalog && site === 'landing' && !HOME_ONLY && asked === '/status/all') { res.writeHead(302, { Location: '/status', 'Cache-Control': 'no-store' }); return res.end(); }
+  if (catalog?.takes(asked) && !redirectFor(asked)) return catalog.handle(req, res, asked, { markdown: wantsMarkdown(req) }).then((done) => (done ? undefined : files(req, res)));
+  return files(req, res);
+}
+
+// everything the build wrote, and the site's own answer for an address nobody has
+function files(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('method not allowed\n');
@@ -316,6 +355,17 @@ function handle(req, res) {
       return res.end('not found\n');
     }
   }
+  let asked = false;
+  if (status === 200 && file.endsWith('index.html') && wantsMarkdown(req)) {
+    const copy = resolveFile(urlPath === '/' ? '/index.md' : `${urlPath}.md`);
+    if (copy) { file = copy; asked = true; }
+  }
+  // a markdown copy is the same page in another form: search engines index the page itself
+  if (file.endsWith('.md')) {
+    const page = file.slice(root.length, -3).split(path.sep).join('/');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Link', `<https://dusk.bot${page === '/index' ? '/' : page}>; rel="canonical"`);
+  }
   let body = fs.readFileSync(file);
   // apple reads the universal link file as json, and it has no extension
   const type = urlPath === '/.well-known/apple-app-site-association' ? 'application/json' : TYPES[path.extname(file)] || 'application/octet-stream';
@@ -326,7 +376,7 @@ function handle(req, res) {
     // a deploy shows at once instead of after a cached page (and the old asset hashes it points at) runs out
     // only when the stamp is this file's own: a page from before a deploy asking for its old stamp gets today's file, and
     // that must not be kept for a year under the old address (a browser or the edge would then mix two builds)
-    'Cache-Control': status >= 400 ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
+    'Cache-Control': status >= 400 || asked ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
   };
   // the installer, its checksum and the model list are checked on every use: an unchanged one answers 304 to its tag
   if (status === 200 && /\.(sh|sha256|json)$/.test(file)) {
@@ -338,7 +388,7 @@ function handle(req, res) {
     }
   }
   if (/^text\/|svg|json/.test(type) && body.length > 1024) {
-    headers.Vary = 'Accept-Encoding';
+    headers.Vary = file.endsWith('.html') || asked ? 'Accept, Accept-Encoding' : 'Accept-Encoding';
     if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { body = zipped(file, body); headers['Content-Encoding'] = 'gzip'; }
   }
   // mail clients fetch the email fonts from another origin
@@ -360,5 +410,5 @@ const server = http.createServer((req, res) => {
   try { Promise.resolve(handle(req, res)).catch((error) => failed(req, res, error)); } catch (error) { failed(req, res, error); }
 });
 
-server.listen(port, '127.0.0.1', () => console.log(`dusk ${site} on 127.0.0.1:${port}`));
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));
+server.listen(port, '127.0.0.1', () => { console.log(`dusk ${site} on 127.0.0.1:${port}`); if (statusMode === 'still') isItDown?.poller.load(); else isItDown?.start(); catalog?.start(); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { const saved = Promise.all([isItDown?.stop(), catalog?.stop()]); server.close(() => Promise.resolve(saved).finally(() => process.exit(0))); });

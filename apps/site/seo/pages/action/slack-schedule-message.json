@@ -43,7 +43,7 @@
     "toolkit": "slack",
     "slug": "SLACK_SCHEDULE_MESSAGE"
   },
-  "what": "**your working day need not become someone else’s notification.** slack accepts future messages up to 120 days ahead. give your local time zone; the bot handles the conversion. delivery must still be in the future when it queues.\n\nthe connected account must belong to the destination channel. for a thread, link the original message. layout attachments mean formatting here; document uploads need another action.\n\nfind the thread to answer with [search messages](/integrations/slack/search-messages). for a nudge only to yourself, a [reminder](/integrations/slack/create-a-reminder) suits better.",
+  "what": "**your working day need not become someone else’s notification.** slack accepts future messages up to 120 days ahead. give your local time zone; the bot handles the conversion. delivery must still be in the future when it queues.\n\nthe connected account must belong to the destination channel. for a thread, link the original message. layout attachments mean formatting here; document uploads need another action.\n\nfind the thread to answer with [search messages](/integrations/slack). for a nudge only to yourself, a [reminder](/integrations/slack/create-a-reminder) suits better.",
   "uses": [
     "**respect a later shift.** queue a reminder for when colleagues start.",
     "**prepare workshop instructions.** schedule the reviewed text in the session thread.",

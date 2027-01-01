@@ -1,0 +1,264 @@
+{
+  "path": "/vs/kimi-vs-claude",
+  "type": "comparison",
+  "title": "Kimi vs Claude for coding and everyday work",
+  "nav": "kimi vs claude",
+  "h1": "kimi vs claude for coding and everyday work",
+  "description": "Compare open weights, coding tools and the cost of an hour with Kimi K3.1 Pro, Claude Sonnet and Opus. Learn how to run Kimi in OpenCode.",
+  "keyword": "kimi vs claude",
+  "keywords": [
+    "kimi k3 vs claude",
+    "claude vs kimi"
+  ],
+  "tags": [
+    "kimi",
+    "claude",
+    "claude code",
+    "opencode",
+    "comparison"
+  ],
+  "related": [
+    "/vs/claude-sonnet-vs-opus",
+    "/ai-plans/claude-limits",
+    "/ai-plans/kimi",
+    "/ai-plans/claude-code-vs-opencode",
+    "/guides/claude-connectors"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "kimi",
+    "name": "Kimi",
+    "url": "https://www.kimi.com"
+  },
+  "art": {
+    "label": "Kimi / Claude",
+    "props": [
+      "s-clock",
+      "p-receipt"
+    ],
+    "bubble": "one coding hour"
+  },
+  "og_line": "what an hour of coding costs.",
+  "answer": "pick kimi if you want to run the model on your own servers.[^models.kimi-k3.1-pro.open_weights] pick claude if you want claude code and cowork on one plan.[^products.claude.coding_tool][^products.claude.agent_actions] for uncached input and output, kimi k3.1 pro costs half as much as claude opus 5.6 on the api.[^1][^2] sonnet 5.6 matches kimi on both rates.[^1][^2]",
+  "verdict": {
+    "them_title": "kimi",
+    "them": [
+      "you want to turn a sketch into a 3d model you can edit and print.[^14]",
+      "you keep hitting a weekly coding limit. kimi code has a rolling five-hour limit and a monthly allowance, with no weekly cap.[^3]"
+    ],
+    "dusk_title": "claude",
+    "dusk": [
+      "you want to search google drive for the spec or create an issue in linear from claude code.[^products.claude.connected_apps]",
+      "you want cowork to pull a report from slack on schedule while your laptop is shut.[^products.claude.scheduled_tasks]"
+    ]
+  },
+  "compare": {
+    "h": "what's included and what costs extra?",
+    "intro": "kimi plus and claude pro both include a coding tool.[^3][^4] the prices below apply when you pay by the token through the api.[^1][^2]",
+    "cols": [
+      "Kimi",
+      "Claude"
+    ],
+    "rows": [
+      {
+        "label": "example coding hour (200,000 uncached tokens in, 20,000 out)",
+        "cells": [
+          "k3.1 pro **$0.60**",
+          "sonnet 5.6 **$0.60** or opus 5.6 **$1.20**"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "per million tokens, uncached input / output",
+        "cells": [
+          "k3.1 pro {{models.kimi-k3.1-pro.api_input_per_mtok}} / {{models.kimi-k3.1-pro.api_output_per_mtok}}",
+          "sonnet 5.6 {{models.claude-sonnet-5-6.api_input_per_mtok}} / {{models.claude-sonnet-5-6.api_output_per_mtok}} or opus 5.6 {{models.claude-opus-5-6.api_input_per_mtok}} / {{models.claude-opus-5-6.api_output_per_mtok}}"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "per million tokens read from cache",
+        "cells": [
+          "k3.1 pro {{models.kimi-k3.1-pro.cached_input_per_mtok}}",
+          "sonnet 5.6 {{models.claude-sonnet-5-6.cached_input_per_mtok}} or opus 5.6 {{models.claude-opus-5-6.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "fact": "products.open_weights",
+        "of": [
+          "kimi",
+          "claude"
+        ],
+        "label": "can you download the model?"
+      },
+      {
+        "label": "coding on a subscription",
+        "cells": [
+          "kimi code on plus or higher. in opencode, choose kimi for coding",
+          "claude code on pro or higher"
+        ],
+        "src": [
+          5,
+          4
+        ]
+      },
+      {
+        "label": "work on your computer",
+        "cells": [
+          "kimi work on windows and apple silicon macs",
+          "cowork on paid plans for mac and windows"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "fact": "products.connected_apps",
+        "of": [
+          "kimi",
+          "claude"
+        ],
+        "label": "can you connect other apps?"
+      },
+      {
+        "fact": "products.known_limit",
+        "of": [
+          "kimi",
+          "claude"
+        ],
+        "label": "where it can slip up"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what does an hour of coding cost on each api?",
+      "md": "our example hour costs $0.60 with kimi k3.1 pro or sonnet 5.6.[^1][^2] the same token counts cost $1.20 with opus 5.6.[^2]\n\nneither api has an hourly rate.[^1][^2] we chose the token counts below for one hour of coding. the input includes the code and test results you send to the model.\n\n```text\n200,000 input  ÷ 1,000,000 = 0.20\n 20,000 output ÷ 1,000,000 = 0.02\n\nkimi k3.1 pro and sonnet 5.6, each\ninput    0.20 × {{models.kimi-k3.1-pro.api_input_per_mtok}} = $0.40\noutput   0.02 × {{models.kimi-k3.1-pro.api_output_per_mtok}} = $0.20\nhour     $0.40 + $0.20 = $0.60\n\nopus 5.6\ninput    0.20 × {{models.claude-opus-5-6.api_input_per_mtok}} = $0.80\noutput   0.02 × {{models.claude-opus-5-6.api_output_per_mtok}} = $0.40\nhour     $0.80 + $0.40 = $1.20\n```\n\nif your tool reads the same code from cache, sonnet charges half as much as kimi for those reads.[^1][^2] both apis price cache writes separately.[^1][^2]\n\nfor your own numbers, enter this at the claude code prompt. from the docs, read 28 december 2026.[^7]\n\n```\n/usage\n```\n\nunder **session**, look for the model and its token counts. keep cache reads and writes separate from fresh input. on a subscription, the dollar estimate there isn't a charge on your bill.[^7]"
+    },
+    {
+      "h": "which is better for fixing bugs?",
+      "md": "if the fix fits inside your claude pro allowance, i'd stay in claude code. the plan covers that work.[^4] sending it to the kimi api adds a separate charge.[^1]\n\nstart with sonnet for a failing test. save [opus for a bigger rewrite](/vs/claude-sonnet-vs-opus) across the project.[^models.claude-sonnet-5-6.strongest_at][^models.claude-opus-5-6.strongest_at] claude code can edit the files and open the pull request.[^12]\n\ni'd reach for kimi when the only clue is a screen recording. you can upload the video straight to kimi chat.[^products.kimi.file_uploads] claude's upload list covers documents and images, so you'd need to pull out screenshots first.[^products.claude.file_uploads]"
+    },
+    {
+      "h": "should i switch if i keep hitting my claude limit?",
+      "md": "switching can help with a weekly cap. if you run out before lunch, either plan can interrupt you.[^3][^11]\n\nclaude pro counts chat and claude code against the same [five-hour and weekly limits](/ai-plans/claude-limits). a morning of coding can leave less room for a long chat later.[^11]\n\non a [kimi membership](/ai-plans/kimi), kimi code shares a monthly pool of credits with the rest of kimi. once you spend those credits, waiting five hours won't bring them back.[^3]"
+    },
+    {
+      "h": "how do i run kimi in opencode?",
+      "md": "connect [opencode](/ai-plans/claude-code-vs-opencode) to **kimi for coding** to spend membership credits or **moonshot ai** to pay by the token.[^5][^6]\n\nwith opencode installed, open a terminal in your project folder. these commands come from the docs, read 28 december 2026.[^5][^6]\n\n```sh\nopencode auth login\n```\n\nchoose the provider that matches your key.\n\n- **kimi for coding** takes a key from the kimi code console.[^5]\n- **moonshot ai** takes a global key from the kimi api platform. you'll need a balance there.[^6]\n\npaste the key when prompted. keep it out of your project files.[^6] then start opencode.\n\n```sh\nopencode\n```\n\ninside opencode, open the model picker.\n\n```\n/models\n```\n\npick k3.1 pro under the provider you connected. kimi for coding includes that model on plus and higher plans.[^5] for the api rates above, look for `{{models.kimi-k3.1-pro.api_id}}` under moonshot ai.[^models.kimi-k3.1-pro.api_id][^13]"
+    },
+    {
+      "h": "what do open weights get me?",
+      "md": "you can run a copy of kimi on hardware you control. moonshot publishes the model files under the kimi k3.1 pro license.[^models.kimi-k3.1-pro.open_weights] anthropic keeps claude's weights private.[^products.claude.open_weights]\n\nk3.1 pro has 2.8 trillion parameters.[^models.kimi-k3.1-pro.open_weights] you need hardware to hold the model and software such as vllm to run it.[^models.kimi-k3.1-pro.open_weights] if you need an offline assistant for an ordinary laptop, neither full model is a good fit.\n\nrunning opencode on your laptop with a moonshot api key still sends model requests to moonshot.[^6] to keep code on your network, your editor needs to send requests to your own server.\n\nif you use kimi's hosted chat, your data is stored in mainland china. moonshot may train on your chats once they're de-identified. to opt out, email kimi support.[^products.kimi.training_on_your_chats]"
+    }
+  ],
+  "method": "we used moonshot's and anthropic's standard api prices on 28 december 2026.[^1][^2] the example holds token counts constant and leaves out cache reads, cache writes and paid tools. each model can take a different number of attempts to get a fix right.",
+  "faq": [
+    {
+      "q": "is the original kimi k3 cheaper than claude?",
+      "a": "the original k3 costs less than opus 5.6 and more than sonnet 5.6 for uncached input and output.[^1][^2] kimi subscribers start on k3.1 pro by default. the older k3 sits under **more models** in kimi chat.[^products.kimi.default_model]"
+    },
+    {
+      "q": "can i use kimi inside claude code?",
+      "a": "yes. moonshot's setup sends claude code requests to kimi, including requests from background tasks. it also stores the api key in plain text in your claude settings.[^8] the example settings use the older kimi k3, which costs more than k3.1 pro.[^8][^1] use a separate opencode session if you want to leave your claude setup alone.[^5]"
+    },
+    {
+      "q": "which model do i get on the free plan?",
+      "a": "kimi starts you on instant.[^products.kimi.default_model] claude starts you on sonnet 5.6.[^products.claude.default_model] that leaves kimi k3.1 pro out of a comparison between the two default chats."
+    },
+    {
+      "q": "can kimi work replace claude cowork?",
+      "a": "for sorting files and preparing reports, yes.[^products.kimi.connected_apps] kimi work skips local tasks when the app is closed. schedule them in kimi itself to run in the cloud.[^products.kimi.scheduled_tasks] cowork runs scheduled tasks in the cloud with your [claude connectors](/guides/claude-connectors).[^products.claude.scheduled_tasks]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "moonshot ai, kimi api prices",
+      "url": "https://platform.kimi.ai/docs/pricing/chat",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude api prices",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi code membership and usage limits",
+      "url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and included tools",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi code, using a membership in opencode",
+      "url": "https://www.kimi.com/code/docs/en/third-party-tools/opencode.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "moonshot ai, using a kimi api key in opencode",
+      "url": "https://platform.kimi.ai/docs/guide/open-code",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code, session costs and token counts",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "moonshot ai, using kimi in claude code",
+      "url": "https://platform.kimi.ai/docs/guide/claude-code-kimi",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi downloads and supported computers",
+      "url": "https://www.kimi.com/en/products/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help, computer use in cowork",
+      "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help, session and weekly limits",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, editing code and opening pull requests in claude code",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "models.dev, kimi k3.1 pro identifiers by provider",
+      "url": "https://models.dev/models/moonshotai/kimi-k3.1-pro/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "moonshot ai, 3d modelling with kimi k3.1 pro",
+      "url": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

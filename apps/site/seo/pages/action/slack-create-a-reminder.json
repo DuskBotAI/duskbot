@@ -28,7 +28,7 @@
   ],
   "related": [
     "/integrations/slack",
-    "/integrations/slack/fetch-conversation-history",
+    "/routines/slack-channel-digest",
     "/integrations/slack/update-a-slack-message"
   ],
   "art": {

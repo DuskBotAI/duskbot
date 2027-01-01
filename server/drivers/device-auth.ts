@@ -38,8 +38,9 @@ export interface DeviceSignIn {
   install: string;
   /** One safe sentence for a failed login command; never the CLI's own words, which may carry tokens. */
   failure(output: string): string;
-  /** What a failed login command said, as a fixed kind and an HTTP status, for the server log; never its words. */
-  failureKind?(output: string): { kind: string; status?: number };
+  /** What a failed login command said, as a fixed kind and an HTTP status, for the server log; never its words. `cause`
+   * is what the failure counts as when its sentence alone would be miscounted. */
+  failureKind?(output: string): { kind: string; status?: number; cause?: string };
   /** Checked before a sign-in, so a working one is never replaced, and after it to confirm. */
   status?: { args: readonly string[]; read(code: number | null, output: string): DeviceSignInState };
   /** Without a status command: whether the sign-in a turn uses is now there. */
@@ -51,7 +52,7 @@ export interface DeviceSignIn {
   logoutArgs?: readonly string[];
   /** The CLI's normal browser sign-in, which returns to its own localhost listener; used when the browser can reach
    * that loopback (same machine, or a desktop relaying it). Its link is read from the output or from $BROWSER. */
-  browserLogin?: { args: readonly string[]; env?: Readonly<Record<string, string>>; page: RegExp };
+  browserLogin?: { args: readonly string[]; env?: Readonly<Record<string, string>>; page: RegExp; opensItselfOn?: NodeJS.Platform };
 }
 
 type Flow = {
@@ -135,11 +136,15 @@ export class DeviceAuthController {
       flow.startupTimer.unref();
       flow.expiryTimer.unref();
       this.flow = flow;
+      let wasSignedOut = false;
       const login = () => this.run(flow, [...(flow.browser ? this.spec.browserLogin!.args : this.spec.loginArgs)], env, home, (loginCode, loginOutput) => {
         if (loginCode !== 0 || !flow.ready) {
           const said = this.spec.failureKind?.(loginOutput);
           if (said) console.warn(`${this.spec.product} sign-in: the login command ended (exit ${loginCode ?? "signal"}, ${said.kind}${said.status ? `, status ${said.status}` : ""})`);
-          this.finish(flow, "failed", this.spec.failure(loginOutput));
+          const failed = () => this.finish(flow, "failed", this.spec.failure(loginOutput), said?.cause);
+          // two tabs can both come back: the first signs in, the second makes the command end with an error
+          if (flow.ready && flow.browser && wasSignedOut) this.confirm(flow, env, home, (signedIn) => signedIn ? this.finish(flow, "succeeded") : failed());
+          else failed();
           return;
         }
         flow.startupTimer = setTimeout(() => this.finish(flow, "failed", `${product} finished sign-in but could not confirm the account. Refresh Settings and try again.`), this.options.startupTimeoutMs ?? 30_000);
@@ -151,6 +156,7 @@ export class DeviceAuthController {
       if (!status) { login(); return; }
       this.run(flow, [...status.args], env, home, (code, output) => {
         const state = status.read(code, output);
+        wasSignedOut = state === "signed-out";
         if (state === "signed-in" && !this.options.signInRejected?.()) this.finish(flow, "succeeded");
         else if (state === "signed-in" || state === "signed-out") login();
         else if (state === "other") this.finish(flow, "failed", `${product} already has a different sign-in method on this server. Ask the server administrator to review it before changing accounts.`);
@@ -321,7 +327,8 @@ export class DeviceAuthController {
     try {
       if (parsePrompt && flow.browser) flow.recorder = browserRecorder();
       const loginEnv = !parsePrompt ? {} : flow.browser ? { ...this.spec.browserLogin!.env, ...flow.recorder?.env } : this.spec.loginEnv;
-      child = spawnCli(this.options.cli, args, { env: { ...env, ...loginEnv, NO_COLOR: "1" }, cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child = spawnCli(this.options.cli, args, { env: { ...env, ...loginEnv, NO_COLOR: "1" }, cwd, stdio: ["pipe", "pipe", "pipe"],
+        helper: { ...(parsePrompt ? { net: "shared" as const } : {}), ...(flow.recorder ? { rw: [flow.recorder.dir] } : {}) } });
     } catch {
       this.finish(flow, "failed", `${product} could not start on this server. Install or update the configured ${product} CLI, then try again.`);
       return;
@@ -376,7 +383,8 @@ export class DeviceAuthController {
       const loopback = page.test(host) ? loopbackOf(link) : null;
       if (!loopback) continue;
       flow.loopback = loopback;
-      flow.status = { ...flow.status, authorizationUrl: link, loopback: { authorizationUrl: link, port: loopback.port, path: loopback.path } };
+      flow.status = { ...flow.status, authorizationUrl: link, loopback: { authorizationUrl: link, port: loopback.port, path: loopback.path,
+        ...(this.spec.browserLogin!.opensItselfOn === process.platform ? { opened: true } : {}) } };
       flow.ready = true;
       clearTimeout(flow.startupTimer);
       flow.resolve({ ...flow.status, phase: "waiting" });
@@ -384,14 +392,14 @@ export class DeviceAuthController {
     }
   }
 
-  private finish(flow: Flow, phase: Exclude<ProviderAuthenticationStatus["phase"], "waiting">, message?: string): void {
+  private finish(flow: Flow, phase: Exclude<ProviderAuthenticationStatus["phase"], "waiting">, message?: string, cause?: string): void {
     const { product, account } = this.spec;
     if (flow.status.phase !== "waiting") return;
     clearTimeout(flow.startupTimer);
     clearTimeout(flow.expiryTimer);
     flow.status = {
       phase, flowId: flow.status.flowId, authorizationUrl: null, expiresAt: null,
-      ...(phase !== "succeeded" && message ? { message } : {}),
+      ...(phase !== "succeeded" && message ? { message } : {}), ...(phase === "failed" && cause ? { error: cause } : {}),
     };
     flow.recorder?.dispose();
     flow.recorder = null;

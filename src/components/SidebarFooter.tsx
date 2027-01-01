@@ -43,8 +43,8 @@ export function SidebarFooter({ owner = null, archived }: { owner?: string | nul
       <div ref={setSidebarFooterSlot} data-sidebar-footer-slot="" className="empty:hidden" />
       <SpotView className="mb-1.5" state={spot} cta={cta} />
       <div className="flex items-center gap-1.5" onPointerLeave={() => setAppsEngaged(false)}>
-        {apps.connected ? <>
-          <div className="me-auto min-w-0"><SidebarProfileMenu simple={account} named nameHidden={appsEngaged} /></div>
+        {!apps || apps.connected ? <>
+          <div className="me-auto min-w-0"><SidebarProfileMenu simple={account} named nameHidden={!!apps && appsEngaged} /></div>
           <ConnectAppsButton circle apps={apps} engaged={appsEngaged} onEngage={setAppsEngaged} />
         </> : <>
           <div className="shrink-0"><SidebarProfileMenu simple={account} /></div>

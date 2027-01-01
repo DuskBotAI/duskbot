@@ -48,7 +48,7 @@ done
 if [ "${DRY_RUN:-}" = 1 ]; then echo "dry run: verified $TAG (run $run); nothing uploaded"; exit 0; fi
 
 gh repo view "$DOWNLOADS" --json visibility --jq .visibility | grep -qx PUBLIC || { echo "$DOWNLOADS must exist and be public" >&2; exit 1; }
-gh release view "$TAG" --repo "$DOWNLOADS" >/dev/null 2>&1 || gh release create "$TAG" --repo "$DOWNLOADS" --title "dusk bot $VERSION" --notes "dusk bot $VERSION. Download from https://dusk.bot/download"
+gh release view "$TAG" --repo "$DOWNLOADS" >/dev/null 2>&1 || gh release create "$TAG" --repo "$DOWNLOADS" --draft --title "dusk bot $VERSION" --notes "dusk bot $VERSION. Download from https://dusk.bot/download"
 # only what people and the apps fetch: the stable installer names the download page links to, the mac update zips and
 # browser parts the apps fetch by version, the block maps their delta updates read, the checksums, and the signed latest.json (the apps' fallback when dusk.bot
 # does not answer, at /releases/latest/download/latest.json); the versioned copies of the installers stay on the source release
@@ -56,8 +56,21 @@ shopt -s nullglob
 keep=("$work"/assets/DuskBot{.dmg,-intel.dmg,-setup.exe,-amd64.deb,.AppImage,-windows.zip,.apk} "$work"/assets/DuskBot-"$VERSION"-{arm64,x64}.zip "$work"/assets/DuskBot-"$VERSION"-browser-darwin-*.zip "$work"/assets/DuskBot-"$VERSION"-*.blocks "$work"/assets/duskbot{,-"$VERSION"}.tgz)
 shopt -u nullglob
 [ "${#keep[@]}" -ge 7 ] || { echo "missing installers in $TAG: ${keep[*]##*/}" >&2; exit 1; }
-gh release upload "$TAG" --repo "$DOWNLOADS" --clobber "${keep[@]}" "$work/site/SHA256SUMS" "$work/site/latest.json"
-gh release edit "$TAG" --repo "$DOWNLOADS" --latest
+keep+=("$work/site/SHA256SUMS" "$work/site/latest.json")
+# /releases/latest/download/ follows whatever is public, so the release stays a draft until every file is there and
+# matches; a run cut off part way sends only what is missing
+unsent() {
+  local have file
+  have=$(gh release view "$TAG" --repo "$DOWNLOADS" --json assets --jq '.assets[] | select(.state == "uploaded") | "\(.digest) \(.name)"') || return 1
+  for file in "${keep[@]}"; do
+    grep -qxF "sha256:$(shasum -a 256 "$file" | cut -c1-64) ${file##*/}" <<<"$have" || echo "$file"
+  done
+}
+todo=$(unsent)
+[ -z "$todo" ] || tr '\n' '\0' <<<"$todo" | xargs -0 -P 4 -I{} gh release upload "$TAG" --repo "$DOWNLOADS" --clobber {} || true
+todo=$(unsent)
+[ -z "$todo" ] || { echo "$DOWNLOADS $TAG is not complete, so it stays unpublished: ${todo//$work\//}" >&2; exit 1; }
+gh release edit "$TAG" --repo "$DOWNLOADS" --draft=false --latest
 
 mkdir -p "$SITE/public/landing/releases/$VERSION"
 cp "$work/site/latest.json" "$SITE/public/landing/releases/latest.json"

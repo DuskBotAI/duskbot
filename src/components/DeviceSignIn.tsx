@@ -18,7 +18,7 @@ export interface DeviceSignInStatus {
   expiresAt: string | null;
   message?: string;
   /** The CLI's own browser sign-in, which comes back to its listener on the server's machine. */
-  loopback?: { authorizationUrl: string; port: number; path: string };
+  loopback?: { authorizationUrl: string; port: number; path: string; opened?: boolean };
 }
 
 import { chatgptPlanLink, loopbackOf, signInProvider } from "./onboarding/connect-flow";
@@ -248,7 +248,8 @@ export function DeviceSignIn({ instanceId, browserPkce = false, provider = "code
       if (next.phase === "succeeded") await refresh();
       else if (next.phase === "waiting") {
         const link = browserPkce ? chatgptPlanLink(next.authorizationUrl) : loopbackLink(next);
-        if (link) setOpened(await openSignInPage(link));
+        // the CLI may have opened it itself: no second tab for one sign-in
+        if (link && !next.loopback?.opened) setOpened(await openSignInPage(link));
       }
     } catch (cause) {
       setError(friendlyError(cause, failed));

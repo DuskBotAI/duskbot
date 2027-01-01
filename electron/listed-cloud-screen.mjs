@@ -11,7 +11,7 @@ export function cloudScreen(cloud) {
   if (!state) return null;
   if (state === "setup") return { screen: "setup", ...(cloud.setup?.step ? { step: cloud.setup.step } : {}) };
   return { screen: state, name: cloud.name, ...(state === "ended" && cloud.deleteAfter ? { deleteAt: cloud.deleteAfter } : {}),
-    ...(state === "payment" && cloud.payment ? { deleteAt: cloud.payment.fixBy, ...(cloud.payment.trial ? { trial: true } : {}) } : {}), ...(cloud.removable ? { removable: true } : {}),
+    ...(state === "payment" && cloud.payment ? { deleteAt: cloud.payment.fixBy, ...(cloud.payment.trial ? { trial: true } : {}), ...(cloud.payment.trialHold ? { trialHold: cloud.payment.trialHold } : {}) } : {}), ...(cloud.removable ? { removable: true } : {}),
     ...(state === "ended" && cloud.tier ? { tier: cloud.tier } : {}) };
 }
 

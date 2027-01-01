@@ -167,11 +167,11 @@ describe("the connect panel after an install", () => {
     expect(linked.textContent).toContain("Open again");
   });
 
-  it("a browser sign-in says what to do there, then adds the elapsed line at 20 s and Try another way at 45 s", () => {
+  it("a browser sign-in says one line and its buttons, then adds the elapsed line at 20 s and Try another way at 45 s", () => {
     const wait = (seconds: number) => panel({ stage: "waiting", since: Date.now() - seconds * 1000, kind: "browser", flowId: "f", link: "https://cursor.com/login", code: null, opened: true });
     const area = () => host.querySelector<HTMLElement>('[data-connect-stage="waiting"]')!;
     wait(2);
-    expect(area().querySelector("[data-connect-guide]")?.textContent).toContain("Sign in on the Cursor page that opened in your browser");
+    expect(area().textContent).toBe("Finish signing in to Cursor in your browserOpen againCancel");
     expect(area().querySelector("[data-connect-still]")).toBeNull();
     expect(area().querySelector("[data-connect-other]")).toBeNull();
     wait(25);

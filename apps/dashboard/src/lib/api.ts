@@ -33,6 +33,8 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly blockers: DeletionBlocker[];
+  /** what a checkout charges, said before its page opens: information, not a failure */
+  terms = false;
   constructor(message: string, status: number, code: string | null, blockers: DeletionBlocker[] = []) { super(message); this.status = status; this.code = code; this.blockers = blockers; }
 }
 
@@ -82,8 +84,8 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown; s
     throw new ApiError("can't reach dusk bot. check your connection.", 0, "offline");
   }
   let unread: unknown = null;
-  const data = (await res.json().catch((error: unknown) => { unread = error; return null; })) as (T & { error?: string; code?: string; blockers?: DeletionBlocker[] }) | null;
-  if (!res.ok) throw new ApiError(lowercase(data?.error) ?? "something went wrong on our side. try again.", res.status, data?.code ?? null, data?.blockers);
+  const data = (await res.json().catch((error: unknown) => { unread = error; return null; })) as (T & { error?: string; code?: string; blockers?: DeletionBlocker[]; terms?: boolean }) | null;
+  if (!res.ok) throw Object.assign(new ApiError(lowercase(data?.error) ?? "something went wrong on our side. try again.", res.status, data?.code ?? null, data?.blockers), { terms: data?.terms === true });
   if (data === null && res.status !== 204) {
     if ((unread as Error | null)?.name === "AbortError") throw unread;
     throw new ApiError("something went wrong on our side. try again.", 502, "bad_response");
@@ -111,7 +113,7 @@ async function overview(): Promise<{ billing: BillingOverview; clouds: CloudDesk
   return { billing, clouds: answer.clouds.map(cloudFromWire).filter((cloud) => cloud !== null) };
 }
 
-const offerFromWire = (preview: ChangePreview): ChangeOffer => ({ timing: preview.timing, todayUsd: preview.chargeNowCents / 100, taxUsd: preview.taxCents / 100,
+const offerFromWire = (preview: ChangePreview): ChangeOffer => ({ timing: preview.timing, ...(preview.trialPaid ? { trialPaid: true as const } : {}), todayUsd: preview.chargeNowCents / 100, taxUsd: preview.taxCents / 100,
   effectiveAt: preview.effectiveAt, nextUsd: preview.nextChargeCents / 100, nextAt: preview.nextChargeAt });
 
 let adminHint: boolean | null = null;
@@ -200,6 +202,7 @@ export const api = {
   deleteAccount: async (email: string, options: DeleteAccountOptions = {}) => { const answer = await (FIXTURE ? send("/v1/account", "DELETE", { confirm: email, ...options }) : send("/v1/account/delete", "POST", { email, ...options })); clearSession(); return answer; },
   deviceLookup: (code: string) => call<DeviceLookupAnswer>(`/v1/auth/device?code=${encodeURIComponent(code)}`),
   deviceApprove: (userCode: string) => send("/v1/auth/device/approve", "POST", { userCode }),
+  deviceApproveAdmin: (userCode: string, approvalCode: string) => send("/v1/auth/device/approve", "POST", { userCode, scope: "admin", approvalCode }),
   deviceDeny: (userCode: string) => send("/v1/auth/device/deny", "POST", { userCode }),
   deviceHop: (userCode: string) => send<DeviceHopAnswer>("/v1/auth/device/hop", "POST", { userCode }),
   deviceHopSkipped: (userCode: string, skipped: "mobile" | "failed") => send("/v1/auth/device/hop", "POST", { userCode, skipped }),
@@ -214,7 +217,7 @@ export const api = {
   billing: async () => FIXTURE ? call<BillingOverview>("/v1/billing") : (await overview()).billing,
   checkout: async (req: CheckoutRequest): Promise<CheckoutAnswer> => {
     if (FIXTURE) return send("/v1/billing/checkout", "POST", req);
-    const answer = await send<WireCheckoutAnswer>("/v1/billing/checkout", "POST", { kind: "cart", source: req.source, cart: cartFromSelection(req.selection, await catalog()) });
+    const answer = await send<WireCheckoutAnswer>("/v1/billing/checkout", "POST", { kind: "cart", source: req.source, cart: cartFromSelection(req.selection, await catalog()), ...(req.trialPaid ? { trialPaid: req.trialPaid } : {}) });
     return { url: answer.checkoutUrl, id: answer.checkoutId };
   },
   /** a card-only page for the plan's payment method; dusk bot never opens the provider's customer portal */

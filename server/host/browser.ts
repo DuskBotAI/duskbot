@@ -45,7 +45,7 @@ import { CHROME_BROWSER_SYSTEM_PROMPT, LOCAL_MODEL_BROWSER_PROMPT } from "../bro
 import { refusedSignInNote } from "../browser/agent-browser-args.ts";
 import { passkeyAnnotation } from "../browser/passkey-notice.ts";
 import type { EngineBrowsers } from "../engine-memory.ts";
-import { augmentedPath } from "../env-path.ts";
+import { hostPath } from "../host-programs.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
 import { AGENTS_NODE_FLAG, SPAWNED_PROXIES } from "../proxy-paths.ts";
@@ -261,7 +261,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const engine = browserEngineStatus();
     if (engine.kind !== "ready") return;
     const closed = await clearBrowserSessionState(engine.binaryPath, session, {
-      env: { PATH: augmentedPath() }, encryptionKey: browserEngineEncryptionKey(),
+      env: { PATH: hostPath() }, encryptionKey: browserEngineEncryptionKey(),
     });
     if (closed) await browserRuntime.close(session);
     else console.warn(`temporary browser ${session}: could not close its session; run agent-browser --session ${session} close on this server`);
@@ -277,7 +277,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const attachCdpUrl = cdpUrl ?? browserEngineAttachCdpUrl(cfg);
     return agentBrowserIntegration({
       binaryPath, session, encryptionKey: browserEngineEncryptionKey(), persistent: profile !== "guest", egressPort,
-      env: { ...process.env, PATH: augmentedPath() },
+      env: { ...process.env, PATH: hostPath() },
       launcher: chromeLauncher.env(),
       ...(inBox || usesMyChrome(profile) ? { attach: attachCdpUrl ? { cdpUrl: attachCdpUrl } : {} } : {}),
     });

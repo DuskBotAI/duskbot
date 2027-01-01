@@ -515,7 +515,7 @@ describe("cancellation", () => {
     expect((await failure(db.run("SELECT 1", { ...bot, signal: early.signal }))).error.code).toBe("cancelled");
   });
 
-  it("cancels a statement whose abort landed before it dispatched", async () => {
+  it.each(["a turn", "a connection"])("cancels a statement whose abort landed before it dispatched (stopping %s)", async (stopped) => {
     let dispatched = false;
     let delivered = 0;
     let abandon: (() => void) | undefined;
@@ -544,7 +544,8 @@ describe("cancellation", () => {
       return conn.run("SELECT 1");
     });
     await atWork;
-    controller.abort();
+    if (stopped === "a turn") controller.abort();
+    else lane.interrupt();
     open();
     const error = await failure(running);
     expect(dispatched).toBe(true);

@@ -22,6 +22,7 @@ import { entitlementOf, noticeText, type Entitlement, type NoticeKind } from "./
 import { parseReleaseKeys, PINNED_RELEASE_KEYS, verifyRelease, type ReleaseKey } from "./release-signing.ts";
 import { createSweep } from "./sweep.ts";
 import { createStartLedger } from "./starts.ts";
+import { createStartHoldWatch } from "./start-hold.ts";
 import { createSpendLedger, fileSpendStore } from "./spend.ts";
 import { createPowerPolicy, DEFAULT_POLICY, type PolicyParams } from "./power/policy.ts";
 import type { RailSettings } from "./power/rails.ts";
@@ -31,6 +32,7 @@ import { createHomeUpdates, createReleaseFile, type HomeRelease } from "./home-u
 import { createComputerHealth } from "./computer-health.ts";
 import { createDiskUpkeep } from "./disk-upkeep.ts";
 import { createPolicySource, UPDATE_POLICY_PATH, type PolicySource } from "./update-policy.ts";
+import { watchScope, type WatchScope } from "./watch.ts";
 
 /** a retention notice: the plain letter, and what it is about for a richer rendering */
 export interface CloudLetter { subject: string; text: string; notice?: { kind: NoticeKind; at: number | null; link?: string } }
@@ -55,6 +57,13 @@ export interface ManagedCloudDeps {
   labelKey?: Buffer;
   /** the operator's alert, also used when the day's provider starts approach the included count */
   alert?(entry: AuditEntry): void;
+  /** billing's answer to the provider's abuse lock on a cloud: true when the cloud is blocked for it */
+  abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
+  freeTrial?(cloud: StoredCloud): boolean;
+  trialUse?: import("./lifecycle.ts").LifecycleDeps["trialUse"];
+  poolNames?: () => Promise<string[]>;
+  miningGuard?: boolean;
+  miningWatch?: WatchScope;
   /** the provider's prices and start limits, for the ledger, the policy and the rails (the Pro plan's by default) */
   costProfile?: ProviderCostProfile;
   /** rails over the policy's (the provider's scale by default) */
@@ -95,6 +104,11 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const settings = deps.settings, provider = deps.provider, profile = deps.costProfile ?? instaboxCostProfile();
       const params: PolicyParams = { ...base, schedule: { ...base.schedule, leadMs: settings.wakeLeadMs }, rails: { ...base.rails, ...(deps.rails ?? INSTABOX_RAILS), minIdleMs: settings.idleMinutes * 60_000 } };
       const starts = createStartLedger({ dataDir: ctx.dataDir, file: "provider-starts.json", profile, now: ctx.now,
+        holdCut: (was, until) => {
+          // a cloud a hold kept waiting was given the hold's own end as its next try
+          for (const c of ctx.clouds()) if (c.backend && Math.abs(c.nextAttemptAt - was) <= 1_000) c.nextAttemptAt = until ?? 0;
+          ctx.commit();
+        },
         alert: text => { console.warn(`managed: ${text}`); deps.alert?.({ at: ctx.now(), cloudId: "fleet", action: "starts_alert", actor: "reconciler", reason: text.slice(0, 120) }); } });
       const sleepPolicy = createPowerPolicy({ profile, params, pool: () => starts.view() });
       // each home's monthly cost book: nothing is charged to a home past its ceiling (power/ceiling.ts, docs/power.md)
@@ -113,6 +127,8 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const lifecycle: Lifecycle = createLifecycle({ ...deps, provider, settings, updates, computer, disk, image: HOME_IMAGE, starts, spend, sleepPolicy, costProfile: profile, rails: params.rails, home: ctx.home, now: ctx.now, save: ctx.save, stored: ctx.stored, unseal: ctx.unseal, seal: ctx.seal,
         dashboardUrl: ctx.dashboardUrl, adminOrigin: ctx.adminOrigin, removeWorkspace: ctx.removeWorkspace, clouds: ctx.clouds, entitle: ctx.entitlement, ...(ctx.linkGrant ? { linkGrant: ctx.linkGrant } : {}), releaseKeys, labelKey });
       const sweep = createSweep({ dataDir: ctx.dataDir, file: "machine-sweep.json", provider, audit: deps.audit, retentionDays: settings.retentionDays, now: ctx.now });
+      const holdWatch = createStartHoldWatch({ now: ctx.now, blockedUntil: () => starts.view().blockedUntil, ...(deps.alert ? { alert: deps.alert } : {}),
+        skip: c => lifecycle.providerLocked(c) || lifecycle.egress(c)?.state === "paused" });
       const claimLimits = new Map<string, { count: number; until: number }>();
       /** failed redemptions per address: 60 per 15 minutes; a machine's own successful boot never counts */
       function limited(key: string): boolean {
@@ -187,7 +203,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
             egress: egress && { bytes: egress.bytes, state: egress.state === "alerted" ? "ok" : egress.state, until: egress.until },
             ...(c.status !== "destroyed" ? { destroyAt: retained.earliestAt } : {}) };
         },
-        afterPass: async clouds => { lifecycle.dailyCheck(clouds); await sweep.sweep(clouds); },
+        afterPass: async clouds => { holdWatch.check(clouds); lifecycle.dailyCheck(clouds); await sweep.sweep(clouds); },
         revivable: c => lifecycle.revivable(c),
         requestDelete: (c, link) => lifecycle.requestDelete(c, link),
         confirmDelete: (c, token) => lifecycle.confirmDelete(c, token),
@@ -200,6 +216,11 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         backupNow: c => lifecycle.backupNow(c),
         noteView: c => lifecycle.noteView(c),
         resizing: c => lifecycle.resizing(c),
+        blocked: (c, reason) => lifecycle.blocked(c, reason),
+        unblocked: c => lifecycle.unblocked(c),
+        providerLocked: c => lifecycle.providerLocked(c),
+        trialUse: (c, use) => lifecycle.trialUse(c, use),
+        allowLockedTry: c => lifecycle.allowLockedTry(c),
         setHold: (c, hold) => lifecycle.setHold(c, hold),
         endTrial: (c, reason) => updates.endTrial(c, reason),
         pendingUpdate: c => updates.pendingUpdate(c),
@@ -210,7 +231,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         usage: async (c, from) => c.serverId ? provider.usage(c.serverId, from).catch(() => null) : null,
         workspaceCost: async () => provider.workspaceCost ? provider.workspaceCost() : null,
         handle,
-        close: () => { sweep.close(); starts.close(); },
+        close: () => { lifecycle.close(); sweep.close(); starts.close(); },
       };
     },
   };
@@ -238,6 +259,9 @@ export interface ManagedCloudEnvOptions {
   mail?(cloud: StoredCloud, letter: CloudLetter): void;
   /** the operator's alert for every deletion action */
   alert?(entry: AuditEntry): void;
+  abuseLocked?: ManagedCloudDeps["abuseLocked"];
+  freeTrial?: ManagedCloudDeps["freeTrial"];
+  trialUse?: ManagedCloudDeps["trialUse"];
 }
 
 /** DUSK_MANAGED=1 attaches the backend; anything else leaves the account service without one */
@@ -274,7 +298,8 @@ export function managedCloudFromEnv(env: NodeJS.ProcessEnv, options: ManagedClou
     provider,
     backups: createBackupStore({ dir: env.DUSK_MANAGED_BACKUP_DIR || join(options.dataDir, "managed-backups"), now: options.now }),
     audit: createAudit({ dataDir: options.dataDir, now: options.now, alert: options.alert }),
-    alert: options.alert,
+    alert: options.alert, abuseLocked: options.abuseLocked, freeTrial: options.freeTrial, trialUse: options.trialUse,
+    ...(options.loopback ? { poolNames: async () => [] } : {}), miningGuard: env.DUSK_MINING_GUARD !== "off", miningWatch: watchScope(env.DUSK_MINING_WATCH),
     mono: options.now === Date.now ? () => performance.now() : undefined,
     entitlement: cloud => entitlementOf(options.subscriptions(), cloud, options.now()),
     notify: (cloud, kind, at, link) => options.mail?.(cloud, { ...noticeText(kind, { name: cloud.name, at, dashboardUrl: options.publicUrl, link }), notice: { kind, at, link } }) });

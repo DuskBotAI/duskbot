@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import type { BotWaitView } from "../../shared/waits";
 import { listenLiveFrames } from "./live-events";
 import type { RoutineRun } from "./routines";
-import { api } from "@/state/store";
+import { api, ApiError } from "@/state/store";
 
 /** Something a bot set to happen later on its own, beside its routines: a wait it set (wait_until), or one more run of a
  * routine it asked for (trigger action=again). */
@@ -16,6 +16,10 @@ let loading: Promise<void> | null = null;
 let again = false;
 const listeners = new Set<() => void>();
 
+function notify() {
+  for (const listener of listeners) listener();
+}
+
 function load(): Promise<void> {
   if (loading) { again = true; return loading; }
   loading = api<{ waits?: unknown }>("/api/waits")
@@ -23,7 +27,7 @@ function load(): Promise<void> {
     .catch(() => {})
     .finally(() => {
       loading = null;
-      for (const listener of listeners) listener();
+      notify();
       if (again) { again = false; void load(); }
     });
   return loading;
@@ -59,7 +63,17 @@ export function followUpsFor(botId: string, open: readonly BotWaitView[], runs: 
 export function useBotFollowUps(botId: string, runs: readonly RoutineRun[]): { followUps: FollowUp[]; cancel: (item: FollowUp) => Promise<void> } {
   const open = useSyncExternalStore(subscribe, current, current);
   const cancel = useCallback(async (item: FollowUp) => {
-    await api(item.kind === "wait" ? `/api/waits/${item.id}/cancel` : `/api/routine-runs/${item.id}/cancel`, { method: "POST" });
+    try {
+      await api(item.kind === "wait" ? `/api/waits/${item.id}/cancel` : `/api/routine-runs/${item.id}/cancel`, { method: "POST" });
+    } catch (cause) {
+      if (item.kind === "wait" && cause instanceof ApiError && cause.status === 404) {
+        waits = waits.filter((wait) => wait.id !== item.id);
+        notify();
+        await load();
+        return;
+      }
+      throw cause;
+    }
     if (item.kind === "wait") await load();
   }, []);
   return { followUps: followUpsFor(botId, open, runs), cancel };

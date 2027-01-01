@@ -1,24 +1,25 @@
 {
   "path": "/run-claude-code-24-7",
   "type": "pillar",
-  "title": "Run Claude Code 24/7: laptop, server or dusk cloud",
+  "title": "How to run Claude Code 24/7 with your laptop closed",
   "nav": "claude code around the clock",
-  "h1": "how to run claude code 24/7",
-  "description": "Choose where a Claude Code bot lives, understand overnight limits, and compare your laptop, your own server and dusk cloud.",
+  "h1": "how do i run claude code 24/7 with my laptop closed?",
+  "description": "Start one overnight GitHub task, schedule nightly runs or keep Claude Code on a VPS with tmux. Compare monthly costs and find out why a run stopped.",
   "keyword": "run claude code 24/7",
   "keywords": [
-    "can claude code run 24 7",
+    "run claude code 24/7",
     "claude code overnight",
     "claude code unattended",
     "claude code vps",
-    "claude code background agent"
+    "claude code background",
+    "keep claude code running"
   ],
-  "answer": "**the 7am brief won't arrive from a laptop that went to sleep at midnight.** a dusk bot using claude code needs an awake computer and open app. your server or dusk cloud keeps it available overnight, within ai limits and any human questions. as of 12 november 2026, anthropic also offers cloud sessions and scheduled tasks. compare those before buying another host.",
-  "updated": "2026-11-20",
+  "answer": "a claude code cloud session keeps running when you close your laptop. claude pro includes it for $20 a month.[^1][^6] run `claude --cloud \"fix the failing tests\"` for one github job.[^1] use `/schedule` for recurring jobs, up to once an hour.[^2] if you need your own tools, run claude code in tmux on a server.[^3] usage limits and permission requests can still stop a run.",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude-code",
@@ -28,10 +29,10 @@
   ],
   "connectors": [],
   "related": [
-    "/agents-when-laptop-closed",
-    "/guides/claude-scheduled-tasks",
     "/claude-code-from-your-phone",
-    "/tools/always-on-cost"
+    "/guides/claude-scheduled-tasks",
+    "/agents-when-laptop-closed",
+    "/guides/claude-subscription-vs-api"
   ],
   "art": {
     "props": [
@@ -40,174 +41,219 @@
     ],
     "bubble": "back in the morning"
   },
-  "og_line": "choose a home for overnight work.",
+  "og_line": "one job tonight or a run every night.",
   "table": {
-    "h": "three homes for a dusk bot",
-    "intro": "**hosting keeps the machine on, not the ai allowance topped up.** these dusk prices reflect 12 november 2026. server rental and ai usage have their own bills.",
+    "h": "how much does it cost to run claude code overnight?",
+    "intro": "**overnight runs cost $0 extra within claude pro limits.** cloud sessions and scheduled tasks draw from the same allowance.[^1][^2] each total includes the $20 claude pro plan. prices are for personal use, billed monthly, as of 28 december 2026.[^6]",
     "cols": [
-      "home",
-      "what stays running",
-      "what you pay"
+      "setup",
+      "use it for",
+      "monthly total with claude pro"
     ],
     "rows": [
       {
-        "label": "your laptop",
+        "label": "claude code cloud session",
         "cells": [
-          "the computer stays awake and dusk stays open",
-          "free personal use; work needs a license; ai costs stay yours"
+          "one job on a github branch",
+          "$20"
         ],
         "src": [
-          1,
+          1
+        ]
+      },
+      {
+        "label": "cloud scheduled task",
+        "cells": [
+          "nightly tests or a review on each new pull request",
+          "$20"
+        ],
+        "src": [
           2
         ]
       },
       {
-        "label": "your own server",
+        "label": "vps with tmux",
         "cells": [
-          "you maintain the host; bots can use private desktops there",
-          "free personal use; work needs a license; pay your host and ai provider"
+          "a private test database or custom tools",
+          "$44 with a 4 gib digitalocean droplet"
         ],
         "src": [
           3,
-          4
+          10
         ]
       },
       {
-        "label": "dusk cloud",
+        "label": "dusk bot on dusk cloud plus",
         "cells": [
-          "dusk maintains the computer and backs it up daily",
-          "plus $20/month; pro $50/month with a one-person work license; ai costs extra"
+          "managing jobs across apps from your phone",
+          "$40"
         ],
         "src": [
-          1,
-          2
+          4,
+          15
+        ]
+      },
+      {
+        "label": "claude code on your laptop",
+        "cells": [
+          "local files with the laptop plugged in and awake",
+          "$20"
+        ],
+        "src": [
+          3
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "give overnight work a finish",
-      "md": "**give the overnight job a finish you want to wake up to.** for a one-off: read these files, write the summary, stop. for a routine: name fresh inputs, a time and where the answer goes.\n\ndusk bots keep several threads. steer a working bot with another message. if the ai plan runs out, it tells you. wait for the reset or switch ai; chats, files and memory stay.[^5]\n\n24/7 hosting uses your existing ai allowance. the [laptop-closed guide](/agents-when-laptop-closed) also covers spare computers."
+      "h": "does claude code keep running when i close my laptop?",
+      "md": "**yes, if the work runs in the cloud or on a server.** a local session pauses when your laptop sleeps, even with remote control on.[^1][^3]\n\n1. connect github at [claude.ai/code](https://claude.ai/code) and grant access to your repository. or run `/web-setup` in claude code to connect all repositories your `gh` login can reach.[^1]\n2. push your current branch, including the failing test. with the claude github app on the repository, `claude --cloud` clones that branch and sees only what you pushed. without the app, claude code can upload your local repository instead, including uncommitted changes to tracked files.[^1]\n3. in your project folder, run the command below. replace `api` with your test folder.\n\n```\nclaude --cloud \"run the tests in api on a new branch.\nfix one failure at a time. commit after each fix.\ndon't change the public api, delete tests or push to main.\nstop when all tests pass or the same test fails 3 times.\nlist what you changed and what you skipped.\"\n```\n\nkeep the **stop when** line. without it, claude can keep spending your plan's allowance on the same failure.\n\nbefore you close the lid, open the session at [claude.ai/code](https://claude.ai/code) and look for the failing test by name. if the test needs a file you never added to git, the cloud copy won't have it.[^1]\n\nto start from your phone, tap **code** in the claude app. choose the repository and branch, then send the task.[^18]"
     },
     {
-      "h": "try the laptop while you can watch",
-      "md": "**test the job before trusting it with a deadline.** leave dusk open and the laptop awake. keep this computer awake under settings, remote access helps a paired phone reach it.[^6]\n\nlocal routines miss their start during sleep or while dusk is closed:\n\n- less than 12 hours late: one catch-up run when you return\n- older: skipped[^7]\n\ntry a routine that reads current files: \"each weekday at 7, read this project's planning folder. list open decisions here. change no files.\" watch a run before relying on it."
+      "h": "how do i run claude code every night?",
+      "md": "**use `/schedule` in a local claude code session or open [scheduled tasks](https://claude.ai/code/routines).** these cloud tasks, formerly called routines, are in research preview.[^2]\n\n1. choose the repository and a daily start time in your time zone. a job set for 2am can start several minutes late. try 2:07am for a more predictable start.[^2]\n2. **name the branch in the prompt.** otherwise each nightly run starts from a fresh copy of the default branch.[^2] try “run the api tests on the release branch. for each failure, give me the command to reproduce it. leave the files alone.”\n3. remove any connectors the tests don't need. claude code includes them all by default.[^2]\n4. click **create**, then **run now**. open the run in **history** to see which tests ran.[^2]\n\neach [cloud schedule](/guides/claude-scheduled-tasks) has a minimum interval of one hour. the limit of 100 scheduled runs an hour applies across your account.[^2] to review pull requests as they open, choose a github event. you can also start a task with an api call.[^2]"
     },
     {
-      "h": "rent a server if you want the upkeep",
-      "md": "**cheap hosting still gives you a computer to maintain.** dusk's own-server setup needs:[^3]\n\n- ubuntu 22.04 or 24.04\n- at least 2 gb memory\n- root or sudo access\n\npaste the line the app gives you; setup takes about ten minutes. no domain or open ports. app and server use a relay sealed with a key only they hold.\n\nuse a fresh server. updates, backups and hosting remain your job. compare the quote and your time in the [cost calculator](/tools/always-on-cost)."
+      "h": "how do i keep claude code running on a vps after i disconnect?",
+      "md": "**start claude code inside tmux on the server.** tmux keeps the session alive when you disconnect from ssh. screen works too.[^3]\n\nclaude code needs at least 4 gb of memory.[^9] a basic digitalocean droplet with 4 gib costs $24 a month.[^10] allow more memory for large builds.\n\nstart with a fresh server. give it access only to the files and test databases you need. install claude code and tmux, then copy your project over. use your own login and folder below.\n\n1. connect with `ssh you@your-server`\n2. start a session with `tmux new -s claude`\n3. open your project with `cd your-project`\n4. run `claude --remote-control` and give claude the task\n5. press **ctrl+b**, release both keys, then press **d**. wait for tmux to say it detached.[^17]\n\n**try reconnecting before you leave.** close ssh, sign back in and run `tmux attach -t claude` to find the same session.[^17] detach again. a reboot ends the session. you handle updates and backups.\n\n[remote control on your phone](/claude-code-from-your-phone) needs a paid claude login. in `/config`, turn on **push when actions required** for permission requests and questions.[^3]\n\nif you use an api key, skip remote control. run `claude` in step 4 and reconnect over ssh.[^3]"
     },
     {
-      "h": "use dusk cloud when the laptop needs to sleep",
-      "md": "**let the laptop sleep without taking the morning brief with it.** pick a plan and sign in under settings, dusk cloud. the welcome moves chats, memory and routines with your bots. the machine is yours, not shared; dusk makes daily backups.[^1]\n\nplus keeps a good amount of bot desktops awake; pro is for heavy workloads. pair your phone to that cloud computer and reach the bots with your laptop off.[^6]\n\nthe [phone guide](/claude-code-from-your-phone) separates dusk bot chat from anthropic's remote control. the phone reaches the work running elsewhere."
+      "h": "why did claude code stop overnight?",
+      "md": "**claude code can spend the night waiting for permission.** look for a question in the last run.[^1][^2] before the next run, allow only the commands you trust. leave the rest for morning.\n\n- **no scheduled run.** if github access expires, claude code skips runs. reconnect within 72 hours and the schedule resumes. after that, reconnect and switch the task back on.[^2]\n- **usage limit reached.** run `/usage` to see how much of your plan remains.[^13] pro, max and team have five-hour and weekly limits.[^6][^14] verified ultra accounts drop the five-hour limit and keep the weekly one.[^6]\n- **local session offline.** wake the laptop and let it reconnect. if you closed the interactive terminal, run `claude --continue` in the project folder, then `/remote-control` if needed.[^3]\n- **cloud environment expired.** reopen the session at [claude.ai/code](https://claude.ai/code). the conversation survives, but you can lose edits and commits you never pushed.[^1]"
     },
     {
-      "h": "read anthropic’s current rules too",
-      "md": "**pick the permitted access route before leaving it running overnight.** as of 12 november 2026, anthropic describes personal sign-in to unmodified claude code, including on hosted platforms.[^8]\n\nits conditions include:\n\n- run the app as anthropic publishes it\n- leave its sign-in methods available\n- meet the commercial hosting terms\n- developers cannot offer claude.ai login or handle its sign-ins for others\n\nthose conditions do not rule on dusk or another app.\n\nanthropic's consumer terms restrict automated or non-human access except with an api key or permission.[^11] its login help reserves usage-credit billing for certain third-party tools.[^12] for unattended work, the terms name the api-key route. read the current terms before choosing.\n\nalso compare anthropic's own hosting: cloud sessions continue with the laptop closed, and cloud scheduled tasks repeat saved configurations.[^9][^10] if they fit, you may not need another host. the [scheduler guide](/guides/claude-scheduled-tasks) explains cloud tasks, local tasks and loops in an open session."
+      "h": "does anthropic allow unattended claude code jobs?",
+      "md": "**yes. anthropic offers cloud sessions and scheduled tasks on paid claude plans.**[^1][^2]\n\nas of 28 december 2026, anthropic's consumer terms prohibit automated access unless you use an anthropic api key or anthropic permits it.[^7] pro, max and ultra limits assume ordinary individual use.[^8]\n\nyou can sign in with your own plan on a hosted computer. the host must meet anthropic's conditions and run the unmodified claude code app. a third party can't route other people's requests through your plan.[^8]\n\nfor heavy automation or a service your team shares, consider the [api](/guides/claude-subscription-vs-api). you pay by usage. set a workspace spending limit in claude console before the first night.[^13] read anthropic's current terms before you choose.[^7][^8]"
+    },
+    {
+      "h": "when would i use dusk bot?",
+      "md": "**use dusk bot when you want a bot with a job, like a morning brief on overnight failures.** it runs claude code for you on your computer, your own server or dusk cloud. for one github fix, anthropic's cloud session is simpler.[^1]\n\nwe make dusk bot, a desktop app for running ai bots. each bot has a name, memory and routines. you can text it from your phone.[^5][^20]\n\nif you choose claude, you sign in to anthropic's unmodified claude code app yourself. you can also add an api key.[^5] either way, you pay for claude separately from hosting.[^21]\n\n- **[dusk cloud](/pricing) plus** costs $20 a month. the computer sleeps when idle and wakes in seconds.[^4][^15]\n- **[your own server](/docs/your-own-server)** costs whatever the host charges. use ubuntu 22.04 or 24.04 with 4 gb of memory, since claude code needs that much.[^9] paste one line and wait about ten minutes. there are no ports to open, and the app is free for personal use.[^19]\n\na new bot starts on **Full access**. in connected apps, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. this setting doesn't cover clicks on a website."
     }
   ],
   "faq": [
     {
-      "q": "how do you run claude code unattended overnight?",
-      "a": "**start with a task that ends and a route for questions.** use ask for approval for commands and file edits, and read-only apps for reading.[^4] anthropic's terms name api keys for automated access unless it permits another route. read the current terms first.[^11]"
+      "q": "can claude code run for 24 hours straight?",
+      "a": "a server can stay up all day, but claude code can still stop at a plan limit or wait for permission.[^3][^6] for a job that needs to start every night, use a cloud scheduled task.[^2]"
     },
     {
-      "q": "will dusk cloud remove claude limits?",
-      "a": "**buy more ai allowance separately.** cloud buys the machine. dusk's docs suggest a bigger ai plan or api key for heavy round-the-clock use.[^1]"
+      "q": "can i move a running claude code session to the cloud?",
+      "a": "in claude desktop, open the session menu in the **code** tab and choose **continue in cloud**. in a terminal, `claude --cloud` with a prompt starts a new session. it leaves your current conversation behind.[^1]"
     },
     {
-      "q": "can i answer an overnight approval from my phone?",
-      "a": "**yes, through a paired phone.** a laptop pairing needs the laptop on. cloud pairing works with it off. dusk's iphone app notifies you of replies. on android, open the paired browser to see them.[^4][^6]"
+      "q": "how do i run claude code in the background?",
+      "a": "type `/bg` in claude code to free up your terminal. run `claude agents` to find the session again. the job still runs on that computer, so keep it awake.[^12]"
+    },
+    {
+      "q": "can i run claude code every 15 minutes?",
+      "a": "yes, in a running session. try `/loop 15m look for new test failures`. if claude is busy, it runs once when idle. recurring loops expire after 30 days on version 2.1.330 or later. earlier versions give you 7 days.[^11]"
     }
   ],
   "sources": [
     {
-      "label": "dusk bot: dusk cloud",
+      "label": "claude code docs: cloud sessions",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code docs: cloud scheduled tasks",
+      "url": "https://code.claude.com/docs/en/routines",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code docs: remote control",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "claude pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic consumer terms",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code docs: legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code system requirements",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "digitalocean basic droplet prices",
+      "url": "https://www.digitalocean.com/pricing/droplets",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code loops and scheduled tasks in a session",
+      "url": "https://code.claude.com/docs/en/scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code background sessions and agent view",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code usage and spending limits",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude team plan limits",
+      "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk cloud hosting",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot: billing",
-      "url": "/docs/account-and-billing"
-    },
-    {
-      "label": "dusk bot: your own server",
-      "url": "/docs/your-own-server"
-    },
-    {
-      "label": "dusk bot: computer and approvals",
-      "url": "/docs/computer"
-    },
-    {
-      "label": "dusk bot: bots",
-      "url": "/docs/bots"
-    },
-    {
-      "label": "dusk bot: phone",
-      "url": "/docs/phone"
-    },
-    {
-      "label": "dusk bot: routines",
+      "label": "dusk bot routines",
       "url": "/docs/routines"
     },
     {
-      "label": "anthropic: legal and compliance",
-      "url": "https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
+      "label": "tmux getting started",
+      "url": "https://github.com/tmux/tmux/wiki/Getting-Started",
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: cloud sessions",
-      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
-      "checked": "2026-11-12"
+      "label": "claude code on mobile",
+      "url": "https://code.claude.com/docs/en/mobile",
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: cloud scheduled tasks",
-      "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-11-12"
+      "label": "dusk bot on your own server",
+      "url": "/docs/your-own-server"
     },
     {
-      "label": "anthropic: consumer terms of service",
-      "url": "https://www.anthropic.com/legal/consumer-terms",
-      "checked": "2026-11-12"
+      "label": "dusk bot phone app",
+      "url": "/docs/phone"
     },
     {
-      "label": "anthropic: log in to your claude account",
-      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
-      "checked": "2026-11-12"
+      "label": "dusk bot account and billing",
+      "url": "/docs/account-and-billing"
     }
   ],
-  "quick": {
-    "steps": [
-      "choose one overnight job with a clear finish",
-      "run it once while you watch on an awake computer",
-      "read the result and ai usage before scheduling it"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "giving it a vague all-night instruction",
-      "fix": "name the input, output and stopping point."
-    },
-    {
-      "mistake": "buying hosting before testing anthropic's cloud option",
-      "fix": "compare the existing cloud session or schedule with your actual job."
-    },
-    {
-      "mistake": "expecting cloud to remove provider limits",
-      "fix": "watch ai usage. the host bill buys no extra ai allowance."
-    }
-  ],
-  "tip": {
-    "text": "the right overnight job ends. it does not need to look busy until you wake."
-  },
-  "checklist": {
-    "items": [
-      "the next run reads current app records or files",
-      "the host stays on when my laptop sleeps",
-      "the ai plan or api budget covers the work",
-      "the access method fits current provider terms",
-      "questions and approvals have a route back to me"
-    ]
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "computer",
+    "at": "last",
+    "alt": "The Computer panel in dusk bot shows the current computer online and an option to add a cloud computer or a server.",
+    "caption": "the computer panel shows where your bots run. on your own computer, routines pause while it sleeps.[^16]"
+  }
 }

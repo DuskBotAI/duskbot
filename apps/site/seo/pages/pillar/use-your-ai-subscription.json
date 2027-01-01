@@ -1,10 +1,10 @@
 {
   "path": "/use-your-ai-subscription",
   "type": "pillar",
-  "title": "Automate with the AI you already sign in to",
+  "title": "Which AI agent apps run on your ChatGPT or Claude plan?",
   "nav": "the ai you already sign in to",
-  "h1": "using the ai you already sign in to for automation",
-  "description": "How dusk bot runs official AI apps, what each provider says about sign-in, and when an API key or a local model fits better.",
+  "h1": "run ai agents on the chatgpt or claude plan you already pay for",
+  "description": "Dusk Bot runs AI agents on your ChatGPT, Claude, Gemini or Grok plan, through each vendor's own app. What each provider allows, and which limits apply.",
   "keyword": "use chatgpt subscription instead of api",
   "keywords": [
     "claude code without api key",
@@ -13,12 +13,12 @@
     "bring your own ai subscription",
     "use claude pro with other apps"
   ],
-  "answer": "**put the ai you already pay for to work on a job you keep repeating.** dusk runs vendors’ official command-line apps, with your own sign-in, an api key or a local model. your provider’s rules decide which route fits. as of 12 november 2026, those conditions differ. read the current terms for your setup before scheduling the work.",
-  "updated": "2026-11-12",
+  "answer": "dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have.[^8][^17] dusk bot fits if you want several bots with their own jobs and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0.[^15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "ai",
@@ -42,7 +42,7 @@
   "og_line": "your bot, an ai you choose.",
   "table": {
     "h": "what the vendor pages say about sign-in",
-    "intro": "**choose the provider route that permits your job.** these vendor statements are as of 12 november 2026. read the conditions for the exact app and access method you intend to use.",
+    "intro": "**choose the route your provider allows.** these statements come from the vendors' own pages. read the conditions for the exact app you intend to use.",
     "cols": [
       "provider",
       "sign-in route",
@@ -63,7 +63,7 @@
         "label": "openai",
         "cells": [
           "codex cli supports chatgpt sign-in and api-key sign-in",
-          "supported third-party apps share existing plan limits; connecting an app adds no allowance"
+          "listed third-party apps share your existing plan limits; you can cap each app; connecting one adds no allowance"
         ],
         "src": [
           2,
@@ -74,7 +74,7 @@
         "label": "google",
         "cells": [
           "consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli",
-          "antigravity's faq says wrapping agy in third-party agents or applications is not supported under consumer plans"
+          "as of 28 december 2026, running the unmodified antigravity cli is allowed, also when another tool calls it; using its sign-in directly in other software is not"
         ],
         "src": [
           4,
@@ -96,16 +96,20 @@
   },
   "sections": [
     {
-      "h": "what runs when you send a message",
+      "h": "how does dusk bot use the plan you have?",
       "md": "**dusk brings the bot’s job and your chosen ai together.** it has no model of its own. each bot keeps its chats and memory while using the ai you choose.\n\nit runs official command-line apps such as claude code and codex cli on the machine where your bots live. sign in yourself in the app.[^8]\n\nyour message goes from that machine straight to your ai provider. it does not pass through dusk. your provider bills usage on your plan.[^15]\n\ndo not paste copied login secrets into an unknown app because a tutorial says it works. running a vendor’s program and handling its login yourself are different arrangements.\n\ndusk is independent. anthropic, openai, google and xai do not own, fund or affiliate with it.[^14]"
     },
     {
-      "h": "anthropic distinguishes its own program from borrowed logins",
-      "md": "**you can use your own claude code sign-in under anthropic’s conditions.** as of 12 november 2026, anthropic allows an end user’s own subscription sign-in to unmodified claude code, including on a hosted platform.[^1]\n\nthat wording appeared between 16 and 30 august 2026.[^16] it comes with conditions:\n- run claude code as anthropic publishes it\n- do not remove or restrict its built-in sign-in methods\n- agree to commercial terms when hosting it\n- each person signs in with their own credentials\n- the platform cannot pay for, resell or intermediate their usage\n\nthe same legal page bars developers from offering claude.ai login in their own apps. they also cannot collect, store or handle those login secrets, or route requests through users’ plan credentials.[^1]\n\na support article updated 7 october 2026 says signed-in agent sdk and `claude -p` still use plan limits.[^9] separate login guidance lets anthropic charge certain other tools to usage credits.[^10]\n\nread all three together before putting the job on a schedule."
+      "h": "which other agent apps work with a chatgpt or claude plan?",
+      "md": "**openclaw and hermes agent both take a chatgpt plan.** openai lists them for eligible go, plus, pro and business accounts, and lets you cap each app's weekly share.[^3] pick one of them if that cap matters to you. dusk bot isn't on openai's list; it runs openai's own codex cli.[^3]\n\nfor claude, openclaw can use a claude code sign-in on the same computer, though anthropic may charge extra for it.[^10] the [openclaw comparison](/alternatives/openclaw) covers whatsapp and open-source picks."
     },
     {
-      "h": "google and xai have different boundaries",
-      "md": "**protect your google account before wrapping its cli in another app.** as of 12 november 2026, antigravity’s terms call third-party software access a breach. google says it can suspend or terminate affected accounts.[^11]\n\nits faq also says wrapping `agy` inside other coding agents or apps is unsupported under consumer plans.[^5] take that seriously when choosing gemini access. an api key or local model offers another route.\n\nxai’s grok build docs describe scripts, bots and acp use in other apps.[^6] its consumer terms forbid sharing account credentials.[^7] that does not settle every desktop app’s use of a sign-in.\n\nsince 12 october 2026, new customers get supergrok through the x subscription. existing standalone subscribers can keep their plan.[^12]\n\nthe [provider sign-in log](/guides/apps-that-use-your-ai-subscription) dates the changes, so you can place an old forum answer."
+      "h": "can i use my claude pro or max plan in another app?",
+      "md": "**only through anthropic's own claude code app.** as of 28 december 2026, anthropic allows an end user’s own subscription sign-in to unmodified claude code, including on a hosted platform.[^1]\n\nthat wording appeared between 16 and 30 august 2026.[^16] it comes with conditions:\n- run claude code as anthropic publishes it\n- do not remove or restrict its built-in sign-in methods\n- agree to commercial terms when hosting it\n- each person signs in with their own credentials\n- the platform cannot pay for, resell or intermediate their usage\n\nthe same legal page bars developers from offering claude.ai login in their own apps. they also cannot collect, store or handle those login secrets, or route requests through users’ plan credentials.[^1]\n\na support article updated 7 october 2026 says signed-in agent sdk and `claude -p` still use plan limits.[^9] separate login guidance lets anthropic charge certain other tools to usage credits.[^10]\n\nread all three together before putting the job on a schedule."
+    },
+    {
+      "h": "what about gemini and grok plans?",
+      "md": "**google changed its rule, so ignore older posts.** as of 28 december 2026, you may run the unmodified antigravity cli, including when another tool starts it. you may not take its sign-in and use it directly in other software, or turn it into a model proxy. google says it can suspend antigravity access for that.[^5][^11]\n\nxai’s grok build docs describe scripts, bots and acp use in other apps.[^6] its consumer terms forbid sharing account credentials.[^7] that does not settle every desktop app’s use of a sign-in.\n\nsince 12 october 2026, new customers get supergrok through the x subscription. existing standalone subscribers can keep their plan.[^12]\n\nthe [provider sign-in log](/guides/apps-that-use-your-ai-subscription) dates the changes, so you can place an old forum answer."
     },
     {
       "h": "choose an api key or local model when it fits",
@@ -114,8 +118,12 @@
   ],
   "faq": [
     {
+      "q": "can i run ai agents on chatgpt plus instead of paying for the api?",
+      "a": "yes. openai lets chatgpt go, plus, pro and business plans pay for use in the apps it lists, and codex cli signs in with chatgpt too. requests count toward your normal plan limits.[^2][^3]"
+    },
+    {
       "q": "can i sign in to chatgpt from openclaw or codex?",
-      "a": "**openai supports chatgpt sign-in in codex cli as of 12 november 2026.** it also lists openclaw, opencode, pi and t3 as apps using your plan. dusk is not on that list; it runs official codex cli. requests still use existing plan limits.[^2][^3]"
+      "a": "**openai supports chatgpt sign-in in codex cli as of 28 december 2026.** it also lists openclaw, opencode, pi and t3 as apps using your plan. dusk is not on that list; it runs official codex cli. requests still use existing plan limits.[^2][^3]"
     },
     {
       "q": "what happens if my ai plan runs out?",
@@ -123,14 +131,14 @@
     },
     {
       "q": "does a working sign-in mean the provider allows my setup?",
-      "a": "**no.** it proves the login works. read current provider terms for the app and access method. the rules described here were checked on 12 november 2026."
+      "a": "**no.** it proves the login works. read current provider terms for the app and access method. openai's and anthropic's rules here were read on 28 december 2026."
     }
   ],
   "sources": [
     {
       "label": "anthropic: claude code legal and compliance",
       "url": "https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "openai: codex authentication",
@@ -140,7 +148,7 @@
     {
       "label": "openai: sign in with chatgpt",
       "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "google: gemini cli transition",
@@ -150,12 +158,12 @@
     {
       "label": "google: antigravity faq",
       "url": "https://antigravity.google/docs/faq",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "xai: grok build overview",
       "url": "https://docs.x.ai/build/overview",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "xai: consumer terms",
@@ -169,17 +177,17 @@
     {
       "label": "anthropic: agent sdk plan usage",
       "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: account login",
       "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "google: antigravity terms",
       "url": "https://antigravity.google/terms",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "xai: the x subscription",
@@ -202,6 +210,10 @@
       "label": "anthropic: archived legal page, 30 august 2026",
       "url": "https://web.archive.org/web/20260830094710/https://code.claude.com/docs/en/legal-and-compliance",
       "checked": "2026-11-12"
+    },
+    {
+      "label": "dusk bot docs: common questions",
+      "url": "/docs/faq"
     }
   ],
   "quick": {

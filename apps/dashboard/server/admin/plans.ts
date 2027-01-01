@@ -7,7 +7,7 @@ import type { AccountRef } from "../billing/types.ts";
 type Billing = ReturnType<typeof createBilling>;
 type Detail = Record<string, string | number | boolean | null>;
 
-export const PLAN_ACTIONS = ["grant", "change", "interval", "set_end", "cancel", "keep", "note"] as const;
+export const PLAN_ACTIONS = ["grant", "change", "interval", "set_end", "cancel", "keep", "comp", "note"] as const;
 export type PlanAction = (typeof PLAN_ACTIONS)[number];
 const PAID_BUNDLES = ["starter", "pro", "team"] as const;
 const COMP_SOURCES = ["admin_comp", "ops_grant"];
@@ -26,10 +26,12 @@ export interface PlanSubscriptionRow {
   dodo: boolean;
   /** test or live money: the provider's mode when it was made, else this server's */
   mode: "test" | "live";
+  /** made in the provider's other mode, so nothing ever renews it: it can become a free comp */
+  leftover: boolean;
 }
 export interface PlanBillingInfo { grants: boolean; provider: "preview" | "fake" | "dodo" | "off"; mode: "test" | "live"; plans: Array<{ id: string; label: string; monthlyCents: number }> }
 /** what a plan-length change will do, before it is made: the confirm step shows exactly this */
-export interface PlanPreview { action: "interval" | "set_end"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }
+export interface PlanPreview { action: "interval" | "set_end" | "change"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }
 
 const labelOf = (bundle: string | null) => BILLING_CONFIG.bundles.find(item => item.id === bundle)?.label.toLowerCase() ?? (bundle ? "custom" : null);
 const openEnded = (sub: Pick<StoredSubscription, "currentPeriodEnd">) => sub.currentPeriodEnd !== null && sub.currentPeriodEnd >= OPEN_ENDED_AT;
@@ -49,7 +51,7 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
   const { billing, now } = deps;
   const stored = (id: string) => billing.store.state.subscriptions.find(sub => sub.id === id) ?? null;
   /** dodo bills it: this server runs dodo, and the plan came through a dodo checkout rather than a preview-era fake one */
-  const dodoBilled = (sub: StoredSubscription) => billing.operator.provider === "dodo" && !!sub.providerSubscriptionId && !sub.review
+  const dodoBilled = (sub: StoredSubscription) => billing.operator.provider === "dodo" && !!sub.providerSubscriptionId && !sub.review && !billing.service.leftover(sub)
     && !billing.store.state.checkouts.find(row => row.id === sub.checkoutId)?.providerSessionId?.startsWith("fake_");
   /** a comp with nothing billing it: its end lives only here */
   const freeHere = (sub: StoredSubscription) => !dodoBilled(sub) && isComp(sub);
@@ -65,7 +67,8 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
       const sub = stored(view.id)!;
       return { id: sub.id, plan: labelOf(view.bundle), bundle: view.bundle, interval: sub.cart.interval, status: sub.status, totalCents: sub.totalCents,
         periodStart: sub.currentPeriodStart, periodEnd: sub.currentPeriodEnd, openEnded: openEnded(sub), cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
-        cloudId: sub.cloudId, source: sub.source ?? null, comp: sub.review === true || COMP_SOURCES.includes(sub.source ?? ""), createdAt: sub.createdAt, dodo: dodoBilled(sub), mode: sub.mode ?? billing.operator.mode };
+        cloudId: sub.cloudId, source: sub.source ?? null, comp: sub.review === true || COMP_SOURCES.includes(sub.source ?? ""), createdAt: sub.createdAt, dodo: dodoBilled(sub), mode: sub.mode ?? billing.operator.mode,
+        leftover: LIVE.includes(sub.status) && sub.source !== "admin_comp" && billing.service.leftover(sub) };
     });
   }
   function info(): PlanBillingInfo {
@@ -84,6 +87,8 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
   }
   function needGrants() { if (!billing.operator.grants) throw new PlanError(409, "grants_unavailable", "Plans can only be granted or re-dated while billing runs on the preview or fake provider."); }
 
+  /** the most a change may charge now: what whoever confirmed it was shown; absent, whatever it costs */
+  const maxCharge = (value: unknown) => value === undefined ? undefined : typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : invalid();
   const intervalOf = (value: unknown) => value === "month" || value === "year" ? value : invalid();
   function intervalAllowed(sub: StoredSubscription, interval: "month" | "year") {
     if (freeHere(sub)) throw new PlanError(409, "comp_no_billing", "A comp has no billing period to change. Move its end date instead.");
@@ -106,13 +111,24 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
       const interval = intervalOf(input.interval);
       intervalAllowed(sub, interval);
       const next = billing.service.quote({ ...sub.cart, interval });
-      const shown = await billing.service.previewChange(account, sub.id, next.cart), charge = shown.chargeNowCents;
+      const shown = await billing.service.previewChange(account, sub.id, next.cart, { operator: true }), charge = shown.chargeNowCents;
       const on = (at: number | null) => at === null ? "no date" : isoDay(at);
       return { action: "interval", subscription: sub.id, before: `${plan}, ${every(sub.cart.interval)}, ${money(sub.totalCents)} a ${sub.cart.interval}, renews ${renews}`,
         after: `${plan}, ${every(interval)}, ${money(next.totalCents)} a ${interval}`, chargeNowCents: charge,
         effects: shown.timing === "trial" ? ["they are in their trial: nothing is charged now.", `the trial still ends ${on(shown.nextChargeAt)}, and the first charge is ${money(next.totalCents)}.`]
           : shown.timing === "scheduled" ? ["nothing is charged now; they keep the year they paid for.", `it switches on ${on(shown.effectiveAt)}, and ${money(next.totalCents)} is charged then.`]
+          : shown.endsTrial ? ["this ends their free trial today.", `${money(charge)} is charged now, tax included.`, `the plan renews ${on(shown.nextChargeAt)}.`]
           : [`${money(charge)} is charged now, tax included: the year, less the unused part of this month.`, `the billing date resets to today, and the plan renews ${on(shown.nextChargeAt)}.`] };
+    }
+    if (input.action === "change") {
+      const bundle = PAID_BUNDLES.includes(input.plan as (typeof PAID_BUNDLES)[number]) ? BILLING_CONFIG.bundles.find(item => item.id === input.plan)! : invalid();
+      const next = billing.service.quote({ ...bundle.cart, interval: sub.cart.interval }), shown = await billing.service.previewChange(account, sub.id, next.cart, { operator: true });
+      const comp = sub.source === "admin_comp", per = (cents: number) => comp ? "free (a comp)" : `${money(cents)} a ${sub.cart.interval}`, on = shown.nextChargeAt === null || openEnded(sub) ? "no date" : isoDay(shown.nextChargeAt);
+      return { action: "change", subscription: sub.id, before: `${plan}, ${per(sub.totalCents)}, renews ${renews}`, after: `${labelOf(bundle.id)}, ${per(next.totalCents)}`, chargeNowCents: shown.chargeNowCents,
+        effects: [...shown.timing === "trial" ? ["they are in their trial: nothing is charged now.", `the first charge is ${money(next.totalCents)} on ${on}.`]
+          : shown.timing === "undo" ? ["this undoes the smaller plan they had scheduled. nothing is charged now."]
+          : shown.timing === "scheduled" ? ["nothing is charged now; they keep what they paid for.", `it switches on ${shown.effectiveAt === null ? "no date" : isoDay(shown.effectiveAt)}.`]
+          : [...(shown.endsTrial ? ["this ends their free trial today."] : []), shown.chargeNowCents > 0 ? `${money(shown.chargeNowCents)} is charged now, tax included.` : "nothing is charged now.", `the next charge is ${on}.`], ...(sub.cloudId && (shown.timing === "now" || shown.timing === "trial") ? ["their cloud is resized to the new plan, which can restart it."] : [])] };
     }
     if (input.action === "set_end") {
       const end = until(input.until, now());
@@ -150,24 +166,29 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
     } else if (action === "change") {
       const plan = input.plan as string;
       if (plan !== "free" && !PAID_BUNDLES.includes(plan as (typeof PAID_BUNDLES)[number])) invalid();
+      const most = maxCharge(input.maxChargeCents);
       inputs = { plan };
       target = needLive(account.id, input.subscription);
       const sub = target;
       if (plan === "free") run = async () => { await billing.service.endNow(account, sub.id); return sub.id; };
       else {
         const bundle = BILLING_CONFIG.bundles.find(item => item.id === plan)!;
-        run = async () => { await billing.service.operatorChange(account, sub.id, billing.service.quote({ ...bundle.cart, interval: sub.cart.interval }).cart); return sub.id; };
+        run = async () => { await billing.service.operatorChange(account, sub.id, billing.service.quote({ ...bundle.cart, interval: sub.cart.interval }).cart, most); return sub.id; };
       }
     } else if (action === "interval") {
-      const sub = target = needLive(account.id, input.subscription), interval = intervalOf(input.interval);
+      const sub = target = needLive(account.id, input.subscription), interval = intervalOf(input.interval), most = maxCharge(input.maxChargeCents);
       inputs = { from: sub.cart.interval, interval };
       intervalAllowed(sub, interval);
-      run = async () => { await billing.service.operatorChange(account, sub.id, billing.service.quote({ ...sub.cart, interval }).cart); return sub.id; };
+      run = async () => { await billing.service.operatorChange(account, sub.id, billing.service.quote({ ...sub.cart, interval }).cart, most); return sub.id; };
     } else if (action === "set_end") {
       const end = until(input.until, now());
       inputs = { until: end };
       const sub = target = needLive(account.id, input.subscription);
       run = endChange(account, sub, end);
+    } else if (action === "comp") {
+      const sub = target = needLive(account.id, input.subscription);
+      if (sub.source === "admin_comp" || !billing.service.leftover(sub)) throw new PlanError(409, "not_leftover", "Only a plan made in the payment provider's other mode can become a comp. Move or end this one instead.");
+      run = async () => { billing.service.compLeftover(account, sub.id); return sub.id; };
     } else if (action === "cancel") {
       if (input.when !== "now" && input.when !== "period_end") invalid();
       inputs = { when: input.when as string };
@@ -186,7 +207,7 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
     catch (error) {
       const code = error instanceof BillingError || error instanceof PlanError ? error.code : "failed";
       await deps.audit(owner.id, auditAction, account.id, { ok: false, code, subscription: target?.id ?? null, ...inputs });
-      if (error instanceof BillingError) throw new PlanError(error.status, error.code, error.status === 503 ? "Billing refused that change. Try again." : "That change is not possible in this plan's current state.");
+      if (error instanceof BillingError) throw new PlanError(error.status, error.code, error.code === "price_changed" ? "The charge is higher than what was shown. Look at it again." : error.status === 503 ? "Billing refused that change. Try again." : "That change is not possible in this plan's current state.");
       throw error;
     }
     const after = changed ? stored(changed) : null;

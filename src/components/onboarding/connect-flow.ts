@@ -103,7 +103,7 @@ export interface LoopbackRelay {
   close(port: number): Promise<unknown>;
 }
 
-type Loopback = { authorizationUrl: string; port: number; path: string };
+type Loopback = { authorizationUrl: string; port: number; path: string; opened?: boolean };
 type StartAnswer = { auth: { phase: string; flowId?: string | null; authorizationUrl?: string | null; userCode?: string; message?: string; loopback?: Loopback }; sameMachine?: boolean };
 
 export interface ConnectTarget {
@@ -357,14 +357,15 @@ export class ConnectFlow {
       this.set(this.deps.waking?.() ? { stage: "waking", since: this.now() } : preparing, run);
 
       // a fresh read first: a login that already works is reused, an install that is there is not downloaded again
-      let found = await this.awake(run, signal, preparing, () => this.within("preparing", signal, async (stageSignal) => {
+      const settled = async (stageSignal: AbortSignal) => {
         let now = await read();
         while (!now.reused && now.usable && CHECKING.test(now.usable.snapshot.reason ?? "")) {
           await sleep(1_000, stageSignal);
           now = await read();
         }
         return now;
-      }));
+      };
+      let found = await this.awake(run, signal, preparing, () => this.within("preparing", signal, settled));
       if (this.state.stage === "waking") this.set(preparing, run);
       if (found.reused) {
         this.instanceId = found.reused.instanceId;
@@ -408,7 +409,8 @@ export class ConnectFlow {
             await watching;
           }
         }));
-        found = await read();
+        // its first start can take a while, and until then its status says nothing
+        found = await this.within("installing", signal, settled);
         if (found.reused) return this.set({ stage: "connected", reused: false }, run);
         const now = found.usable ?? found.first;
         if (!now || now.snapshot.state !== "available") {
@@ -466,7 +468,9 @@ export class ConnectFlow {
         : method === "browser-pkce" ? "browser" : method === "paste-code" ? "paste" : method === "browser" ? "callback" : "device";
       const manualOpen = instance.driverKind === "antigravityAgent" && kind === "paste" && Boolean(link);
       // a device code shows first: the person copies it, then opens the page with one press (Copy code and open)
-      const opened = link && !code && !manualOpen ? await this.deps.open(link).catch(() => false) : false;
+      // a CLI that opened its page on this computer already: a second tab would be the same sign-in twice
+      const itself = sameMachine && viaLoopback && loopback?.opened === true;
+      const opened = itself || (link && !code && !manualOpen ? await this.deps.open(link).catch(() => false) : false);
       if (signal.aborted) return;
       if (!manualOpen) this.deps.trail("connect.open", { tile: target.tile, instance: instance.instanceId, opened, again: false });
       this.flowId = auth.flowId;
@@ -482,7 +486,7 @@ export class ConnectFlow {
       const at = (cause instanceof StageEnded && cause.waking ? "waking" : STAGES.includes(current) ? current : "preparing") as ConnectStageName;
       const reason: FailReason = cause instanceof StageEnded ? cause.reason : "error";
       const message = cause instanceof StageEnded ? cause.detail : messageOf(cause);
-      this.set({ stage: "failed", at, reason, message, link, ...(at === "installing" ? { installReason: installReasonOf(cause) } : {}) }, run);
+      this.set({ stage: "failed", at, reason, message, link, ...(at === "installing" ? { installReason: reason === "unavailable" ? "start" : installReasonOf(cause) } : {}) }, run);
       if (at === "waiting") this.cancelServerFlow();
     }
   }

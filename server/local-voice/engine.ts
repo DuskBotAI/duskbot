@@ -4,7 +4,7 @@ import path from "node:path";
 import { nativeRequire } from "../data/engine.ts";
 import { normalizeLoudness, normalizePeak } from "./wav.ts";
 import { createG2p, type LexiconTable } from "./g2p.ts";
-import type { HearModel, ModelStore } from "./models.ts";
+import { KOKORO_MODEL, type HearModel, type ModelStore } from "./models.ts";
 import { joinTokens, parseVocab, tdtGreedy } from "./parakeet.ts";
 
 type Ort = typeof import("onnxruntime-node");
@@ -137,7 +137,7 @@ export class LocalVoiceEngine {
     const ort = await this.ort();
     const json = async (file: string) => JSON.parse(await readFile(this.models.file(file), "utf8"));
     const [session, tokenizer, gold, silver, extra] = await Promise.all([
-      ort.InferenceSession.create(this.models.file("kokoro/model_q8f16.onnx"), { intraOpNumThreads: THREADS }),
+      ort.InferenceSession.create(this.models.file(KOKORO_MODEL.path), { intraOpNumThreads: THREADS }),
       json("kokoro/tokenizer.json"),
       json("lexicon/us_gold.json") as Promise<LexiconTable>,
       json("lexicon/us_silver.json") as Promise<LexiconTable>,

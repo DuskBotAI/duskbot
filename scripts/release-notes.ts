@@ -88,6 +88,12 @@ export function curatedFor(version: string, unreleased: { items?: Item[]; title?
   return applied ? { items: applied.items, title: applied.title ?? unreleased.title } : { items: [], title: unreleased.title };
 }
 
+/** unreleased.json once its lines are in the changelog: the headline was that release's too, so it does not stay for the next. */
+export function emptied<T extends { items?: Item[]; title?: string }>(unreleased: T): Omit<T, "title"> & { items: Item[] } {
+  const { title: _released, ...kept } = unreleased;
+  return { ...kept, items: [] };
+}
+
 export function buildEntry(version: string, date: string, curated: readonly Item[], g: Gathered, title?: string): { entry: Entry; drafts: Item[] } {
   const prSet = new Set(g.prs.map(p => p.number)), issueSet = new Set(g.issues.map(i => i.number));
   const covered = new Set(curated.flatMap(i => [i.pr, i.issue]).filter(Boolean) as number[]);
@@ -230,7 +236,7 @@ async function main() {
   if (values.apply) {
     const log = existsSync(CHANGELOG) ? JSON.parse(readFileSync(CHANGELOG, "utf8")) as Changelog : { v: 1 as const, releases: [] };
     writeFileSync(CHANGELOG, `${JSON.stringify(applyEntry(log, entry), null, 2)}\n`);
-    writeFileSync(UNRELEASED, `${JSON.stringify({ ...JSON.parse(readFileSync(UNRELEASED, "utf8")), items: [] }, null, 2)}\n`);
+    writeFileSync(UNRELEASED, `${JSON.stringify(emptied(JSON.parse(readFileSync(UNRELEASED, "utf8"))), null, 2)}\n`);
     console.log(`  applied to ${CHANGELOG}; ${UNRELEASED} emptied`);
   }
 }

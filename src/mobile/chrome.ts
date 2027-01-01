@@ -35,6 +35,7 @@ let queued = false;
 let covered = false;
 let homeBarShown = false;
 let homeBarMeasure = 0;
+let homeBarWidth = 0;
 let stopWatching: (() => void) | null = null;
 
 function top(): Owner | null {
@@ -50,11 +51,15 @@ function measureHomeBarTop(): void {
   root.appendChild(probe);
   const height = probe.getBoundingClientRect().height;
   probe.remove();
-  if (height > 0) document.documentElement.style.setProperty("--m-home-bar-top", `${height}px`);
+  if (height > 0) {
+    homeBarWidth = window.innerWidth;
+    document.documentElement.style.setProperty("--m-home-bar-top", `${height}px`);
+  }
 }
 
 function scheduleHomeBarMeasure(): void {
   cancelAnimationFrame(homeBarMeasure);
+  if (homeBarWidth === window.innerWidth) return;
   homeBarMeasure = requestAnimationFrame(() => {
     homeBarMeasure = requestAnimationFrame(() => {
       homeBarMeasure = 0;

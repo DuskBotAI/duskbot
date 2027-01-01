@@ -39,9 +39,10 @@ describe("a sign-in page the browser did not open", () => {
     expect(host.querySelector("[data-connect-open]")?.textContent).toBe("Open Claude");
   });
 
-  it("an opened page keeps the steps as they were", async () => {
+  it("an opened page says one line, and what to do with the code where there is one to paste", async () => {
     await draw(handle(waiting("browser", true)));
-    expect(host.textContent).toContain("Sign in on the Claude page that opened in your browser.");
+    expect(host.textContent).toContain("Finish signing in to Claude in your browser");
+    expect(host.querySelector("[data-connect-guide]")).toBeNull();
     expect(host.querySelector("[data-connect-open]")).toBeNull();
     expect(host.textContent).toContain("Open again");
     await draw(handle(waiting("paste", true)));

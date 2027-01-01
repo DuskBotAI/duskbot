@@ -1,6 +1,9 @@
 // A finished sign-in step changes what an engine reports: the next engine list probes its CLI again.
 import { createServer, type Server } from "node:http";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { instanceConfigs, type AppConfig } from "../config.ts";
@@ -13,8 +16,9 @@ import { makeFakeDriver } from "../testing/fake-driver.ts";
 import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
 import { dispatchRoutes } from "./table.ts";
 
-const servers: Server[] = [];
+const servers: Server[] = [], dirs: string[] = [];
 afterEach(async () => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
 });
 
@@ -101,6 +105,74 @@ describe("engine sign-in routes", () => {
 
     await call("POST", "/api/instances/a/auth/sign-out", {});
     expect(await probesAfterList()).toBe(5);
+  });
+});
+
+describe("updating Claude", () => {
+  /** One Claude started by its name's link and by its full path, a second copy, and an updater that waits for `go`. */
+  async function two(more: Partial<InstanceRouteDeps> = {}) {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-claude-route-")), log = join(dir, "updates");
+    dirs.push(dir);
+    const windows = process.platform === "win32";
+    const program = (name: string) => {
+      const script = join(dir, `${name}.js`), file = (end: string) => JSON.stringify(join(dir, end));
+      writeFileSync(script, `#!${process.execPath}
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require("node:fs");
+if (process.argv[2] === "--version") console.log(readFileSync(${file(`${name}.version`)}, "utf8") + " (Claude Code)");
+if (process.argv[2] === "update") {
+  appendFileSync(${file("updates")}, "x\\n");
+  const wait = setInterval(() => { if (existsSync(${file("go")})) { clearInterval(wait); writeFileSync(${file(`${name}.version`)}, "2.1.358"); } }, 20);
+}
+`, { mode: 0o755 });
+      writeFileSync(join(dir, `${name}.version`), "2.1.314");
+      if (!windows) return script;
+      writeFileSync(join(dir, `${name}.cmd`), `@echo off\r\n"${process.execPath}" "%~dp0\\${name}.js" %*\r\n`);
+      return join(dir, `${name}.cmd`);
+    };
+    const one = program("one"), other = program("other"), link = windows ? join(dir, "ONE.CMD") : join(dir, "link");
+    if (!windows) symlinkSync(one, link);
+    const cli: Record<string, string> = { claude: one, work: link, apart: other }, stopped: string[] = [], refreshed: string[] = [];
+    const registry = {
+      entries: () => Object.keys(cli).map((instanceId) => ({ instanceId })),
+      cliTarget: (id: string) => cli[id] ? { driverKind: "claudeAgent", cli: cli[id] } : null,
+      get: (id: string) => cli[id] ? { snapshot: async () => ({ state: "available" }), adapter: { stopAll: async () => { stopped.push(id); } } } : null,
+      refreshModels: async (id: string) => { refreshed.push(id); return true; },
+      forgetSnapshots: () => {},
+    } as unknown as InstanceRouteDeps["registry"];
+    const providerInstancesChanging = new Set<string>();
+    const served = await serve({ registry, providerInstancesChanging, describeInstances: async () => [], cliProbeEnvironment: () => ({ ...process.env }), ...more });
+    return { ...served, stopped, refreshed, providerInstancesChanging, go: () => writeFileSync(join(dir, "go"), ""), updates: () => existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").length : 0 };
+  }
+
+  it("runs one update for two names of one copy, holds their turns, shows it as running, and lets go after", async () => {
+    const t = await two();
+    const first = t.call("POST", "/api/instances/claude/claude-update", {});
+    await vi.waitFor(() => expect(t.updates()).toBe(1));
+    expect([...t.providerInstancesChanging].sort()).toEqual(["claude", "work"]);
+    expect(t.stopped.sort()).toEqual(["claude", "work"]);
+    expect(await t.call("GET", "/api/instances/work/install")).toMatchObject({ installing: true });
+    expect(await t.call("GET", "/api/instances/apart/install")).toMatchObject({ installing: false });
+    const second = t.call("POST", "/api/instances/work/claude-update", {}), third = t.call("POST", "/api/instances/claude/install", {});
+    const changed = await fetch(`${t.base}/api/instances/work`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ cli: "" }) });
+    expect(changed.status).toBe(409);
+    t.go();
+    expect(await first).toEqual({ ok: true, version: "2.1.358 (Claude Code)" });
+    expect(await second).toEqual({ ok: true, version: "2.1.358 (Claude Code)" });
+    expect(await third).toEqual({ instances: [] });
+    expect(t.updates()).toBe(1);
+    expect([...t.providerInstancesChanging]).toEqual([]);
+    expect(t.refreshed.sort()).toEqual(["claude", "work"]);
+    expect(await t.call("GET", "/api/instances/work/install")).toMatchObject({ installing: false });
+  });
+
+  it("waits for a bot that works on the same copy under its other name, not for one on another copy", async () => {
+    const bot = (instanceId: string) => ({ bots: [{ id: "b", busy: true, modelSelection: { instanceId, model: "claude-opus-5-6" } }], tasks: () => [] }) as unknown as InstanceRouteDeps["store"];
+    const busy = await two({ store: bot("work") });
+    const refused = await fetch(`${busy.base}/api/instances/claude/claude-update`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    expect([refused.status, busy.updates()]).toEqual([409, 0]);
+    const apart = await two({ store: bot("apart") });
+    apart.go();
+    expect(await apart.call("POST", "/api/instances/claude/claude-update", {})).toMatchObject({ ok: true });
   });
 });
 

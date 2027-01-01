@@ -1,0 +1,430 @@
+{
+  "path": "/guides/telegram-ai-agent",
+  "type": "guide",
+  "title": "Telegram AI bots compared and how to make your own",
+  "nav": "telegram ai bot",
+  "h1": "which telegram ai bot should i use?",
+  "description": "Compare Telegram AI bots by who gets your messages and who pays for the AI. Make your own with BotFather and see what it can read in a group.",
+  "keyword": "telegram ai bot",
+  "keywords": [
+    "telegram ai bot",
+    "telegram ai agent",
+    "ai telegram bot",
+    "best telegram ai bot",
+    "ai agent telegram",
+    "chatgpt telegram bot",
+    "telegram ai assistant"
+  ],
+  "answer": "for a ready-made bot, message [@mira](https://t.me/mira). it has a free plan, and pro starts at $27 a month. poke is our pick for email and calendar, at $0 or $19 a month. if the bot should work with your own files, make one in botfather and connect it to openclaw or hermes agent, both open source. rakazo hosts an agent for $20 a month. whoever runs the bot gets the messages you send it.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "tags": [
+    "telegram",
+    "texting",
+    "privacy",
+    "self-hosted",
+    "buying-guide"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/ai-agent-you-can-text",
+    "/guides/discord-ai-bot",
+    "/vs/openclaw-vs-hermes-agent",
+    "/guides/best-private-ai",
+    "/guides/self-hosted-ai-agent"
+  ],
+  "art": {
+    "label": "Telegram",
+    "props": [
+      "s-mobile",
+      "s-key"
+    ],
+    "bubble": "who gets this?"
+  },
+  "og_line": "who reads the message and who pays for the ai.",
+  "shot": {
+    "id": "permissions",
+    "at": "who can give my dusk bot instructions on telegram?",
+    "caption": "with Ask every time, the bot waits for your yes before sending through connected apps."
+  },
+  "table": {
+    "h": "who gets my messages and who pays for the ai?",
+    "intro": "telegram stores bot chats. the bot receives what you send it.[^1][^2] we compared features, privacy and prices on 28 december 2026 using the sources below. we chose by published prices, features and limits, and did not run them side by side. we make dusk bot.",
+    "cols": [
+      "tool",
+      "pick it for",
+      "who gets your messages",
+      "who pays for the ai"
+    ],
+    "rows": [
+      {
+        "label": "mira",
+        "cells": [
+          "scheduled reminders in private chats and groups",
+          "mira and sometimes outside providers. mira can't read messages in private mode",
+          "basic chat is free. generating images, videos or files can use prepaid credits"
+        ],
+        "src": [
+          3,
+          4,
+          32
+        ]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "email and calendar help",
+          "poke. its service providers may also process your data",
+          "ai included. free and pro switch to a lighter mode at their limits"
+        ],
+        "src": [
+          5,
+          6,
+          34,
+          35
+        ]
+      },
+      {
+        "label": "openclaw",
+        "cells": [
+          "running tools on your computer",
+          "your machine and any outside ai provider",
+          "use your own ai plan or run a local model"
+        ],
+        "src": [
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "hermes agent",
+        "cells": [
+          "scheduled group reports",
+          "your machine or hermes cloud, plus any outside ai provider",
+          "you cover any model costs"
+        ],
+        "src": [
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "rakazo",
+        "cells": [
+          "hosting with ai included",
+          "rakazo and any ai gateway or provider handling the request",
+          "standard includes an ai allowance for $20 monthly or $192 yearly"
+        ],
+        "src": [
+          15,
+          16,
+          36
+        ]
+      },
+      {
+        "label": "claude code channels",
+        "cells": [
+          "steering a coding session from your phone",
+          "your open claude code session and anthropic",
+          "your claude plan or api account. pro costs $20 monthly or $200 yearly"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      },
+      {
+        "label": "n8n",
+        "cells": [
+          "replies that follow fixed steps",
+          "your server or n8n cloud, plus any model you send the text to",
+          "n8n cloud charges by workflow runs. model costs depend on setup"
+        ],
+        "src": [
+          19,
+          20,
+          37,
+          38
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "choosing who can instruct your bot",
+          "your computer, server or dusk cloud, plus any outside ai provider",
+          "desktop and dusk cloud include free models. local or paid models work too"
+        ],
+        "src": [
+          22,
+          23,
+          31,
+          39
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when should i make my own bot?",
+      "md": "need a contract from your laptop? run openclaw there and give it access to the folder.[^8] if it's in google drive, mira connects to drive and can summarise documents.[^3]\n\nmira lists a minimum age of 14 or the local consent age and requires parent or guardian permission for under-18s.[^4]\n\n**mira** can train on your content unless you [opt out by email](https://mira.tg/terms-of-use). it excludes **private mode** messages and replies from training.[^3][^4]\n\n**poke** connects to email and calendar for free. pro adds more capable models and higher limits.[^6] poke says **maximum privacy** excludes your data from model training.[^34] keep government id numbers out of chat.[^7]\n\npoke can retain connected gmail and calendar data, and its privacy notice allows storage outside your country, including in the us.[^34]"
+    },
+    {
+      "h": "which open source agent works with telegram?",
+      "md": "[openclaw and hermes agent](/vs/openclaw-vs-hermes-agent) both do. openclaw runs tools on your computer by default in the main session. set up a sandbox to isolate them.[^10]\n\nby default, openclaw can run commands that change or delete files it has access to without asking.[^40]\n\nscan the qr code in **hermes agent** on desktop to create your bot. choose a model and leave hermes running. send `/sethome` in a group to get scheduled reports there.[^12][^13]"
+    },
+    {
+      "h": "can a telegram ai bot read my whole group chat?",
+      "md": "by default, no. in privacy mode, bots see commands and replies meant for them, messages sent through them and notices when people join or leave.[^25][^13] if an @mention fails, reply to the bot.[^11]\n\na bot can see everything people send from the moment you make it a group admin. turning off privacy mode in botfather and adding the bot back has the same effect. messages from other bots follow separate rules.[^25]\n\n**guest mode** lets you tag a bot without adding it. it sees your message and the one you're replying to. it sees later messages only if you tag it again or reply to it directly.[^25][^26]"
+    },
+    {
+      "h": "can i run a telegram ai agent with my laptop off?",
+      "md": "**yes.** hermes cloud's team gateway routes messages through a shared telegram bot.[^13]\n\n**rakazo standard** includes $20 of credits and 150 computer hours each month.[^16] open telegram from rakazo's messaging settings. send the code within 10 minutes. confirm the account is yours before replying **YES**.[^15]\n\neach rakazo agent answers in one chat app at a time. group members must link individually and approve the group. broadcast channel posts never reach the bot.[^15]\n\n**dusk bot** is free for personal use on your computer.[^31] when your computer sleeps, replies stop. run it on your own server or [dusk cloud](/docs/dusk-cloud) instead. plus costs $20 monthly or $200 yearly.[^24] work requires a licence ($12 monthly on its own).[^24][^29]"
+    },
+    {
+      "h": "can i control claude code from telegram?",
+      "md": "yes, if you enable the telegram plugin and keep the session open. the channels preview needs bun and a claude.ai login or anthropic console api key. team and enterprise need an owner to enable channels. bedrock, google cloud's agent platform and microsoft foundry don't support them.[^17]\n\nif you enable usage credits, claude code costs extra at standard api rates after you reach your pro limit.[^41]"
+    },
+    {
+      "h": "how do i automate telegram replies with n8n?",
+      "md": "choose the message event in telegram trigger.[^37] have the ai pull a delivery date from an order confirmation. use **send message** with the original chat id to send back the date.[^38]\n\nn8n cloud starter costs €20 a month billed annually. you get 2,500 runs a month. each incoming message here uses a run.[^20]\n\nn8n cloud can keep order confirmation data in saved workflow runs on servers in frankfurt, germany.[^20]\n\nn8n's telegram trigger can be limited to certain chats or people. leave both filters blank and anyone who can message the bot can start the workflow.[^37]\n\nuse a separate bot for testing. telegram sends updates to one https address per bot (the webhook). switching to the test address cuts off the live workflow.[^21]"
+    },
+    {
+      "h": "who can give my dusk bot instructions on telegram?",
+      "md": "only you, once you claim it. you can let in a person or group by name. each dusk bot pairs with a single telegram bot.\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, [up to 25 a day](/guides/is-it-safe-to-let-ai-control-your-computer).\n\nset **Sending on your behalf** to **Ask every time** to review each send.[^30] this doesn't cover clicks on a website's send button."
+    }
+  ],
+  "steps": {
+    "h": "how do i make my own telegram ai bot?",
+    "items": [
+      "send `/newbot` to [@botfather](https://t.me/botfather).[^25][^33]",
+      "choose a display name and a username ending in `bot`.[^25]",
+      "keep the token secret. anyone with it can control the bot.[^25]",
+      "add the token to your tool. in n8n, use telegram credentials.[^19] in dusk bot, ask your bot to set up telegram, then paste the token there.",
+      "if your tool asks, choose a model. n8n can send fixed replies without ai.[^38]",
+      "pair if prompted. dusk bot gives you a link or code. claude code pairs by code.[^17]",
+      "message your bot privately. ask it to reply with “apricot”."
+    ]
+  },
+  "faq": [
+    {
+      "q": "how long can a telegram bot message be?",
+      "a": "standard text messages allow 4,096 characters after formatting. bots that support telegram's rich messages can send up to 32,768 characters in that format.[^27]"
+    },
+    {
+      "q": "are telegram bot chats end-to-end encrypted?",
+      "a": "no. telegram stores bot chats encrypted on its servers, even when you run the model locally. only secret chats use end-to-end encryption.[^1][^2]"
+    },
+    {
+      "q": "is there an official chatgpt telegram bot?",
+      "a": "openai doesn't list a telegram bot among its official accounts and apps.[^28] look for a link from openai to the exact username."
+    }
+  ],
+  "sources": [
+    {
+      "label": "telegram chat encryption",
+      "url": "https://telegram.org/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram bot privacy",
+      "url": "https://telegram.org/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mira plans and tasks",
+      "url": "https://mira.tg/compare/mira-vs-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mira terms and training",
+      "url": "https://mira.tg/terms-of-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke messaging apps",
+      "url": "https://poke.com/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke plans and models",
+      "url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke sensitive data terms",
+      "url": "https://poke.com/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw features and licence",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model costs",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw tools and sandboxing",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw group mentions",
+      "url": "https://docs.openclaw.ai/channels/telegram/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes models and schedules",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes telegram setup",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/telegram",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent mit licence",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo messaging limits",
+      "url": "https://rakazo.com/docs/messaging-apps/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code channels",
+      "url": "https://code.claude.com/docs/en/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude pro pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n telegram credentials",
+      "url": "https://docs.n8n.io/integrations/builtin/credentials/telegram/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n pricing",
+      "url": "https://n8n.io/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n telegram webhooks",
+      "url": "https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger/common-issues/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot model choices",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot privacy",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "dusk cloud pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "telegram bot features",
+      "url": "https://core.telegram.org/bots/features",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram guest bots",
+      "url": "https://telegram.org/blog/ai-bot-revolution-11-new-features",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram bot message limits",
+      "url": "https://core.telegram.org/bots/api",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai account verification",
+      "url": "https://help.openai.com/en/articles/11725090-verifying-communications-from-openai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot licence",
+      "url": "/license"
+    },
+    {
+      "label": "dusk bot approvals",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "mira on telegram",
+      "url": "https://t.me/mira",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "botfather on telegram",
+      "url": "https://t.me/botfather",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke privacy notice",
+      "url": "https://poke.com/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke usage limits and resets",
+      "url": "https://poke.com/docs/usage-and-resets",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo privacy policy",
+      "url": "https://rakazo.com/privacy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n telegram trigger events",
+      "url": "https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n telegram message operations",
+      "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.telegram/message-operations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot included models",
+      "url": "/docs/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: what it can do without asking",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code channels: charges and limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    }
+  ]
+}

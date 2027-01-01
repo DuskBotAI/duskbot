@@ -13,6 +13,8 @@ export interface BillingConfig {
   appAllowances: Record<"shared_s" | "shared_m" | "dedicated", { computerHours: number; voiceCharacters: number }>;
   /** a free trial on a first cloud plan (DUSK_TRIAL_DAYS, 1 to 30); null sells every plan from the first day */
   trial: { days: number } | null;
+  /** what whoever gets no free trial may start one for (paidTrialConfig); null offers none */
+  trialPaid: { cents: number } | null;
   bundles: Array<Pick<BundleView, "id" | "label" | "cart" | "highlights">>;
   regions: Region[]; defaultRegion: string; poolRegions: string[]; products: Record<string, string>;
 }
@@ -22,7 +24,7 @@ export interface BillingConfig {
  * subscription products, the base line: plan_pro and plan_team (the whole plan at its full price, one line; extra team seats are addon_member),
  * then for carts that are not a plan: license_solo, license_team, desktop_shared_s, desktop_shared_m, desktop_dedicated.
  * add-ons: addon_member, addon_shared_s, addon_shared_m, addon_dedicated, addon_vcpu, addon_ram_gb, addon_disk_20gb.
- * each in :month and :year. base products and addons must match this config's prices; yearly prices include its yearly discount.
+ * each in :month and :year. optional: trial_desktop_shared_s and trial_plan_pro (TRIAL_PRODUCT_KEYS). base products and addons must match this config's prices; yearly prices include its yearly discount.
  */
 export const DODO_PRODUCT_KEYS = ["plan_pro", "plan_team", "license_solo", "license_team", "desktop_shared_s", "desktop_shared_m", "desktop_dedicated",
   "addon_member", "addon_shared_s", "addon_shared_m", "addon_dedicated", "addon_vcpu", "addon_ram_gb", "addon_disk_20gb"]
@@ -39,6 +41,17 @@ export function dodoProducts(env: Record<string, string | undefined>): Record<st
 export function trialConfig(value: string | undefined): BillingConfig["trial"] {
   const days = Number(value);
   return value && Number.isInteger(days) && days >= 1 && days <= 30 ? { days } : null;
+}
+
+/** a paid trial's charge today, before tax. dodo sets it on the product (trial_amount), never per checkout, so each plan a trial covers
+ *  has a second product: the same price and add-ons, plus this (scripts/dodo-plan-products.ts --trials) */
+export const TRIAL_FEE_CENTS = 100;
+/** the plans sold with a paid trial, as DUSK_DODO_PRODUCTS keys: `trial_` before the plan's own key. optional */
+export const TRIAL_PRODUCT_KEYS = ["desktop_shared_s", "plan_pro"].flatMap(key => [`trial_${key}:month`, `trial_${key}:year`]);
+/** on only with every trial product there, and unless DUSK_TRIAL_PAID=off */
+export function paidTrialConfig(value: string | undefined, products: Record<string, string>): BillingConfig["trialPaid"] {
+  if (value !== undefined && value !== "" && value !== "on" && value !== "off") throw new Error("Invalid DUSK_TRIAL_PAID.");
+  return value !== "off" && TRIAL_PRODUCT_KEYS.every(key => products[key]) ? { cents: TRIAL_FEE_CENTS } : null;
 }
 
 function freeWorkUntil(value: string | undefined) {
@@ -77,7 +90,7 @@ export const BILLING_CONFIG: BillingConfig = {
     dedicated: { alert: 120, steps: [{ gb: 160, mbit: 8 }, { gb: 220, mbit: 4 }, { gb: 280, mbit: 2 }, { gb: 340, mbit: 1 }], pause: 400, burst: { gb: 60, hours: 6 } },
   },
   appAllowances: { shared_s: { computerHours: 720, voiceCharacters: 0 }, shared_m: { computerHours: 720, voiceCharacters: 0 }, dedicated: { computerHours: 720, voiceCharacters: 0 } },
-  trial: null,
+  trial: null, trialPaid: null,
   // free $0, plus $20 (a cloud machine), pro $50 (a bigger one and a work license for one person), team $119; the starter id sells as Plus
   bundles: [
     { id: "free", label: "Free", cart: { license: { kind: "none" }, desktop: { kind: "none" } }, highlights: ["your bots, on your computer", "personal use", "no subscription"] },

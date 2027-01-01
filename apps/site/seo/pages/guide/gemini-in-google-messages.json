@@ -1,0 +1,167 @@
+{
+  "path": "/guides/gemini-in-google-messages",
+  "type": "guide",
+  "title": "Gemini in Google Messages (how to use it or hide it)",
+  "nav": "gemini in google messages",
+  "h1": "how do i use gemini in google messages?",
+  "description": "Find or hide the Gemini button on Android, see when Gemini can read your other chats and learn how to send a text by voice.",
+  "keyword": "gemini in google messages",
+  "keywords": [
+    "gemini in google messages",
+    "gemini google messages",
+    "how to use gemini in google messages",
+    "remove gemini from google messages"
+  ],
+  "answer": "gemini in google messages is a separate chat with google's ai where you can ask questions or draft replies.[^1] on android, tap **Start chat → Gemini**.[^1] when you tap **Send message**, your prompt goes to gemini.[^1] to text a contact by voice, use the gemini mobile app.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "gemini",
+    "google messages",
+    "android",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/turn-off-gemini",
+    "/vs/google-assistant-vs-gemini",
+    "/ai-plans/gemini"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "p-bubbles"
+    ],
+    "bubble": "draft or send?",
+    "label": "Google Messages"
+  },
+  "og_line": "who gets the message when you tap send.",
+  "sections": [
+    {
+      "h": "how do i remove gemini from google messages?",
+      "md": "**to hide the shortcut, tap your profile picture or initials in google messages.**[^1] open **{{products.gemini-messages.button_menu}}** and turn off **Show Gemini button**.[^products.gemini-messages.button_menu]\n\nwant the conversation gone too? where you delete it matters.\n\n- **delete the whole chat.** this removes the conversation from both google messages and gemini history.[^1] for one prompt, use the history option below. otherwise, open the gemini conversation in google messages. tap **{{products.gemini-messages.delete_path}}** and follow the prompts.[^products.gemini-messages.delete_path] copy out any draft you want to keep first.\n- **delete one prompt from history.** at [gemini.google.com](https://gemini.google.com/), open **Menu → Settings → History**.[^1] find the entry marked **Google Messages** and tap **Delete history item**.[^1] the conversation stays in messages and any android backup.[^1]\n\nstill seeing the deleted chat on another device? go back to the phone you used to delete it. make sure it has internet access and rcs chats on.[^1]\n\nfor the assistant on the rest of your phone, see [how to turn off gemini](/guides/turn-off-gemini)."
+    },
+    {
+      "h": "why is the gemini button missing?",
+      "md": "**look under Start chat first.** you can also reopen an existing gemini conversation from your chat list.[^1] if either works, look at the **Show Gemini button** switch in **Messages settings**.[^1]\n\nif you can't find gemini in either place, go through these requirements.\n\n- **phone.** use an android phone, update google messages through google play and turn on rcs chats.[^1]\n- **account.** you need to be at least {{products.gemini-messages.minimum_age}} and manage your personal google account yourself.[^products.gemini-messages.minimum_age][^1] google excludes workspace accounts and accounts that family link manages.[^1]\n- **country and language.** google lists {{products.gemini-messages.availability}}, including the us, uk, canada and india.[^products.gemini-messages.availability][^1] your phone also needs a supported language, such as english, spanish or hindi.[^1]\n\ngoogle is still rolling out the feature gradually.[^1] meeting those requirements doesn't guarantee the button will appear today."
+    },
+    {
+      "h": "can gemini read my other text messages?",
+      "md": "**seeing the gemini button doesn't mean gemini can read your inbox**.[^1][^3] the original messages connection in the gemini app sends texts, and google sets it up to work automatically.[^2] it can't read or summarize conversations directly from your messaging app.[^2]\n\nwith **Device assistance** connected, gemini can read or reply to texts in your notifications. disconnecting messages alone leaves that access in place.[^2] to end it, open **menu → customize → connectors** in the gemini app and disconnect **device assistance** too.[^2][^5]\n\ngoogle now offers a separate connection called **google messages in android beta**. it starts {{products.gemini-messages-beta.default_state}}.[^products.gemini-messages-beta.default_state] for now it's us and english only, on unlocked android 17+ flagship phones, for people 18 or over with gemini history on.[^4]\n\nif you connect it, your phone encrypts eligible sent and received messages and syncs them to google's private ai compute.[^3]\n\ngemini can then receive relevant details, including summaries or individual texts you ask for.[^3] unused messages stay encrypted there. google doesn't use those unused messages to train generative ai models.[^3]\n\ndetails shared with gemini follow your gemini history settings. depending on those settings, google can use them to train models.[^3] gemini can also share them with other services you've connected.[^3]\n\n**upgrading is one way.** once you move from the original messages connection to this one, you can't switch back.[^4]\n\nto stop syncing, open **menu → customize → connectors** in the gemini app and disconnect **google messages**.[^4][^5] past gemini chats can still contain details it retrieved. delete those chats from gemini history separately.[^3]"
+    },
+    {
+      "h": "is the gemini chat in messages private?",
+      "md": "**google doesn't encrypt your chat with gemini end to end.**[^1] connecting the android beta leaves end-to-end encryption intact for eligible texts between your phone and another person's phone.[^3]\n\nthat distinction matters when you paste someone else's text into a prompt. google can use chat content to train generative ai models, depending on your gemini history settings.[^3] human reviewers can see some conversations.[^3]\n\nwith history off, google still keeps new chats for {{products.gemini-history.off_retention}}.[^products.gemini-history.off_retention] google says it won't train generative ai models on those future chats unless you send feedback.[^3]\n\ngoogle can keep chats that people reviewed for {{products.gemini-history.reviewed_retention}}, even after you delete them.[^products.gemini-history.reviewed_retention]"
+    },
+    {
+      "h": "what should i ask gemini in messages?",
+      "md": "**describe the situation in your own words.** you can get help with a reply without pasting the whole conversation.\n\non your first visit, follow the setup prompts. type your request or tap a suggestion above the message box.[^1] you can also attach a photo before you tap **Send message**.[^1]\n\ntry these prompts in the gemini chat.\n\n- **ask a favor.** `draft a text asking a friend for a lift from the station tomorrow. make it easy for them to say no.`\n- **correct a mix-up.** `i told my friend to meet me by the ticket machines. i'm now at the bus stop opposite. put the new meeting spot first and keep it short.`\n- **say thanks.** `write a thank-you text for a friend who waited in the rain to pick me up. mention the spare umbrella. skip the grand speech.`\n\nread the draft, then copy the wording you want into your friend's conversation. the original messages app for sending texts doesn't work inside the gemini chat in google messages.[^2]"
+    },
+    {
+      "h": "how do i send a text by voice with gemini?",
+      "md": "**ask for a draft first if you want to review every word.** google describes a prompt to connect messages, but doesn't promise a confirmation before every text.[^2] google also says it doesn't encrypt texts you create and send with the gemini app end to end.[^3]\n\n1. use an android phone or tablet with an active mobile plan.[^2] for hands-free requests, set up gemini as your mobile assistant with **Hey Google** and **Voice Match** on. use a regular request outside gemini live.[^2]\n2. in gemini, tap **{{products.gemini-texting.contact_menu}}**.[^products.gemini-texting.contact_menu] turn on **Save contact info from your signed-in devices**.[^2]\n3. press and hold the **Google** app icon. tap **App info → Permissions → SMS → Allow**.[^2] the google app needs this permission even if you installed gemini separately.[^2][^3]\n4. use a contact saved to your google account. for device-only contacts, you may also need to give the google app **Contacts** permission.[^2]\n5. gemini normally uses the last app it used to message that person.[^2] for your default sms app, include `@Messages` in your request before sending.[^2] for example, say `Hey Google, use Messages to text Nina I'm outside the station by the bus stop.`\n\nif messages isn't connected, gemini offers to connect it.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can gemini send a text to a group chat?",
+      "a": "the original messages connection in the gemini mobile app can't create a group or text an existing group.[^2] google says the android beta connection can search and summarize group conversations.[^4] draft the wording in gemini and send it yourself in the group conversation."
+    },
+    {
+      "q": "can i send someone a photo through the gemini app?",
+      "a": "yes, with google messages as your default messaging app. outside the us, you also need rcs chats on.[^2] google supports static gif, jpeg and png images. you can't add an image when replying to a notification.[^2]"
+    },
+    {
+      "q": "can i still send texts with gemini history off?",
+      "a": "yes, on your android phone.[^2] a request that needs another service, such as google maps to find a nearby business, can fail with history off.[^2] on a connected smartwatch, sending messages requires history on.[^2]"
+    },
+    {
+      "q": "does gemini in google messages know my exact location?",
+      "a": "no. gemini in messages estimates your general area from your ip address or the home or work address in your google account.[^1] for a weather question about another town, include the town in your prompt."
+    }
+  ],
+  "sources": [
+    {
+      "label": "google messages help on using, hiding and deleting the gemini chat",
+      "url": "https://support.google.com/messages/answer/14599070?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on sending messages with the gemini mobile app on android",
+      "url": "https://support.google.com/gemini/answer/15574940?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini apps privacy hub on message access, encryption, training and history",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on the google messages connection in android beta",
+      "url": "https://support.google.com/gemini/answer/19072376?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on connecting and disconnecting apps in gemini",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en&co=GENIE.Platform%3DAndroid",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which gemini feature do i need?",
+    "intro": "say a friend is picking you up at the station. you can ask for help with the wording without connecting your message history to gemini.[^1][^3]",
+    "cols": [
+      "what you want",
+      "where to start",
+      "what gemini can use"
+    ],
+    "rows": [
+      {
+        "label": "draft a pickup request",
+        "cells": [
+          "gemini chat in messages",
+          "your prompt or photo"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "text your arrival time",
+        "cells": [
+          "gemini app with messages",
+          "your default sms app"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "reply to a new text",
+        "cells": [
+          "gemini with device assistance",
+          "the message in your notifications"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "find the agreed pickup spot",
+        "cells": [
+          "google messages in android beta",
+          "eligible texts if you opt in"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

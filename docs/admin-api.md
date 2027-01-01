@@ -9,6 +9,8 @@ working unchanged until the panel moves to these.
 - **Auth.** Every route needs a signed-in web session (`401 signed_out`) whose email
   is in `DUSK_ADMIN_EMAILS` (`403 not_admin`). Same cookie and CSRF rules as v1.
   All v2 routes are `GET`.
+  An admin grant's bearer works in place of the session on every `/v1/admin/*` route
+  ([admin-mcp.md](admin-mcp.md)): `401 invalid_token` once it ended.
 - **Errors.** Always JSON `{ "error": "<sentence for a person>", "code": "<code>" }`.
 
   | status | code | meaning |
@@ -224,6 +226,28 @@ These are unchanged, now with the same cache, deadline and error codes:
 - Site analytics detail: `/web`, `/web/:dimension`, `/funnel`, `/realtime` (never
   kept, only joined in flight), `/retention`, `/app`, `/product`, `/journeys`.
 - Plans: `POST /v1/admin/users/:id/plan` and `/plan/preview`.
+- The trial rules: `trialScore` beside `trialRisk` on each row of `/users` and `/clouds`, and on `/users/:id`'s `account`:
+
+  ```ts
+  type TrialScore = null | {
+    signup: { score: number; line: number; level: "low" | "medium" | "high" | null; facts: Fact[] };
+    use: null | { score: number; line: number; looks: number; cloudId: string; at: number; busyPercent: number; facts: Fact[] };
+    done: "none" | "refused" | "small_only" | "would_pause" | "paused" | "resumed" | "blocked" | "allowed";
+    since: number | null; gaveBackMs: number | null;
+    attack: Attack | null;
+  };
+  // silent facts (nobody seen, instant checkout, email code) count only while `on`; else they are listed for 0 points
+  type Attack = { on: boolean; blocked: number; needed: number; hours: number };
+  type Fact = { fact: string; points: number; words: string }; // words: plain English for the owner
+  ```
+
+  `/users` and `/clouds` also carry `trialAttack: Attack | null` for the whole service.
+
+  `POST /v1/admin/users/:id/trial-allow { confirm: <the account's id or email> }` answers `{ account, trialDays, resumed:
+  { subscriptionId, cloudId, lostMs, trialEndsAt } | null, trialScore }`. The account is never scored again; a paused trial
+  runs again with the time it lost, once, however often it is asked. It undoes a refusal for the card's kind. It does not lift a
+  block for abuse, and a free trial that was blocked by mistake can't be restored at the payment provider: unblocked, it
+  runs to its old end and stops there without a charge.
 
 The old `/users` list reads only the service's own accounts. On preview that list
 is preview's accounts while `/journeys` is dusk.bot's; `/v2/people` follows the

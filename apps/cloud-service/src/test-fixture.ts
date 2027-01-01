@@ -29,7 +29,7 @@ export const SHA = "a".repeat(64);
 export const BACKUP_SECRET = Buffer.alloc(32, 9);
 
 export async function homeFixture(options: { costProfile?: ProviderCostProfile; retentionDays?: number; setupPolls?: number; settings?: Partial<ManagedSettings>; releaseKeys?: ReleaseKey[]; edgeToken?: string;
-  entitlements?: { sign(cloud: StoredCloud): string }; linkGrant?: (cloud: StoredCloud) => string | null; release?: () => HomeRelease | null; updatePolicy?: PolicySource } = {}) {
+  entitlements?: { sign(cloud: StoredCloud): string }; linkGrant?: (cloud: StoredCloud) => string | null; release?: () => HomeRelease | null; updatePolicy?: PolicySource; freeTrial?: (cloud: StoredCloud) => boolean } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "dusk-home-")); cleanup.push(() => rmSync(dataDir, { recursive: true, force: true }));
   let at = Date.UTC(2026, 10, 9, 12);
   const now = () => at;
@@ -59,10 +59,11 @@ export async function homeFixture(options: { costProfile?: ProviderCostProfile; 
   const make = () => createCloudsService({ dataDir, now, home, ...(options.entitlements ? { entitlements: options.entitlements } : {}), ...(options.linkGrant ? { linkGrant: options.linkGrant } : {}), sealer: createSealer(Buffer.alloc(32, 7)), workspaces,
     providers: { dedicated: createFakeCloudProvider(), pool: { ...createFakeCloudProvider(), suspend: async () => {}, resume: async () => {} } },
     config: { adminOrigin: "https://admin.example.test", dashboardUrl: "https://dash.example.test", image: "ghcr.io/example/home:1", poolQuota: (_k, spec, botComputers) => ({ ...spec, netMbps: 1, pids: 1, botComputers }) },
-    managed: createManagedCloud({ provider, backups, audit, kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
+    managed: createManagedCloud({ provider, backups, audit, miningGuard: false, kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
       settings: { ...DEFAULT_MANAGED_SETTINGS, package: { sha256: SHA, url: "https://packages.example.test/home.tgz" }, ...(options.retentionDays ? { retentionDays: options.retentionDays } : {}), ...options.settings },
       ...(options.releaseKeys ? { releaseKeys: options.releaseKeys } : {}), ...(options.edgeToken ? { edgeToken: options.edgeToken } : {}),
       ...(options.costProfile ? { costProfile: options.costProfile } : {}), ...(options.release ? { release: options.release } : {}), ...(options.updatePolicy ? { updatePolicy: options.updatePolicy } : {}),
+      ...(options.freeTrial ? { freeTrial: options.freeTrial } : {}),
       alert: entry => { if (entry.action.startsWith("outage_")) outages.push({ action: entry.action, reason: entry.reason, key: entry.detail?.key, title: entry.detail?.title }); },
       entitlement: cloud => entitlementOf(subscriptions, cloud, at),
       notify: (cloud, kind, when, link) => notices.push({ cloudId: cloud.id, kind, at: when, ...(link ? { link } : {}) }) }) });

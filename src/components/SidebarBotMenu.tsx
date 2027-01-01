@@ -16,7 +16,6 @@ export { GROK_LABEL, GROK_MENU_ITEM, GROK_ROW_FILL };
 import { submenuPosition } from "./SidebarPopoverMenu";
 import { attachSubmenuAim, submenuBridgeBox, submenuIntent, type Point, type SubmenuIntent } from "@/lib/submenu-intent";
 import { openBotSettingsPage } from "./bot-panel/panel-link";
-import type { MenuState } from "./Sidebar";
 import { departmentNames, moveBotsToSection, useMayMoveBots } from "./bot-sections";
 
 type Flyout = "more" | "move";
@@ -27,6 +26,24 @@ export function GrokMenuIcon({ name, danger = false }: { name: IconName; danger?
       <Icon name={name} size={14} />
     </span>
   );
+}
+
+export interface MenuState {
+  botId: string;
+  x: number;
+  y: number;
+  /** Opened by the bot's ⋯ button, so that button closes it again. */
+  button?: true;
+}
+
+/** The menu after a press: the ⋯ button that opened it closes it, anything else opens it where it was asked for. */
+export const nextMenu = (open: MenuState | null, asked: MenuState): MenuState | null =>
+  open?.button && asked.button && open.botId === asked.botId ? null : asked;
+
+export function openBotContextMenu(onMenu: (menu: MenuState) => void, botId: string, event: React.MouseEvent) {
+  event.preventDefault();
+  // grok's context menus open 4px below the pointer
+  onMenu({ botId, x: event.clientX, y: event.clientY + 4 });
 }
 
 export function BotContextMenu({
@@ -121,7 +138,10 @@ export function BotContextMenu({
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest("[data-bot-menu]")) onClose();
+      const on = e.target instanceof Element ? e.target : null;
+      // its own ⋯ button closes it on the click: closing here too would have that click open it again
+      if (menu.button && on?.closest("[data-bot-actions]")?.getAttribute("data-bot-actions") === menu.botId) return;
+      if (!on?.closest("[data-bot-menu]")) onClose();
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("mousedown", onDown);

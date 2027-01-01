@@ -1,0 +1,289 @@
+{
+  "path": "/guides/openclaw-plugins",
+  "type": "guide",
+  "title": "How to review, install and remove OpenClaw plugins",
+  "nav": "openclaw plugins",
+  "h1": "how do i install openclaw plugins safely?",
+  "description": "Read an OpenClaw plugin on ClawHub before it runs. Install the version you reviewed, disable it without losing settings or preview what uninstalling deletes.",
+  "keyword": "openclaw plugins",
+  "keywords": [
+    "openclaw plugin install",
+    "clawhub"
+  ],
+  "tags": [
+    "openclaw",
+    "plugins",
+    "clawhub",
+    "security"
+  ],
+  "related": [
+    "/guides/openclaw-hooks",
+    "/guides/openclaw-web-search",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-gateway-token"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-plug",
+      "p-magnifier"
+    ],
+    "bubble": "read it first"
+  },
+  "og_line": "see what runs before you install.",
+  "answer": "openclaw plugins add tools, chat channels and model providers to your ai assistant.[^commands.openclaw-plugins.what_they_add] native plugins run inside the openclaw gateway without a sandbox, so read the code before you install one.[^1][^14] install the exact version you reviewed on clawhub, openclaw’s public registry.[^2][^commands.openclaw-plugins.review_first] disable a plugin to keep its settings.[^21] uninstalling removes every plugin in the same package.[^4]",
+  "table": {
+    "h": "which openclaw plugin command do i need?",
+    "intro": "install by package name. turn a plugin on or off by its id.[^3] run the openclaw commands on the computer that runs your gateway, the service that connects your chat apps.[^3][^commands.openclaw-architecture.gateway]\n\ncommands are from the docs, read 28 december 2026.",
+    "cols": [
+      "what you want",
+      "what to use",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "find a plugin",
+        "cells": [
+          "openclaw’s `plugins search`",
+          "shows clawhub matches and an install command for each"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "read it first",
+        "cells": [
+          "clawhub’s `package inspect`",
+          "previews files from a release without installing it"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "install a release",
+        "cells": [
+          "`plugins install` with the publisher, package and version",
+          "a native plugin can start immediately with the gateway’s permissions and no sandbox"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "inspect an installed plugin",
+        "cells": [
+          "plain `plugins inspect`",
+          "shows where the plugin came from without running it. adding `--runtime` loads the code"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "turn one on",
+        "cells": [
+          "`plugins enable` with the plugin id",
+          "activates a plugin once you’ve filled in its required settings"
+        ],
+        "src": [
+          3,
+          7
+        ]
+      },
+      {
+        "label": "turn one off",
+        "cells": [
+          "`plugins disable` with the plugin id",
+          "stops its services and keeps the settings for next time"
+        ],
+        "src": [
+          3,
+          21
+        ]
+      },
+      {
+        "label": "preview removal",
+        "cells": [
+          "`plugins uninstall` with `--dry-run`",
+          "names every plugin you’d lose. deletes nothing"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "remove the package",
+        "cells": [
+          "`plugins uninstall` after the preview",
+          "asks before deleting settings and files for the whole package. `--keep-files` preserves files only"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i read a clawhub plugin before installing it?",
+      "md": "follow the source link on clawhub to the code for the release you want.[^8][^9] if you’re still looking for a plugin, search by what you want it to do.[^commands.openclaw-plugins.registry]\n\n```sh\nopenclaw plugins search \"calendar\"\n```\n\nwatch for look-alikes. third parties publish community plugins, and different publishers can use the same plugin id.[^20][^8] match the full `@publisher/package` to the developer’s repository. open the commit listed for that release so you read the right version.[^8]\n\nyou can also read the published files in your terminal with the separate clawhub command-line tool. replace `<package>` with the full name, including the publisher.[^2][^9]\n\n```sh\nclawhub package inspect <package>\n```\n\nadd `--version <version>` to select a release. otherwise you’ll see the latest one. add `--files` to list its contents, then swap `--files` for `--file <path>` to read a file. previews stop at 200 kilobytes per file.[^5]"
+    },
+    {
+      "h": "which files tell me what a native plugin can read?",
+      "md": "start with the plugin’s manifest and follow the code paths in `package.json`. the manifest describes what the author says the plugin needs. it can’t limit what native code does inside the gateway.[^1][^10]\n\n- open `openclaw.plugin.json` and note the `id` and the settings under `configSchema`. you’ll use that id to turn the plugin off.[^10][^3]\n- in `package.json`, follow `openclaw.extensions` to the source files. if you see `openclaw.runtimeExtensions`, read those files too. that’s the javascript the installed package runs.[^11]\n- read what runs as soon as the files load. then look for `api.on` to see which [events trigger the plugin](/guides/openclaw-hooks). follow outgoing requests to see whether the plugin sends prompts, file contents or keys to a service you didn’t choose.[^12][^15]\n\nopenclaw’s `hook-demo` shows why this matters. follow `openclaw.extensions` to `./index.ts` and you’ll see the `before_agent_reply` hook looking for `hook-demo-check` in `event.cleanedBody`. despite the name, that field can include chat context beyond the message you typed.[^12]"
+    },
+    {
+      "h": "how do i install the version i read?",
+      "md": "give openclaw the full clawhub package name and version. in openclaw 2026.11.5 and later, {{commands.openclaw-plugins.registry}} for package names.[^2][^commands.openclaw-plugins.registry] a short name can pick up a local file or a bundled plugin first.[^7]\n\ninstallation can run code with the gateway’s access to private files and saved sign-ins.[^14][^16] if you can’t tell where the data goes, skip the install. to find an official alternative, open **plugins** in openclaw’s control panel and select **official only** in the filters.[^3]\n\nwith the gateway running, installing a ready [web search](/guides/openclaw-web-search) provider from the terminal can change your default. the result tells you how to switch back.[^3] add `--no-enable` to leave a new plugin off. the flag won’t turn off an active copy.[^7]\n\nreplace `@scope/name` and `1.2.3` in openclaw’s example with the package and release you read. the `clawhub:` prefix picks the registry. the `--pin` flag works only with npm.[^3][^7]\n\n```sh\nopenclaw plugins install clawhub:@scope/name@1.2.3\n```\n\nopenclaw asks you to review third-party plugins. bundled plugins and verified plugins from openclaw’s own catalog skip that prompt.[^3] look for conversation access before accepting. approval can let the plugin’s hooks read your chats.[^13]\n\na new plugin that needs setup stays off. put its settings under `plugins.entries.<id>.config` before enabling it. that’s also where a plugin can store an api key if it defines one.[^3][^13]"
+    },
+    {
+      "h": "how do i know if openclaw loaded my plugin?",
+      "md": "look for `gatewayRuntime` in the inspection results. a plugin can appear in the installed list while your chats still can’t use it.[^3][^6]\n\nfind the plugin id in the list. use it wherever you see `<id>` or `<plugin-id>`, leaving out the brackets.[^19][^3]\n\n```sh\nopenclaw plugins list --verbose\n```\n\nplain inspection shows the source, status and any errors without loading the plugin.[^6]\n\n```sh\nopenclaw plugins inspect <id>\n```\n\nif you trust the plugin and have finished setup, turn it on if it’s still off.[^3]\n\n```sh\nopenclaw plugins enable <plugin-id>\n```\n\nuse `--runtime` only after that review. the command loads the plugin to list its tools, hooks, services and commands.[^6][^commands.openclaw-plugins.inspect]\n\n```sh\nopenclaw plugins inspect <plugin-id> --runtime --json\n```\n\nif `gatewayRuntime` is `null`, openclaw couldn’t get the gateway’s status. `CLI status: loaded` tells you only that the terminal command could load the plugin.[^6] try a read-only action in a chat and confirm you get the result you expect.[^commands.openclaw-plugins.inspect]"
+    },
+    {
+      "h": "how do i turn off one openclaw plugin and keep its settings?",
+      "md": "disable the plugin by id. openclaw stops its services and keeps its settings for when you turn it back on.[^3][^21]\n\n```sh\nopenclaw plugins disable <plugin-id>\nopenclaw plugins list --enabled\n```\n\nthe plugin id should disappear from the enabled list. a running local gateway applies the change immediately. if openclaw warns that cleanup failed and the plugin still causes trouble, [restart the gateway](/guides/restart-openclaw).[^3]"
+    },
+    {
+      "h": "how do i uninstall a plugin without removing others?",
+      "md": "preview the package first. if the preview names another plugin you still use, stop here and disable only the one you don’t want.[^3]\n\n```sh\nopenclaw plugins uninstall <plugin-id> --dry-run\n```\n\nonce you confirm removal, openclaw deletes settings for every plugin in that package. for a chat channel, that includes account settings and rules about who can message you. reinstalling won’t bring those back. save a private copy first.[^4][^16]\n\nopenclaw also removes files it installed and saved sign-ins for the plugin’s mcp servers. linked source files stay where they are. add `--keep-files` if you want to keep the installed files too.[^4]\n\n```sh\nopenclaw plugins uninstall <plugin-id>\n```\n\na remaining `enabled: false` entry is deliberate. it keeps openclaw from putting the plugin back at startup.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does a pass on clawhub mean a plugin is safe?",
+      "a": "no. **pass** means the scanner spotted at most low-risk issues. if you see **review**, read the findings before you decide.[^15] openclaw will still let you install that release. openclaw stops the install if clawhub blocks the release.[^7]"
+    },
+    {
+      "q": "do i need a plugin or a skill?",
+      "a": "choose a skill if openclaw already has the tools and needs instructions for using them. a skill puts those instructions in `SKILL.md`.[^18] choose a native plugin when you need a new tool, model provider or chat channel.[^commands.openclaw-plugins.what_they_add]"
+    },
+    {
+      "q": "why can’t i uninstall a bundled openclaw plugin?",
+      "a": "bundled plugins ship with openclaw. you can turn one off, but openclaw won’t remove it. some bundled providers come enabled even before you connect an account.[^3]"
+    },
+    {
+      "q": "does removing a plugin protect a key it already read?",
+      "a": "no. if you suspect a leak, stop the gateway and replace the exposed keys with each provider. replace the [openclaw gateway token](/guides/openclaw-gateway-token) too if it was at risk. review paired devices for any you don’t recognize.[^17]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on how native plugins run",
+      "url": "https://docs.openclaw.ai/plugins/architecture#execution-model",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clawhub registry and openclaw version support",
+      "url": "https://docs.openclaw.ai/clawhub",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin commands, permissions and defaults",
+      "url": "https://docs.openclaw.ai/plugins/manage-plugins",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw removes when you uninstall a plugin",
+      "url": "https://docs.openclaw.ai/cli/plugins/uninstall-and-update",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clawhub package inspection and file previews",
+      "url": "https://docs.openclaw.ai/clawhub/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin inspection and gateway status",
+      "url": "https://docs.openclaw.ai/cli/plugins/inspect-and-diagnose",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin installation and source selection",
+      "url": "https://docs.openclaw.ai/cli/plugins/install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clawhub publisher names and source revisions",
+      "url": "https://docs.openclaw.ai/clawhub/publishing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clawhub on inspecting a package before installation",
+      "url": "https://docs.openclaw.ai/clawhub/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw native plugin manifest",
+      "url": "https://docs.openclaw.ai/plugins/manifest",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw finds the code to run",
+      "url": "https://docs.openclaw.ai/plugins/manifest/package-json",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin hooks and the hook-demo example",
+      "url": "https://docs.openclaw.ai/plugins/hooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin credentials and conversation access",
+      "url": "https://docs.openclaw.ai/gateway/config-extensions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway permissions for plugins",
+      "url": "https://docs.openclaw.ai/gateway/security/tool-permissions#plugins",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how to read clawhub security audits",
+      "url": "https://docs.openclaw.ai/clawhub/security-audits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw stores secrets and conversations",
+      "url": "https://docs.openclaw.ai/gateway/security/secrets-and-storage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw incident response and key replacement",
+      "url": "https://docs.openclaw.ai/gateway/security/operator-incident-response",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw skills work",
+      "url": "https://docs.openclaw.ai/tools/skills",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw’s list of installed plugins",
+      "url": "https://docs.openclaw.ai/cli/plugins/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "who publishes openclaw community plugins",
+      "url": "https://docs.openclaw.ai/plugins/community",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin setup and settings",
+      "url": "https://docs.openclaw.ai/tools/plugin.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -2774,7 +2774,6 @@
       "model.picker.connectName": "d25d823e6a27ceb9d39108c0930e1ca94a24793efa4dcfe4c62cea2ddd1b420c",
       "model.picker.needsSignIn": "1077f6b6e64aad02b8aff62ff5b14d29882a9896f639eb05124087e6b0a92571",
       "model.picker.needsSetup": "b6df2441064f141677e6dabf15a7c0c5b4344771ffbad603f1d0dee659c81817",
-      "model.picker.onCloud": "406bc8aff6677433594d47969700778eb2add9ee6700e1bfa1124e62d11fcba3",
       "model.picker.scope": "b44f998dfd4d61b7d9be7312929eab41a7591f2f7f20f79c232cb566ef6ecab3",
       "model.picker.thisBot": "ce97184a7dcaea83f562c1634923c9484526f53c1c63755f64eebeab677d19a0",
       "model.picker.allBots": "0d18b2ead0e123481c308f431c1da969f06d7dfbe6e8eea863a0f2aeeece94f7",
@@ -3181,7 +3180,6 @@
       "connect.copyLinkAndOpen": "a459c5098f637bbcef7681bcfbec5605e9dcc5130d3b4bac2a08ceb57d918da6",
       "connect.linkCopiedOpen": "5931d51f8985ced8f5605bb1f0e57b4f627491b0c157c4f37fbedeaf00e14fc8",
       "connect.trouble": "2de0643de3e8a7deef0f860dd42fa9451d32699e03f76a7bc7e4ff3d658a53eb",
-      "connect.guide.browser": "f1b9b516f872a8453ce6c4ee7d699dcb599f520a0263b6b1d483e3d3cf0cb078",
       "connect.guide.paste": "016a299bd2669d0f66455228b884faea72aa28502c381315c9299efa84397f57",
       "connect.guide.browserNotOpened": "5203c88570bca698798cb9e7c39515a362a006b4b6476ac78ae3b179d045defe",
       "connect.guide.pasteNotOpened": "e5fa5d9660b782f8066d88b63746ff28e7ea507b24dc02f3d374594c3364b5e8",
@@ -9884,7 +9882,9 @@
       "server.status.startingApp": "cca9f8c2e5c6b64c069e9693719f4dbe3936d83e83a715787f093336bc6e828e",
       "server.status.usingGit": "c910b6e410049adfa84bc1f0e72505232505834f6cdff531f406644af8fc7f8e",
       "server.status.runningCommand": "1216a55213e64862106f23afd0324829d15ec37e25f894a00a59c47c61cf1484",
-      "server.status.editingFiles": "d868fdd01755f295f90b7740277dbc994ecb847e29a06c2db5d72ef66e898764"
+      "server.status.editingFiles": "d868fdd01755f295f90b7740277dbc994ecb847e29a06c2db5d72ef66e898764",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "es": {
       "updates.updated": "da0fcccdc519425a9c333fda0838bbdd50d67fb0266194753bd1044abd0ecbb4",
@@ -12669,7 +12669,6 @@
       "model.picker.connectName": "d25d823e6a27ceb9d39108c0930e1ca94a24793efa4dcfe4c62cea2ddd1b420c",
       "model.picker.needsSignIn": "1077f6b6e64aad02b8aff62ff5b14d29882a9896f639eb05124087e6b0a92571",
       "model.picker.needsSetup": "b6df2441064f141677e6dabf15a7c0c5b4344771ffbad603f1d0dee659c81817",
-      "model.picker.onCloud": "406bc8aff6677433594d47969700778eb2add9ee6700e1bfa1124e62d11fcba3",
       "model.picker.scope": "b44f998dfd4d61b7d9be7312929eab41a7591f2f7f20f79c232cb566ef6ecab3",
       "model.picker.thisBot": "ce97184a7dcaea83f562c1634923c9484526f53c1c63755f64eebeab677d19a0",
       "model.picker.allBots": "0d18b2ead0e123481c308f431c1da969f06d7dfbe6e8eea863a0f2aeeece94f7",
@@ -13076,7 +13075,6 @@
       "connect.copyLinkAndOpen": "a459c5098f637bbcef7681bcfbec5605e9dcc5130d3b4bac2a08ceb57d918da6",
       "connect.linkCopiedOpen": "5931d51f8985ced8f5605bb1f0e57b4f627491b0c157c4f37fbedeaf00e14fc8",
       "connect.trouble": "2de0643de3e8a7deef0f860dd42fa9451d32699e03f76a7bc7e4ff3d658a53eb",
-      "connect.guide.browser": "f1b9b516f872a8453ce6c4ee7d699dcb599f520a0263b6b1d483e3d3cf0cb078",
       "connect.guide.paste": "016a299bd2669d0f66455228b884faea72aa28502c381315c9299efa84397f57",
       "connect.guide.browserNotOpened": "5203c88570bca698798cb9e7c39515a362a006b4b6476ac78ae3b179d045defe",
       "connect.guide.pasteNotOpened": "e5fa5d9660b782f8066d88b63746ff28e7ea507b24dc02f3d374594c3364b5e8",
@@ -19723,7 +19721,9 @@
       "keys.purpose.openaiNoLive": "1de6f8eeb4e3eb7cea5d59e842a1327a736a187213a0f0e31fb6a0f35837fba1",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "fr": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -23143,7 +23143,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "hi": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -26561,7 +26563,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "it": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -32650,7 +32654,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ja": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -38925,7 +38931,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ko": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -45585,7 +45593,9 @@
       "keys.purpose.openaiNoLive": "1de6f8eeb4e3eb7cea5d59e842a1327a736a187213a0f0e31fb6a0f35837fba1",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "pl": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -51834,7 +51844,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "pt-br": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -57960,7 +57972,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ru": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -64216,7 +64230,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "tr": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -69457,7 +69473,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "uk": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -73176,7 +73194,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "vi": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -78417,7 +78437,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "zh": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -86184,7 +86206,10 @@
       "whatsNew.title": "135e912e89054ffa2a947e71055bf91c65634dca0a4bd2ad6444781b820c4568",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.sidebarApps.title": "ee8f6f492d432dc57b09d50e87583c7559df08264a8c37351314d1a5c2566367",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "zh-tw": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -92402,7 +92427,10 @@
       "whatsNew.title": "135e912e89054ffa2a947e71055bf91c65634dca0a4bd2ad6444781b820c4568",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.sidebarApps.title": "ee8f6f492d432dc57b09d50e87583c7559df08264a8c37351314d1a5c2566367",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     }
   }
 }

@@ -226,5 +226,8 @@
   "tip": {
     "text": "ask what the software can change. that answer tells you more than the word agent on its homepage."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"a working distinction, not two fixed product categories","h":"\"rename these files\", said to each","items":[{"pic":"chat","name":"a chatbot","text":"tells you how. you rename them."},{"pic":"file","name":"an agent","text":"renames them, if you gave it access."}]}
+  ]
 }

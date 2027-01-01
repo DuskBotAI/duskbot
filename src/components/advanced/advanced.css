@@ -1,9 +1,13 @@
 .adv-turn,
-.adv-compaction {
+.adv-compaction,
+.adv-call {
   --adv-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --adv-icon: 16px;
   --adv-gap: 8px;
   --adv-indent: calc(var(--adv-icon) + var(--adv-gap));
+}
+.adv-turn,
+.adv-compaction {
   display: flex;
   width: min(42rem, 100%);
   min-width: 0;
@@ -85,6 +89,7 @@
 .adv-turn-title,
 .adv-verb { flex-shrink: 0; white-space: nowrap; }
 .adv-turn-title { color: var(--color-ink-secondary); }
+.adv-verb-alone { flex-shrink: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .adv-turn-now,
 .adv-target {
   min-width: 0;

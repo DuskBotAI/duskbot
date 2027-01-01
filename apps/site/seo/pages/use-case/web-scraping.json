@@ -128,15 +128,6 @@
       "failed pages appear separately"
     ]
   },
-  "saves": {
-    "estimate": "roughly 15 minutes per weekly run under these assumptions",
-    "formula": "6 pages x 4 minutes collecting by hand = 24 minutes\n24 minutes - 9 minutes checking the returned table\n= 15 minutes per run",
-    "assumptions": [
-      "six permitted pages each take about four minutes by hand",
-      "you spend nine minutes checking the whole returned table",
-      "this is a rough estimate, not a measured result; setup and blocked pages take extra time"
-    ]
-  },
   "tip": {
     "text": "keep the source beside the price; you'll need it when a number looks wrong."
   },

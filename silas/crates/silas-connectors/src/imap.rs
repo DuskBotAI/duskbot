@@ -31,9 +31,11 @@ impl AppPassword {
     }
 }
 
+/// An IMAP quoted string. Security invariant: a line break would end the command, and the rest of a bot's search
+/// would run as commands that change the mailbox, so control characters become spaces.
 fn quote(value: &str) -> String {
     let mut out = String::from("\"");
-    for c in value.chars() {
+    for c in value.chars().map(|c| if c.is_control() { ' ' } else { c }) {
         if c == '\\' || c == '"' {
             out.push('\\');
         }

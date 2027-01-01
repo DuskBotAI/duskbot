@@ -1,3 +1,5 @@
 /target
 node_modules
 /app/dist
+# Written by every Tauri build.
+/app/src-tauri/gen

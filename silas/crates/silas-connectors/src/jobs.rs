@@ -276,10 +276,6 @@ fn first_text<'a>(item: &'a Value, keys: &[&str]) -> Option<&'a str> {
     keys.iter().find_map(|k| present(item, k)).and_then(Value::as_str)
 }
 
-pub async fn read_board(client: &reqwest::Client, board: &Board) -> Result<Vec<Job>> {
-    read_board_at(client, board, &board.endpoint()).await
-}
-
 pub async fn read_board_at(client: &reqwest::Client, board: &Board, endpoint: &str) -> Result<Vec<Job>> {
     let data = json_request(client.get(endpoint), Duration::from_secs(15)).await?;
     let postings = match board.kind {

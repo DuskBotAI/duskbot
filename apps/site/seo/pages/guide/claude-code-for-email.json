@@ -62,7 +62,7 @@
     },
     {
       "h": "find the contract under its new label",
-      "md": "**open the new label and find the mail you meant to keep.** ask what changed and what the bot could not finish. compare the report with gmail, including messages outside your chosen sender and date range.\n\nif the grouping is wrong, fix the criteria before widening the job. keep bulk deletion out.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^1][^4]"
+      "md": "**open the new label and find the mail you meant to keep.** ask what changed and what the bot could not finish. compare the report with gmail, including messages outside your chosen sender and date range.\n\nif the grouping is wrong, fix the criteria before widening the job. keep bulk deletion out.\n\nan email waits for your yes before it goes, unless you set a daily amount. adding a label to a single email counts as a send too, so on **Ask every time** each one waits for a tap.[^1][^4]"
     },
     {
       "h": "know when a label job becomes an account-settings job",

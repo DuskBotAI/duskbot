@@ -1,0 +1,204 @@
+{
+  "path": "/guides/install-claude-code-windows",
+  "type": "guide",
+  "title": "How to install Claude Code on Windows with PowerShell or WSL",
+  "nav": "claude code on windows",
+  "h1": "how to install claude code on windows",
+  "description": "Choose native Windows or WSL, copy the Claude Code command for PowerShell, CMD or Linux, and fix the errors you get in the wrong shell.",
+  "keyword": "install claude code windows",
+  "keywords": [
+    "claude code windows",
+    "claude code windows install",
+    "claude code powershell"
+  ],
+  "tags": [
+    "claude code",
+    "windows",
+    "powershell",
+    "wsl",
+    "install"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/guides/claude-subscription-vs-api",
+    "/guides/update-claude-code",
+    "/guides/claude-code-exited-with-code-1"
+  ],
+  "connectors": [],
+  "art": {
+    "logo": "claude",
+    "props": [
+      "s-signpost",
+      "p-laptop"
+    ],
+    "bubble": "powershell or wsl?"
+  },
+  "og_line": "look for the ps before you paste.",
+  "answer": "to install claude code on windows, open powershell from the start menu. paste `irm https://claude.ai/install.ps1 | iex` and press enter.[^commands.claude-code-install.windows_powershell] if your project runs in the windows subsystem for linux (wsl), use the linux installer inside wsl.[^commands.claude-code-install.wsl] run `claude --version` in a fresh terminal to confirm the install.[^commands.claude-code-install.verify]",
+  "table": {
+    "h": "should i install claude code on native windows or in wsl?",
+    "intro": "install claude code, anthropic's coding assistant, where you normally run your project.[^1][^5]\n\n- **native windows** for powershell or command prompt (cmd). if you're unsure, start here.[^commands.claude-code-install.windows_native]\n- **wsl** for projects that depend on linux tools.[^commands.claude-code-install.wsl]\n- **wsl 2** for claude code's bash sandbox. native windows and wsl 1 can't run the sandbox.[^commands.claude-code-install.windows_sandbox]\n\ncommands from the docs, read 28 december 2026.[^1][^3]",
+    "cols": [
+      "what you see",
+      "where you are",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "`PS C:\\` or an `&&` separator error",
+        "cells": [
+          "powershell on windows",
+          "`irm https://claude.ai/install.ps1 | iex`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`C:\\` without `PS`, or an error about `irm`",
+        "cells": [
+          "cmd on windows. use an empty folder so the installer can't overwrite and delete an existing `install.cmd` file",
+          "`curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd`"
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "a linux prompt in ubuntu",
+        "cells": [
+          "linux in wsl. use wsl 2 for the bash sandbox",
+          "`curl -fsSL https://claude.ai/install.sh | bash`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "the installer has finished",
+        "cells": [
+          "a fresh window in the same shell",
+          "run `claude --version` first. if you see a version number, run `claude` in your project folder and sign in"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install claude code in powershell?",
+      "md": "choose **windows powershell** from start. the `(x86)` entry can trigger a 32-bit error even on a 64-bit pc.[^2] you don't need administrator rights to install claude code.[^commands.claude-code-install.windows_native]\n\npaste this line and press [[Enter]]. `irm` downloads anthropic's script and `iex` runs it.[^11]\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\n```\n\nleave the window open even if nothing moves. the download has no progress bar.[^1] if the script itself fills the screen, copy the whole line including `| iex` at the end.[^2]\n\nif you see “The token '&&' is not a valid statement separator”, you pasted the cmd installer into powershell. stay in powershell and use the line above.[^commands.claude-code-install-errors.wrong_shell]"
+    },
+    {
+      "h": "why does cmd say 'irm' is not recognized?",
+      "md": "`irm` is a powershell shortcut. cmd can't run it.[^commands.claude-code-install-errors.irm_not_recognized] switch to powershell or use the cmd installer in an empty folder.\n\nthe cmd download can overwrite a file named `install.cmd` in the current folder.[^10] after a successful install, cmd deletes the file without asking. you can't recover it from the recycle bin.[^commands.claude-code-install.windows_cmd][^9]\n\n```batch\ncurl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd\n```\n\nboth windows commands install the same program. you can switch between cmd and powershell without reinstalling claude code.[^1]"
+    },
+    {
+      "h": "how do i install claude code in wsl?",
+      "md": "install claude code inside your linux distribution.[^commands.claude-code-install.wsl] if you already have one, open it from start and skip to the linux command.[^3]\n\n**if you don't have wsl**, open powershell as administrator. this command sets up wsl 2 and ubuntu by default.[^3] you'll need windows 11 or windows 10 version 2004 (build 19041) or later for this shortcut.[^3]\n\n```powershell\nwsl --install\n```\n\nrestart your pc. open ubuntu and choose a linux username and password.[^3]\n\n**in the linux terminal**, run the claude code installer.[^commands.claude-code-install.native_unix]\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nif windows powershell complains about `fsSL` or can't find `bash`, you pasted the linux line into a windows shell. open your linux terminal before you paste it again.[^2]\n\na path starting with `/mnt/c/` means you're still working on the windows drive. for faster access from linux, microsoft recommends keeping new projects in your linux home folder.[^8]"
+    },
+    {
+      "h": "how do i check the install and sign in?",
+      "md": "run the version check in a new terminal in your project folder.[^commands.claude-code-install.verify] if you installed claude code inside wsl, open that same linux distribution again.[^commands.claude-code-install.wsl]\n\n```sh\nclaude --version\n```\n\na version number means the shell can find claude code. start your first session in that window.[^5]\n\n```sh\nclaude\n```\n\nsign in through your browser. back in the terminal, look at the folder above claude code's prompt before you ask for changes.[^5]\n\nif wsl doesn't open a browser or the browser can't reach `localhost`, press [[c]] at the login prompt. open the copied link in your windows browser. paste the entire code back into the terminal, including the `#` in the middle.[^2]"
+    },
+    {
+      "h": "why doesn't windows recognize claude after installation?",
+      "md": "windows looks for programs in the folders on your `Path`. the claude code installer can finish without adding its folder.[^2]\n\nopen a new powershell window outside your editor. the first line looks for the file. the second lists the copies windows can find.[^2]\n\n```powershell\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\nwhere.exe claude\n```\n\n- **`True` and no match** means the file exists but windows can't find it. open **environment variables** in windows settings. under your user variables, edit `Path` and add `%USERPROFILE%\\.local\\bin` as a new entry. reopen the terminal and your editor.[^commands.claude-code-install-errors.command_not_found]\n- **`False` and no match** means there's no native copy in the expected folder. if you installed inside wsl, open your linux terminal. if you meant to install on windows, run the powershell installer.[^1][^2]\n- **several paths** can explain why an old version keeps opening. the native windows installer puts `claude.exe` under `%USERPROFILE%\\.local\\bin` by default.[^2]\n\nif the error appears **inside wsl**, look for `~/.local/bin/claude` in linux. if the file exists, follow the installer's **setup notes** to add `~/.local/bin` to your linux `PATH`.[^commands.claude-code-install-errors.path_linux]\n\nif vs code reports [exit code 1](/guides/claude-code-exited-with-code-1), choose **show logs** to see what failed.[^commands.claude-code-install-errors.exit_code_1] for a read-only report on the install and settings, run this in the terminal.[^commands.claude-code-install.doctor]\n\n```sh\nclaude doctor\n```"
+    },
+    {
+      "h": "can i install claude code with winget instead?",
+      "md": "yes. try winget if powershell keeps showing html from a web page instead of the install script.[^commands.claude-code-install-errors.fallback_install]\n\nif you got a `403` error, check whether anthropic supports your region. a work proxy or firewall can also block the download.[^commands.claude-code-install-errors.http_403] winget still needs access to the same download servers.[^2][^commands.claude-code-install.winget]\n\n```powershell\nwinget install Anthropic.ClaudeCode\n```\n\nthe install scripts keep claude code up to date in the background. with winget, you'll need to [update claude code](/guides/update-claude-code) yourself by default.[^1]"
+    },
+    {
+      "h": "how do i turn on claude code's bash sandbox in wsl?",
+      "md": "on wsl 2, turn on bash sandboxing inside claude code to limit file writes and network access.[^4] installing wsl alone leaves the sandbox off.[^4]\n\nin powershell, look for `2` in the version column beside your linux distribution.[^3]\n\n```powershell\nwsl -l -v\n```\n\nin ubuntu or debian, install the packages the sandbox needs.[^4]\n\n```bash\nsudo apt-get install bubblewrap socat\n```\n\nrestart claude code in your project. open the sandbox panel from the claude code prompt.[^4]\n\n```\n/sandbox\n```\n\nchoose the mode with **regular permissions** to keep reviewing commands. wait for claude code to confirm the sandbox is on. if you see only **dependencies**, the panel shows what's missing.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does claude code work on windows 10?",
+      "a": "yes. the native claude code installer supports windows 10 version 1809 or later.[^commands.claude-code-install.os_requirements] besides internet access, claude code needs {{commands.claude-code-install.hardware}}.[^commands.claude-code-install.hardware]"
+    },
+    {
+      "q": "do i need git for windows or node.js to install claude code?",
+      "a": "no. the native installer works without either. claude code uses powershell for commands if you don't have git bash. install git for windows if you need claude code's bash tool.[^commands.claude-code-install.windows_native] {{commands.claude-code-install.npm_node}}.[^commands.claude-code-install.npm_node]"
+    },
+    {
+      "q": "why does claude code work in vs code but not in powershell?",
+      "a": "the vs code extension comes with a copy of claude code for its own chat panel. the extension doesn't put that copy on your windows `Path`.[^2] install the standalone version in powershell, then quit and reopen vs code so its terminal picks up the change.[^2]"
+    },
+    {
+      "q": "can i use claude code on windows with claude's free plan?",
+      "a": "no. the [claude plans that include claude code](/ai-plans/claude-code) are pro, max, ultra, team and enterprise.[^1] claude console uses [prepaid api credits](/guides/claude-subscription-vs-api) instead.[^5] your employer may also provide access through a supported cloud provider.[^5] you must be at least 18 to use a claude account.[^6] claude code is available only in regions anthropic supports.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on installing claude code on windows and in wsl",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code install, path and sign-in errors",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on installing linux on windows with wsl",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on enabling bash sandboxing in wsl 2",
+      "url": "https://code.claude.com/docs/en/sandbox-setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code quickstart and sign-in options",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude account age requirement",
+      "url": "https://support.claude.com/en/articles/13117299-minimum-age-requirement-access-restriction",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's list of supported countries and regions",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on where to keep project files in wsl",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/filesystems",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on deleting files with del",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "curl on saving a download to a named file",
+      "url": "https://curl.se/docs/manpage.html#-o",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code terminal guide for windows",
+      "url": "https://code.claude.com/docs/en/terminal-guide",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

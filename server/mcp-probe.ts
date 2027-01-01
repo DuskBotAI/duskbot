@@ -9,6 +9,7 @@ import { UI_EXTENSION, withUiExtension } from "./mcp-app-observer.ts";
 import { MAX_REMOTE_MCP_BYTES, McpHttpError, McpRpcError, REMOTE_MCP_STARTUP_MS, RemoteMcpClient } from "./mcp-http.ts";
 import { discoverMcpAuth } from "./mcp-oauth-discovery.ts";
 import { isRemoteMcpServer, type StoredMcpServer, type StoredRemoteMcpServer, type StoredStdioMcpServer } from "./mcp-registry.ts";
+import { guardsPrograms } from "./host-programs.ts";
 import { killCliTree, spawnCli } from "./procs.ts";
 
 export interface McpProbeTool {
@@ -204,13 +205,15 @@ function probeStdioMcpServer(
       return;
     }
 
+    // Security: on a Cloud home a check with no bot to ask starts the server in a box too, as a turn would.
+    const asBot = options.asBot ?? (guardsPrograms() ? {} : undefined);
     let child: ReturnType<typeof spawnCli>;
     try {
       child = spawnCli(server.command, server.args, {
-        ...(options.asBot ? (options.asBot.cwd ? { cwd: options.asBot.cwd } : {}) : { cwd: process.cwd() }),
+        ...(asBot ? (asBot.cwd ? { cwd: asBot.cwd } : {}) : { cwd: process.cwd() }),
         env: probeEnvironment(server),
         stdio: ["pipe", "pipe", "pipe"],
-        ...(options.asBot ? { box: { ...(options.asBot.id ? { botId: options.asBot.id } : {}), allowEnv: Object.keys(server.env) } } : {}),
+        ...(asBot ? { box: { ...(asBot.id ? { botId: asBot.id } : {}), allowEnv: Object.keys(server.env) } } : {}),
       });
     } catch {
       resolve({ ok: false, error: publicProbeError("spawn") });

@@ -1,0 +1,429 @@
+{
+  "path": "/guides/best-ai-for-students",
+  "type": "guide",
+  "title": "Best AI tools for students by task, cost and age",
+  "nav": "ai for students",
+  "h1": "what's the best ai tool for students?",
+  "description": "Compare 8 AI tools for studying, essays, maths, code and research. See free features, age rules, student offers and how to spot a made-up citation.",
+  "keyword": "best ai tool for students",
+  "keywords": [
+    "best ai for students",
+    "best ai tools for students",
+    "best free ai for students",
+    "best ai for studying",
+    "ai tools for college students"
+  ],
+  "tags": [
+    "students",
+    "studying",
+    "chatgpt",
+    "gemini notebook",
+    "research"
+  ],
+  "related": [
+    "/vs/notebooklm-vs-chatgpt",
+    "/vs/perplexity-vs-chatgpt",
+    "/guides/best-free-ai-for-coding",
+    "/vs/claude-vs-chatgpt",
+    "/for/students"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-cap",
+      "s-notebook"
+    ],
+    "bubble": "give me a hint"
+  },
+  "og_line": "pick a tool for the work due this week.",
+  "answer": "start with chatgpt study mode for step-by-step hints on the {{plans.chatgpt.free.month}} plan.[^1][^plans.chatgpt.free.month] if your exam follows the lecture slides, use gemini notebook (formerly notebooklm) for practice quizzes.[^2][^3] you can open a citation in notebook chat and read the passage behind an answer.[^4] neither needs a paid subscription.[^products.chatgpt.free_use][^products.notebooklm.free_use]",
+  "table": {
+    "h": "which ai tools can i use for school without paying?",
+    "intro": "we chose up to two tools per study task by price, limits, licence terms and features on the makers' own pages. nobody here ran them side by side. we left out khanmigo, quizlet and photomath, which overlap with the study and maths picks here.\n\nmicrosoft copilot works on a personal account without a microsoft 365 subscription.[^products.copilot.free_use] both it and perplexity show web sources.[^products.copilot.sources_shown][^13] we chose perplexity for research because its **academic** label helps you spot some scientific sites.[^34] github copilot is a separate tool for coding.[^24]\n\nas of 29 december 2026, here's what the free plans cover. ages refer to personal accounts in the us unless stated otherwise.",
+    "cols": [
+      "tool",
+      "best use on the free plan",
+      "student offer",
+      "age or permission",
+      "does it show sources?"
+    ],
+    "rows": [
+      {
+        "label": "chatgpt study mode",
+        "cells": [
+          "work through a problem one hint at a time",
+          "us and canada, {{products.chatgpt.student_codex_credit}} for eligible university students[^products.chatgpt.student_codex_credit]",
+          "{{products.chatgpt.minimum_age}}[^products.chatgpt.minimum_age]",
+          "web searches can include citations[^products.chatgpt.sources_shown]"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "gemini notebook",
+        "cells": [
+          "quiz yourself on {{products.notebooklm.free_sources}}[^30]",
+          "google ai student plans raise the limit.[^29] plus normally allows {{products.notebooklm.plus_sources}} and pro {{products.notebooklm.pro_sources}}[^30]",
+          "personal accounts follow local age rules ({{products.gemini.us_account_age}} in the us).[^5] all ages on workspace for education if your school administrator enables access[^7]",
+          "yes, passages from your files"
+        ],
+        "src": [
+          4,
+          7
+        ]
+      },
+      {
+        "label": "gemini",
+        "cells": [
+          "guided learning with diagrams and videos",
+          "eligible us college students get {{products.gemini.student_us_offer}}.[^products.gemini.student_us_offer] claim by {{products.gemini.student_deadline}}[^products.gemini.student_deadline]",
+          "{{products.gemini.us_account_age}} or older. family link accounts can't sign in to the gemini web app[^9]",
+          "sometimes, under sources[^products.gemini.sources_shown]"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "claude",
+        "cells": [
+          "ask for feedback on your argument",
+          "participating universities offer claude for education with learning mode[^10]",
+          "{{products.claude.minimum_age}}[^products.claude.minimum_age]",
+          "yes, in web search answers[^products.claude.sources_shown]"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      },
+      {
+        "label": "perplexity",
+        "cells": [
+          "find papers with basic web searches",
+          "verified students pay {{products.perplexity.education_month}} for education pro on the web[^products.perplexity.education_month]",
+          "from {{products.perplexity.age_change}}, {{products.perplexity.minimum_age_january}}.[^products.perplexity.minimum_age_january] until then, {{products.perplexity.minimum_age_december}}.[^products.perplexity.minimum_age_december]",
+          "yes, numbered web links"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "wolfram alpha",
+        "cells": [
+          "calculate and convert units. {{products.wolfram-alpha.basic_steps}} on basic[^products.wolfram-alpha.basic_steps]",
+          "student pro costs {{products.wolfram-alpha.student_pro_year}} if paid yearly[^products.wolfram-alpha.student_pro_year]",
+          "{{products.wolfram-alpha.minor_permission}}[^products.wolfram-alpha.minor_permission]",
+          "background sources for relevant data"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "github copilot",
+        "cells": [
+          "explain code and get {{products.github-copilot.free_completions}}[^products.github-copilot.free_completions]",
+          "github education gives verified students copilot student at no charge",
+          "{{products.github-copilot.minimum_age}}[^products.github-copilot.minimum_age]",
+          "can link matching public code"
+        ],
+        "src": [
+          16,
+          17
+        ]
+      },
+      {
+        "label": "grammarly",
+        "cells": [
+          "spot grammar, spelling and punctuation errors",
+          "{{products.grammarly.student_discount}} for {{products.grammarly.discount_term}} through sheerid[^products.grammarly.student_discount]",
+          "{{products.grammarly.consent_age}}. local rules apply[^products.grammarly.consent_age]",
+          "a separate tool formats references"
+        ],
+        "src": [
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai can explain a topic i'm stuck on?",
+      "md": "**start with chatgpt study mode and show it the last step you understood.**[^1]\n\nsign in, open a regular chat, type `@study` and select **study**. it can still give away the answer, so tell it where to stop.[^1]\n\ntry this prompt.\n\n`i think a heavier ball falls faster. ask me what i'd predict if we dropped both in a vacuum. wait for my reasoning. give me one hint if i'm stuck.`\n\nif you need to see what happens, try gemini's **guided learning**. on a computer, open **add files**, then **more tools** and **guided learning**. ask for a diagram of the forces on each ball.[^8]"
+    },
+    {
+      "h": "how do i turn my lecture notes into a practice exam?",
+      "md": "**use gemini notebook when the examiner expects the answer from a particular reading.** you can choose which sources it uses and open the passage behind a citation.[^4]\n\n1. add the slides and notes you're allowed to share. select the files for this week's topic in the source panel.[^20]\n2. close your notes. ask `quiz me on the difference between correlation and causation. ask one question at a time. wait for my answer before showing the relevant passage.`\n3. open the citation after you answer. write down the part you missed in your own words.[^4]\n4. under **studio**, choose **quizzes**. use the pencil to focus on the topics you missed.[^3]\n\nif your lecturer corrects a slide, generate the quiz again. updating or deleting the source leaves the old quiz unchanged.[^20]\n\nour [gemini notebook and chatgpt comparison](/vs/notebooklm-vs-chatgpt) goes into how each handles your files."
+    },
+    {
+      "h": "how can i get essay feedback without cheating?",
+      "md": "**ask your instructor what help you can use on this assignment before sharing a draft.** a course might allow feedback and still require you to disclose it.[^21][^22]\n\nif feedback is allowed, write your argument first. claude for education has a learning mode that asks questions about your reasoning.[^10] you can also give an ordinary chat a narrow job.\n\n`find the hole in my argument. quote my weakest claim and ask what evidence supports it. don't rewrite the sentence or suggest a replacement.`\n\nsay your essay argues that the library should stay open later. a survey of students already there at closing tells you little about those who went home earlier. who else would you need to ask?\n\nkeep your outline, drafts and prompts. follow the course's disclosure format.[^21][^22] if a short note is enough, use a line like `i used claude to flag unsupported claims. i chose the evidence and wrote the revisions.` only say that if it's true.\n\nif the course permits proofreading alone, stick to spelling and punctuation suggestions in grammarly. ask before accepting a rewrite.[^18]"
+    },
+    {
+      "h": "which ai should i use for maths and science?",
+      "md": "**use wolfram alpha to verify a calculation and study mode to work out where you went wrong.**[^14][^1]\n\nfor a physics problem, work on paper first. enter your result with its units and request the units the question asks for. wolfram alpha can convert between them.[^14]\n\nif the results disagree, try `here's my working. find the first line where the units stop making sense. ask me to fix that line before going further.`\n\nwolfram's basic plan includes {{products.wolfram-alpha.basic_steps}}.[^products.wolfram-alpha.basic_steps] if your instructor permits using its results in a report, wolfram asks you to credit it. save the link to your calculation.[^23]"
+    },
+    {
+      "h": "what's a good way to use ai in a coding class?",
+      "md": "**use github copilot's ask mode to explain a failing test before you ask for any code.**[^24]\n\n`my function works on a full list and fails on an empty one. ask me to predict which line runs first. don't write a fix. after i explain it, give me another input that could break it.`\n\nwrite the new test yourself. if your course bans code suggestions, ask your instructor whether explanations are allowed before opening copilot.[^21]\n\nverified students can activate copilot student through github education.[^16] it has {{products.github-copilot.student_completions}}, though chat still draws on an allowance of ai credits.[^25]\n\ncompare [free coding tools](/guides/best-free-ai-for-coding) if you need help outside your editor."
+    },
+    {
+      "h": "how do i know if an ai citation is real?",
+      "md": "**give each reference a minute before you put it in your bibliography.** a convincing title and a working link can still point to different papers.[^26]\n\nperplexity's numbered links give you somewhere to start.[^13] ask `find the original study behind this claim. link the paper and tell me which section reports the result. flag anything you couldn't verify.`\n\n1. search the exact title in quotation marks in your library catalogue or google scholar.[^26]\n2. open the publisher's record. match the authors, year and journal. follow the doi, the paper's permanent identifier.[^26]\n3. find the result in the paper. did the authors study the same group your sentence describes? did they measure the outcome you named?\n\nif you can't find the paper, leave it out. if the paper exists but you need longer to read it, save it for later. a minute can rule a source out. it can't always rule it in.\n\n[perplexity and chatgpt](/vs/perplexity-vs-chatgpt) both offer web search. for next term, there's an age difference worth knowing.[^13][^products.chatgpt.sources_shown]\n\nfrom {{products.perplexity.age_change}}, perplexity says you must be {{products.perplexity.minimum_age_january}}.[^products.perplexity.minimum_age_january] younger students can start with their school library."
+    },
+    {
+      "h": "which student offers are worth claiming this term?",
+      "md": "**look at your university's existing licences first. google's offer has the nearest deadline, and it renews at a paid rate.**[^27]\n\nas of 29 december 2026, eligible us college students can claim {{products.gemini.student_us_offer}} by {{products.gemini.student_deadline}}.[^products.gemini.student_us_offer][^products.gemini.student_deadline] you must be {{products.gemini.student_age}} and verify enrolment through sheerid.[^28]\n\nuse a personal google account and a valid payment method. school-issued accounts don't qualify.[^28] in the us, the plan renews at {{products.gemini.student_us_renewal}} unless you cancel. put a reminder in your calendar before the renewal.[^products.gemini.student_us_renewal]\n\noutside the us, eligible students can claim {{products.gemini.student_plus_offer}} by {{products.gemini.student_deadline}}.[^29] google excludes albania, bolivia, canada, hong kong, macau and tunisia from that offer.[^29] plus renews at {{products.gemini.student_plus_renewal}} unless you cancel.[^products.gemini.student_plus_renewal]\n\ngoogle says usage limits during either student offer can differ from those on the regular paid plans.[^28]\n\nfor coding, openai offers {{products.chatgpt.student_codex_credit}}. you must live and attend a qualifying university in the us or canada.[^6] the credits expire {{products.chatgpt.student_credit_expiry}}.[^products.chatgpt.student_credit_expiry]"
+    },
+    {
+      "h": "is it safe to upload my notes or an essay draft?",
+      "md": "**keep private material out of personal ai accounts.** remove student numbers, classmates' names and interview transcripts. ask your instructor before uploading a reading or someone else's work.[^20]\n\nfor lecture notes, look for a school account first. google says it keeps workspace for education notebook uploads and answers out of model training. on a personal notebook, sending feedback can expose the whole exchange for review.[^30]\n\nhere's what the makers say about personal accounts as of 29 december 2026.\n\n- **chatgpt** stores data in the us and other countries.[^31] on free, open **settings**, then **data controls** and turn off **improve the model for everyone**. sharing starts on.[^32]\n- **gemini** can process data on google servers around the world.[^33] manage training in **gemini history**. even with training off, human reviewers can still help google respond to you and protect users.[^products.gemini.training_on_your_chats]\n- **claude** transfers data to the us and other countries. its personal plans list model training as opt-out.[^35][^11]\n- **perplexity** can store data outside your country, including in the us. on the free plan, switch off **ai data retention** under **preferences** to opt out of training.[^36][^products.perplexity.training_on_your_chats]\n- **grammarly** stores data in the us. personal accounts have **data training** on by default. you can turn it off.[^37][^38]\n- **github copilot free** can use prompts and code for training unless you opt out. github stores personal data in the us and other regions.[^39][^40]\n\nwolfram alpha can keep your queries in logs.[^23] for a calculation from a lab report, enter just the quantities and units."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i get chatgpt plus for free with a student email?",
+      "a": "the public us back-to-school offer closed on {{products.chatgpt.student_plus_closed}}.[^products.chatgpt.student_plus_closed] if sheerid verified you by then, openai says you can finish claiming it on the same account.[^41] you don't need plus to use study mode.[^1]"
+    },
+    {
+      "q": "can my teacher tell if i used ai?",
+      "a": "an ai detector can flag writing you produced yourself. openai says its research found detectors too unreliable for decisions with lasting consequences for students.[^42] keep your drafts and be ready to explain how you reached your conclusion. disclose any ai help your course requires.[^21]"
+    },
+    {
+      "q": "can i use ai for school if i'm too young for a personal account?",
+      "a": "ask your school which accounts it provides. google makes gemini notebook available across age groups on workspace for education.[^7] for a personal chatgpt account, openai requires {{products.chatgpt.minimum_age_by_country}}.[^products.chatgpt.minimum_age_by_country] a parent or guardian must agree if you're {{products.chatgpt.parent_permission}}.[^products.chatgpt.parent_permission]"
+    },
+    {
+      "q": "can i practise only the flashcards i got wrong?",
+      "a": "yes. in gemini notebook, open **studio**, choose **flashcards** and mark each card **got it** or **missed it**. at the end, select **only cards you missed**.[^3] try answering aloud before you turn each card over."
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on study mode, supported plans and how to ask for hints",
+      "url": "https://help.openai.com/en/articles/11780217-using-study-mode-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on the change from notebooklm to gemini notebook",
+      "url": "https://notebook.google/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on creating quizzes and reviewing missed flashcards",
+      "url": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on choosing notebook sources and opening cited passages",
+      "url": "https://support.google.com/gemininotebook/answer/16179559?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on minimum ages for personal accounts by country",
+      "url": "https://support.google.com/accounts/answer/1350409?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on university enrolment and residence requirements for codex credits",
+      "url": "https://developers.openai.com/community/students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini notebook access for schools and personal accounts",
+      "url": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on guided learning, diagrams and videos in gemini",
+      "url": "https://support.google.com/gemini/answer/16448384?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on signing into gemini with personal, supervised and school accounts",
+      "url": "https://support.google.com/gemini/answer/13278668?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude for education, campus access and learning mode",
+      "url": "https://www.anthropic.com/news/introducing-claude-for-education",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude free and model training by plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity on basic searches and the standard plan",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity on numbered links to original web sources",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wolfram alpha examples of calculations and unit conversions",
+      "url": "https://www.wolframalpha.com/examples/science-and-technology/units-and-measures/units",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wolfram alpha on the sources button and background references",
+      "url": "https://www.wolframalpha.com/faqs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on activating copilot student through github education",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on references to matching public code and licences",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/copilot-for-common-tasks/find-matching-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly on proofreading features included in the free plan",
+      "url": "https://www.grammarly.com/grammar-check",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly on formatting references with its citation generator",
+      "url": "https://www.grammarly.com/citations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on notebook imports and what happens when a source changes",
+      "url": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "university of north texas at dallas on course rules, drafts and disclosure",
+      "url": "https://www.untdallas.edu/ai/students.php",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "boston university libraries on when to disclose or cite ai assistance",
+      "url": "https://library.bu.edu/gen-ai/verifying-citing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wolfram alpha on attribution and storing calculation inputs",
+      "url": "https://www.wolframalpha.com/termsofuse",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on using ask mode to understand code",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/chat-with-copilot/chat-in-ide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on completions and ai credits for free and student accounts",
+      "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "purdue university northwest library on verifying papers, authors and dois",
+      "url": "https://guides.pnw.edu/c.php?g=1549726&p=11623001",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on us college student eligibility and automatic renewal",
+      "url": "https://gemini.google/us/students/?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google one student offer terms, account restrictions and payment requirements",
+      "url": "https://one.google.com/offer/studentoffer8?g1_landing_page=0&hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on international student plans and excluded countries",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini notebook plans and data handling for education accounts",
+      "url": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai us privacy policy on data storage and international processing",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on personal chatgpt data controls and training defaults",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google privacy policy on worldwide server locations",
+      "url": "https://policies.google.com/privacy?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity on academic source labels and what they mean",
+      "url": "https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity privacy notice on overseas processing and storage",
+      "url": "https://www.perplexity.ai/en-GB/hub/legal/privacy-notice",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly on where it stores writing data",
+      "url": "https://support.grammarly.com/hc/en-us/articles/20916119474829-Privacy-and-security-FAQs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grammarly on individual data training defaults and controls",
+      "url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Data-Training-Control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on model training with copilot free interactions",
+      "url": "https://docs.github.com/en/copilot/reference/ai-models/model-hosting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github privacy statement on personal data storage locations",
+      "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on finishing a previously verified student plus claim",
+      "url": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on false positives in ai writing detectors",
+      "url": "https://help.openai.com/en/articles/8313351-how-can-educators-respond-to-students-presenting-ai-generated-content-as-their-own",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

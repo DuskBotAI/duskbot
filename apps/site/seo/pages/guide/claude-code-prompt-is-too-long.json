@@ -1,0 +1,257 @@
+{
+  "path": "/guides/claude-code-prompt-is-too-long",
+  "type": "guide",
+  "title": "Claude Code “Prompt is too long” fix when /compact fails",
+  "nav": "claude code prompt is too long",
+  "h1": "how do i fix “prompt is too long” in claude code?",
+  "description": "Keep your edits, recover a stuck Claude Code conversation and find what filled the context window. Includes fixes for a failed /compact and oversized files.",
+  "keyword": "claude code prompt is too long",
+  "keywords": [
+    "prompt is too long claude code",
+    "claude code context limit reached",
+    "claude code conversation too long"
+  ],
+  "tags": [
+    "claude code",
+    "context window",
+    "troubleshooting"
+  ],
+  "related": [
+    "/guides/claude-code-compact",
+    "/guides/reduce-claude-code-token-usage",
+    "/guides/claude-code-exited-with-code-1",
+    "/guides/claude-code-memory"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "s-books"
+    ],
+    "bubble": "what filled it?"
+  },
+  "og_line": "keep the edits. take back the paste.",
+  "answer": "claude code says `Prompt is too long` when your request exceeds the model’s context window.[^commands.claude-code-prompt-is-too-long.context_limit] for a long conversation, type `/compact` in claude code to summarize earlier messages, or retry an oversized first prompt in a fresh chat with less input.[^1] if one paste caused the error mid-conversation, `Restore conversation` keeps your edits.[^3]",
+  "table": {
+    "h": "which claude code error did i hit?",
+    "intro": "look at the words after the error. `Prompt is too long` appears in the transcript and in `-p` output. the usual interactive message reads `Context limit reached · /compact or /clear to continue`.[^1]\n\nbefore you clear a conversation, copy any active goal you want to keep. clearing removes the goal.[^6] type the slash commands below at the claude code prompt.",
+    "cols": [
+      "what you see",
+      "what ran out",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "`Prompt is too long` or `Context limit reached`",
+        "cells": [
+          "room for the conversation and attachments",
+          "run `/compact` to keep working on the same task"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`Not enough messages to compact.`",
+        "cells": [
+          "one exchange filled the window",
+          "run `/clear` and send less text or a smaller attachment"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`Prompt is too long · automatic compaction failed`",
+        "cells": [
+          "another error stopped the summary",
+          "fix the error at the end of the message before trying `/compact` again"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`Autocompact is thrashing`",
+        "cells": [
+          "the window filled again after each summary",
+          "ask for one function or a range of lines from the file"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "`Request too large (max 32MB)`",
+        "cells": [
+          "the api’s limit on the size of a request",
+          "use `/compact` to drop accumulated attachments unless the message says it cannot help"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`compacting cannot make it fit`",
+        "cells": [
+          "the messages alone exceed the request size limit",
+          "press [[Esc]] twice and go back past the large input, or start fresh"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`Image was too large`",
+        "cells": [
+          "the image exceeds a size or dimension limit",
+          "crop the screenshot to the part you need or resize it"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`PDF too large (max 100 pages, 20MB)`",
+        "cells": [
+          "the attachment exceeds a pdf limit",
+          "give claude the file path and ask it to read a page range"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`Claude's response exceeded the ... output token maximum`",
+        "cells": [
+          "room for claude’s reply",
+          "if claude wrote part of the answer, reply `continue` in an interactive session or ask for one file at a time"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`You've hit your session limit` or `You've hit your weekly limit`",
+        "cells": [
+          "your plan’s usage allowance",
+          "run `/usage` to see when the allowance resets"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep working without losing the conversation?",
+      "md": "**save any wording you need exactly, then tell claude what the summary should keep.** summarizing leaves your files on disk alone.[^3] writing the summary uses a separate model request.[^8]\n\n1. if you need the original error or an earlier reply word for word, export the chat first. at the claude code prompt, run the command below and choose where to save the plain text.[^2] claude code added it in v1.0.44.[^7]\n\n```text\n/export\n```\n\n2. in the same chat, run `/compact` with a short instruction.[^commands.claude-code-prompt-is-too-long.compact_focus] for example, if a build log filled the window, keep the first failure and the work since then.\n\n```text\n/compact keep the first build error, the files we changed and what we ruled out. leave out the full build log.\n```\n\n3. send the next task. if claude code shows `Referenced file` beside a filename, claude has only the path.[^5] ask it to reread the relevant function before editing.\n\nthe [guide to compacting a conversation](/guides/claude-code-compact) explains how to keep part of the chat word for word."
+    },
+    {
+      "h": "can i take back one big paste and keep my code changes?",
+      "md": "**yes. choose `Restore conversation` at the prompt that added the paste.** the other restore options can undo your own later edits to files claude touched. copy those files first if you intend to restore code.[^3]\n\nin the claude code terminal, empty the input and press [[Esc]] twice. you can also open the same menu with this command, available since v2.0.0.[^3][^7]\n\n```text\n/rewind\n```\n\n1. select the prompt where you pasted the log or attached the file.\n2. choose `Restore conversation` to keep the code as it stands.[^commands.claude-code-prompt-is-too-long.restore_conversation]\n3. claude code puts the original prompt back in the input. replace the paste with the file path before you send it.[^3]\n\nsend the shorter prompt before you exit. otherwise, the messages you rewound past can return when you resume.[^3]"
+    },
+    {
+      "h": "what if /compact fails too?",
+      "md": "**read the last line before you retry.** a failed summary and a conversation with nothing to summarize need different fixes.[^1]\n\n- **`Not enough messages to compact.`** a single exchange can fill the window. claude has no earlier turns to shorten.[^commands.claude-code-prompt-is-too-long.single_exchange] start fresh with less input.\n- **`automatic compaction failed` followed by another error.** fix the named problem first. a sign-in failure or an unavailable model will stop a manual summary too.[^commands.claude-code-prompt-is-too-long.failed_compaction] versions before v2.1.229 could leave the cause out.[^1]\n- **you stopped claude during the summary.** the conversation still needs room. run `/compact` again and resend your message. v2.1.304 fixed the error that could follow an interruption.[^1]\n\nif you need a fresh chat, save your active goal first.[^6] at the claude code prompt, give the conversation you’re leaving a name so you can find it later.[^2] v2.1.136 fixed a bug that could lose this label.[^7]\n\n```text\n/clear build-error\n```\n\nthe new conversation keeps project memory.[^2] give it a smaller first job. for example, if you saved the log as `build.log`, type this in claude code.\n\n```text\nfind the first error in build.log. read only the lines around it and tell me which file to inspect next.\n```"
+    },
+    {
+      "h": "why is my first prompt too long even after /clear?",
+      "md": "**compare the `Messages` row with everything above it.** the system prompt, tool definitions and memory files can take up space before you ask a question.[^commands.claude-code-prompt-is-too-long.context_breakdown]\n\nat the claude code prompt, run the command below. claude code added it in v1.0.86.[^7]\n\n```text\n/context\n```\n\nin fullscreen mode, type `/context all` to expand the individual entries.[^2]\n\n- **`Messages` takes the most space.** look for the file or tool output that filled the new chat. ask for a particular function or line range.[^4]\n- **the rows above `Messages` take more space together.** start with the largest tool or memory entry.[^4] trim your root `CLAUDE.md` file. move instructions for one folder into [rules that load for those files](/guides/claude-code-memory).[^1][^5]\n\nif an unused mcp server takes up room, open `/mcp` in claude code to find its name.[^2] disabling it removes its tool definitions from context.[^commands.claude-code-prompt-is-too-long.disable_server] claude code saves that choice for the project and keeps the server configuration.[^9]\n\nfor a server named `design`, use the following command in claude code. the named enable and disable commands arrived in v2.0.60.[^7]\n\n```text\n/mcp disable design\n```\n\nwhen you need those tools again, turn the server back on in the same project.[^2]\n\n```text\n/mcp enable design\n```"
+    },
+    {
+      "h": "how do i send a large log, screenshot or pdf?",
+      "md": "**give claude the smallest part that answers the question.** the api can reject a request over 32mb before it even counts tokens.[^commands.claude-code-prompt-is-too-long.request_size]\n\n- **logs and source files.** give the path and name the function or error you want. if claude needs to read the whole file, ask a [subagent](/guides/claude-code-subagents) to do it in a separate context window.[^4]\n- **screenshots.** crop to the error and the lines around it. if old images have accumulated, `/compact` drops them from context.[^1]\n- **pdfs.** ask claude to read the pages you need. if the file won’t open, look for a password or an invalid pdf before trying a smaller request.[^1]\n\nfor example, type this at the claude code prompt with the pdf in your project.\n\n```text\nuse the Read tool to read only pages 3 to 5 of spec.pdf. find the required fields for the import form.\n```\n\nif claude reports `pdftoppm is not installed`, install poppler first. page ranges need it. on a mac with homebrew, run `brew install poppler` in your shell.[^1]\n\nif `Autocompact is thrashing` keeps appearing, the summary worked. something filled the window again.[^4] the [guide to reducing token usage](/guides/reduce-claude-code-token-usage) covers how to keep repeated reads smaller."
+    },
+    {
+      "h": "how do i turn auto-compact back on?",
+      "md": "**in claude code, open `/config` and switch `Auto-compact` on.** it normally starts on and summarizes the conversation as the window fills.[^commands.claude-code-prompt-is-too-long.auto_compact]\n\n```text\n/config\n```\n\nthe toggle writes `autoCompactEnabled` to your user settings. from v2.1.235, the error can point you to that toggle when changing it would help.[^1]\n\nif the hint is missing, look for `DISABLE_AUTO_COMPACT` in your environment. project or managed settings can also override your preference.[^1] if the error offers only `/clear`, look for `DISABLE_COMPACT`. that variable turns off manual summaries too.[^1][^10]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i get my old chat back after /clear?",
+      "a": "yes. at the claude code prompt, open the conversation picker and select the name you gave the old chat.[^2] claude code added the picker command in v1.0.27.[^7]\n\n```text\n/resume\n```\n\nif you already compacted that chat, resuming brings back the summary and the messages claude kept or received since.[^11]"
+    },
+    {
+      "q": "does a context warning mean my next message will fail?",
+      "a": "no. a warning about the compaction window can appear below the model’s actual limit. even if `/context` says you exceeded the token limit, send your next message if auto-compact is on. claude code can make room automatically.[^1]"
+    },
+    {
+      "q": "why does claude code say my prompt is too long near 200k on a gateway?",
+      "a": "claude code can assume the wrong window when it doesn’t recognize a model id. compare its startup warning with the window your provider gives that model. if you use a custom `ANTHROPIC_BASE_URL` and automatic compaction fails near 200k, set the correct window or [update claude code](/guides/update-claude-code) to v2.1.299 or later.[^1]"
+    },
+    {
+      "q": "what if my editor only says claude code exited with code 1?",
+      "a": "open the editor’s log or read the output beside the exit message. the exit code alone doesn’t identify the cause.[^1] if you don’t find a context error, follow the [exit code 1 troubleshooting steps](/guides/claude-code-exited-with-code-1) before clearing your chat."
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code error messages and recovery commands",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code slash commands",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rewinding a conversation and keeping file edits",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "recovering when the context keeps filling up",
+      "url": "https://code.claude.com/docs/en/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what fills the claude code context window",
+      "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what happens to an active goal when you clear a chat",
+      "url": "https://code.claude.com/docs/en/goal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command releases and fixes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how claude code uses tokens during compaction",
+      "url": "https://code.claude.com/docs/en/prompt-caching",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "disabling an mcp server without removing it",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "environment variables that disable compaction",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what claude code restores when you resume a session",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

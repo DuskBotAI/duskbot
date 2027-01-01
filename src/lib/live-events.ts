@@ -4,7 +4,7 @@ import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, m
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
 import { noteTurnEvent } from "@/state/turn-status";
 import { noteContextEvent } from "@/state/thread-context";
-import { noteReplyEvent, noteReplyLanded } from "@/state/live-reply";
+import { noteReplyEvent, noteReplyLanded, restoreLiveReply } from "@/state/live-reply";
 
 export const LIVE_EVENTS_PATH = "/api/events";
 export const LIVE_EVENTS_STALE_MS = 40_000;
@@ -189,6 +189,9 @@ function tapLiveFrame(frame: ServerFrame): void {
     noteContextEvent(frame.event);
     noteReplyEvent(frame.event);
     recordRuntimeEvent(frame.event);
+  } else if (frame.kind === "reply.sofar") {
+    for (const event of frame.status) noteTurnEvent(event);
+    restoreLiveReply(frame.threadId, frame.text);
   } else if (frame.kind === "message" && frame.message?.role === "bot" && frame.message?.kind === "text") {
     noteReplyLanded(frame.threadId, frame.message.id);
     recordBotTextMessage(frame.message, frame.threadId);

@@ -1,0 +1,221 @@
+{
+  "path": "/guides/is-codex-free",
+  "type": "guide",
+  "title": "Codex free trial, student credits and local models",
+  "nav": "codex free trial",
+  "h1": "how can i use codex without paying?",
+  "description": "Find the Codex trial in ChatGPT Free, see who qualifies for student and open source credits, and run the Codex CLI with a local model.",
+  "keyword": "codex free trial",
+  "keywords": [
+    "free codex",
+    "codex free trial",
+    "codex free tier",
+    "codex free for students",
+    "codex free credits"
+  ],
+  "tags": [
+    "codex",
+    "chatgpt",
+    "student credits",
+    "open source",
+    "local models"
+  ],
+  "related": [
+    "/ai-plans/codex",
+    "/guides/install-codex-cli",
+    "/guides/use-claude-code-free"
+  ],
+  "connectors": [],
+  "voice": 2,
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-coins",
+      "s-key"
+    ],
+    "bubble": "what does $0 get me?"
+  },
+  "og_line": "try the desktop app or run a local model.",
+  "answer": "chatgpt free includes a limited codex trial.[^2] sign in to the **chatgpt desktop app** and select **codex**.[^3] you get gpt-6 luna at standard speed as access rolls out.[^commands.codex-free.luna_rollout] the trial leaves out the command-line interface (cli).[^plans.chatgpt.free.tool] with the cli installed, `codex --oss` can use a local model through ollama or lm studio.[^commands.codex-free.local_providers] openai's guide doesn't say whether local mode needs a chatgpt sign-in or plan.[^6]",
+  "table": {
+    "h": "which codex offer can i use?",
+    "cols": [
+      "route",
+      "who qualifies",
+      "what you get",
+      "when it ends",
+      "what happens next"
+    ],
+    "rows": [
+      {
+        "label": "chatgpt free",
+        "cells": [
+          "free accounts as access rolls out",
+          "gpt-6 luna at standard speed on desktop. no cli or cloud tasks",
+          "no fixed trial length published",
+          "at a usage limit, look for your next reset in **settings > usage**"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "chatgpt go",
+        "cells": [
+          "existing go subscribers. go itself costs money",
+          "the same limited desktop trial as free. no cli, editor extension or cloud tasks",
+          "no fixed trial length published",
+          "follow the limit notice in your account and look for your reset time in **settings > usage**"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "codex for students",
+        "cells": [
+          "verified university students who study and live in the us or canada",
+          "{{commands.codex-free.student_grant}} for codex, once per student",
+          "when spent or {{commands.codex-free.student_term}} after the grant date",
+          "unused credits expire. you can still use whatever your plan includes"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "codex for open source",
+        "cells": [
+          "maintainers openai accepts into the program",
+          "chatgpt pro with codex, api credits for eligible project work and possible codex security access",
+          "the pro grant lasts six months. the program overview gives no per-project api credit amount or expiry",
+          "the overview doesn't say whether pro renews or what happens afterward. read the linked program terms before applying"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "local models",
+        "cells": [
+          "people with a computer that can run a suitable model in ollama or lm studio",
+          "the open-source codex cli using your local model with `--oss`",
+          "no trial deadline listed for local mode",
+          "you can keep running the model locally. openai's setup guide doesn't specify sign-in or plan requirements for this mode"
+        ],
+        "src": [
+          6,
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start the codex free trial?",
+      "md": "**you can try codex without opening a project folder.**[^commands.codex-vs-chatgpt.projectless_chat]\n\n1. open the chatgpt desktop app and sign in with your chatgpt free account. choose **codex** in the product selector.[^commands.codex-vs-chatgpt.desktop_selector]\n2. select **new chat** beside **recents**.[^commands.codex-vs-chatgpt.projectless_chat]\n3. open the model control below the message box. if you see the power slider, choose **advanced** and look for **gpt-6 luna**.[^7]\n\npaste a short function you're comfortable sharing. try a question you can answer yourself, so you can judge the result.[^7]\n\n```text\nwhat happens if this function receives an empty string?\nshow me the line that decides it and suggest a test.\n```\n\nbefore opening a real project, remember that the default auto setting lets codex edit files and run commands inside that folder without asking each time.[^agents.codex.permission_default]"
+    },
+    {
+      "h": "what does the codex free tier leave out?",
+      "md": "**paying for go still leaves you with the desktop trial.**[^plans.chatgpt.go.tool]\n\nas of 29 december 2026, openai lists the cli, the code editor extension and codex on the web under plus. free and go get desktop access as it rolls out.[^1] see the [codex plan breakdown](/ai-plans/codex) if you need a particular tool.\n\nneither free nor go includes [codex cloud](/guides/codex-cloud). you can't hand a task to an openai computer and let it finish while your laptop sleeps.[^3]\n\nchatgpt free also leaves out built-in image generation inside codex.[^commands.codex-free.free_images] you can still create images in chatgpt under its separate limits.[^1]\n\nopenai publishes no fixed message count for the free trial. its estimates for luna on plus don't tell you how many requests your free account gets.[^1]\n\nif it doesn't have to be codex, we make dusk bot, a desktop app that comes with free models, so you can start without an ai account.[^9] the app costs nothing for personal use on your own computer. work use needs a license.[^10]"
+    },
+    {
+      "h": "how do i avoid getting charged?",
+      "md": "**an openai api key can run up a separate bill even when you're working on your own computer.**[^commands.codex-sign-in.api_billing]\n\nfor the desktop trial, choose **sign in with chatgpt**. when you reach a limit, open **settings > usage** and look for its reset time. wait for that reset instead of buying credits or switching to an api key.[^3]\n\nif you've used the cli before, find out which sign-in method it remembers before sending another request.[^commands.codex-sign-in.status]\n\n```sh\ncodex login status\n```\n\nif it shows an api key, you can clear the saved credentials with this command.[^commands.codex-sign-in.logout]\n\n```sh\ncodex logout\n```\n\non plus and pro, eligible requests can automatically spend credits you already have once your included allowance runs out.[^commands.codex-usage.automatic_credits] to see where they went, open **codex > settings > usage & billing > analytics > credits history** in the desktop app.[^3]"
+    },
+    {
+      "h": "how do i claim codex student credits?",
+      "md": "**where you live on the day you claim matters.**[^commands.codex-free.student_residence]\n\nyou must attend a degree-granting university in the us or canada and currently live in either country. a university email alone won't qualify you if you live elsewhere.[^4]\n\nread openai's service credit terms before you claim. activating the offer means you agree to them.[^4]\n\n1. open **codex for students** and select **claim now**.[^4]\n2. sign in to the chatgpt account you want to use. a personal account on free, go, plus or pro qualifies.[^4]\n3. verify your student status with your university email. openai automatically adds {{commands.codex-free.student_grant}} when verification succeeds.[^commands.codex-free.student_grant]\n\nlook for {{commands.codex-free.student_balance}} under **settings > usage**.[^commands.codex-free.student_balance][^3] those credits extend your codex usage. they can't pay an api bill.[^4]\n\nfor gpt-6.2 sol, openai estimates {{plans.chatgpt.facts.task_low}} to {{plans.chatgpt.facts.task_high}} credits per typical codex task.[^1] free and go use gpt-6 luna on desktop, so that estimate doesn't apply to the trial.[^commands.codex-free.luna_rollout]\n\nthe grant expires {{commands.codex-free.student_term}} after openai awards it.[^commands.codex-free.student_term] you get the grant once. there's no monthly refill.[^4]"
+    },
+    {
+      "h": "what can open source maintainers get?",
+      "md": "**read the codex for open source program terms before applying. submitting the application means you agree to them.**[^5]\n\non **codex for open source**, choose **apply today**. if you're a core maintainer or run a widely used public project, apply. if your project falls outside those criteria but plays an important role in the ecosystem, apply anyway and explain why.[^5]\n\none application covers the benefits available through the codex open source fund.[^5] the program offers {{commands.codex-free.maintainer_pro}} for everyday coding, sorting issues and reviewing changes.[^commands.codex-free.maintainer_pro]\n\nyou can also apply for api credits for project work such as automated reviews of proposed code changes or preparing releases.[^commands.codex-free.maintainer_api] the program overview doesn't give a per-project credit amount or expiry date.[^5]\n\nopenai considers codex security access case by case for core maintainers with write access to the project.[^commands.codex-free.maintainer_security]\n\nopenai's program overview doesn't say whether the pro grant renews or what you'd owe afterward.[^5]"
+    },
+    {
+      "h": "how do i run the codex cli with a local model?",
+      "md": "**you can use the open-source cli with a model running on your computer.**[^8][^commands.codex-free.local_providers]\n\n[install the codex cli](/guides/install-codex-cli) and load an open model your computer can run in ollama or lm studio. in local mode, that model answers your requests. the desktop trial uses openai's gpt-6 luna.[^6][^1]\n\nopenai's local setup guide doesn't recommend a specific model download or give a minimum memory requirement. it doesn't say whether local mode requires a chatgpt sign-in or plan.[^6]\n\nstart an interactive session from your terminal.[^6]\n\n```sh\ncodex --oss\n```\n\nchoose your local provider when prompted. if you always use ollama, put this setting in your personal [codex configuration file](/guides/codex-config-toml) at `~/.codex/config.toml` [^6]\n\n```toml\noss_provider = \"ollama\"\n```\n\nkeep launching codex with `--oss` to use local mode. the setting chooses which provider answers in that mode.[^6]\n\nif you're running a script, `codex exec` exits with an error when no local provider is selected. set the default above or choose the provider for that run with `--local-provider` [^6]"
+    },
+    {
+      "h": "does openai train its models on free codex chats?",
+      "md": "**openai's codex help article doesn't give a separate training default for free or go.**[^3]\n\nyour chatgpt training controls apply to content processed through codex, including screenshots from computer use.[^commands.codex-vs-chatgpt.training_controls] review **chatgpt data controls** before sharing private code. openai says plus and pro conversations may train models unless you turn training off.[^3]\n\nlocal session history and usage reporting have separate settings. codex saves local transcripts under `CODEX_HOME` by default.[^6] it also sends anonymous usage and health data to openai by default.[^commands.codex-free.anonymous_metrics]\n\nto turn off built-in analytics, add this to your personal codex configuration file.[^6]\n\n```toml\n[analytics]\nenabled = false\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how many days does the codex free trial last?",
+      "a": "openai calls it limited trial access without publishing a fixed number of days for free or go.[^2] for your current allowance and reset time, open **settings > usage** in chatgpt.[^3]"
+    },
+    {
+      "q": "can i use codex student credits in the cli?",
+      "a": "the student offer extends codex usage on your existing chatgpt plan. openai doesn't promise extra access to the cli or editor extension with the grant.[^4] the credits are for chatgpt, so they won't cover requests made with an api key.[^1]"
+    },
+    {
+      "q": "can i get free codex credits by inviting a friend?",
+      "a": "openai doesn't promise referral credits for free accounts.[^3] some plus and pro offers give you a saved usage reset, which refills an allowance when redeemed.[^commands.codex-usage-reset.referrals] if **invite a friend** appears in your profile menu, open it to see the current reward, who qualifies and when it expires.[^3]"
+    },
+    {
+      "q": "do i get my credits back if codex fails?",
+      "a": "a failed or unfinished task can still use your allowance or credits.[^commands.codex-free.failed_tasks] open the task and look for an approval request or changes it already made before running it again. openai doesn't promise a refund because the result wasn't useful.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex access, usage and billing",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex trial access by plan",
+      "url": "https://chatgpt.com/codex/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex usage and data controls",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "codex for students",
+      "url": "https://developers.openai.com/community/students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "codex for open source",
+      "url": "https://developers.openai.com/community/codex-for-oss",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "codex local providers and analytics settings",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on choosing a codex model",
+      "url": "https://learn.chatgpt.com/docs/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "open source components of codex",
+      "url": "https://learn.chatgpt.com/docs/open-source",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: questions",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

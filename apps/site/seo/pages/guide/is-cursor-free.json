@@ -1,0 +1,211 @@
+{
+  "path": "/guides/is-cursor-free",
+  "type": "guide",
+  "title": "Is Cursor free? Usage limits, models and trial details",
+  "nav": "is cursor free?",
+  "h1": "is cursor free, and when does it run out?",
+  "description": "See what Cursor's free plan includes, where to find your next reset, which models cost extra and what you can do when you hit the limit.",
+  "keyword": "is cursor free",
+  "keywords": [
+    "is cursor free",
+    "cursor free plan",
+    "cursor free trial",
+    "cursor free usage limit",
+    "cursor free tier"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "usage limits",
+    "free plans"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/guides/is-codex-free",
+    "/guides/use-claude-code-free"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-coins",
+      "s-button"
+    ],
+    "bubble": "free until when?"
+  },
+  "og_line": "the free plan stays. the allowance runs out.",
+  "answer": "yes. cursor, now grok build, has a free plan at {{plans.grok.free.month}} a month.[^agents.cursor.what_it_is][^plans.grok.free.month] you get limited use of agent, chat and tab autocomplete.[^commands.cursor-free.free_features] grok build doesn't publish a fixed number of free requests or tab completions.[^1] on the x subscription, open **grok dashboard > usage** for your next reset date.[^commands.cursor-free.reset_date] on legacy hobby, open **billing**.[^2]",
+  "table": {
+    "h": "what works on cursor free and what needs a paid plan?",
+    "cols": [
+      "feature",
+      "free",
+      "what a paid plan changes"
+    ],
+    "rows": [
+      {
+        "label": "agent and chat",
+        "cells": [
+          "{{plans.grok.free.usage}} usage",
+          "plus adds a weekly allowance shared with grok"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "included models",
+        "cells": [
+          "{{commands.cursor-free.free_models}}",
+          "plus has the same models. premium adds a choice of speed and effort"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "tab autocomplete",
+        "cells": [
+          "yes, with limited usage",
+          "tab still uses built-in models even if you pay for a separate api key"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "claude, gemini and gpt",
+        "cells": [
+          "unavailable",
+          "premium or higher, with prepaid credit charged from the first request"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "cloud agents",
+        "cells": [
+          "unavailable",
+          "the x subscription's premium plan or higher. plus leaves them out"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "your own api key",
+        "cells": [
+          "free isn't listed as supporting personal keys",
+          "premium or higher for individual accounts. your provider bills you for chat requests"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does cursor free expire after a trial?",
+      "md": "**free is a plan with no listed expiry date.**[^1]\n\nas of 29 december 2026, grok build lists no standard free trial of a paid plan or trial length.[^1][^8] new customers choose a plan under the x subscription, which includes free.[^1]\n\nopen **grok dashboard > billing** and look at **current plan**.[^1] if it says free, there's no trial deadline to count down to.[^1]\n\nstill seeing **hobby**? that's the older free plan.[^1] it gives you the same grok build features as free.[^commands.cursor-free.hobby_features] you can keep it without switching subscriptions.[^1]"
+    },
+    {
+      "h": "how much free usage do i have left?",
+      "md": "**use the balance on your account to judge how much work you can finish.**\n\non the x subscription, **grok dashboard > usage** shows how much you've used, your next reset and any prepaid credit.[^2] your editor settings show the same remaining usage.[^commands.cursor-free.editor_balance]\n\ngrok build describes a weekly reset for the x subscription.[^2] it publishes a weekly allowance for paid plans, with no separate timetable or request count for free.[^1][^4]\n\non legacy hobby, open **grok dashboard > billing** instead. legacy usage resets monthly with the billing cycle.[^2]\n\nyour choice of model affects how quickly you spend the allowance.[^commands.cursor-free.model_usage] for a useful estimate, note your balance before asking agent to fix a failing test. compare it again after the fix."
+    },
+    {
+      "h": "what happens when i hit the cursor free limit?",
+      "md": "**you'll see a notification in the editor.**[^commands.cursor-free.limit_notice] grok build doesn't publish the exact wording of that notice.[^2]\n\n- **to keep spending at zero**, wait for the reset date under **usage**.[^2] you can also take the next question to another coding assistant.\n- **if you're considering an upgrade**, compare the [cursor plans and their allowances](/ai-plans/cursor). upgrades take effect immediately.[^1]\n- **if you already have a paid plan**, going beyond the weekly allowance can spend prepaid credit at the selected model's rate.[^4] review **billing > additional usage credits** before turning on automatic refills.[^4]"
+    },
+    {
+      "h": "why did tab stop suggesting code?",
+      "md": "**if the gray suggestions disappear, check your remaining usage first.**\n\nfree includes limited tab completions.[^commands.cursor-free.free_features] open **grok dashboard > usage** on the x subscription or **grok dashboard > billing** on legacy hobby.[^2]\n\ntab suggests code as you type, using your recent edits and the surrounding code.[^7] if you have usage left, click the **tab** indicator in the bottom-right corner of the editor.[^commands.cursor-free.tab_controls]\n\nlook for a snooze, a global setting that turns suggestions off, or a rule for the file type you're editing.[^7] if suggestions work in a javascript file but disappear in markdown, start with the file type setting.\n\nopen **grok build settings > tab** for the full controls.[^7] when a suggestion appears, press `Tab` to accept it or `Esc` to dismiss it.[^7] to accept one word at a time, use `Cmd+Arrow Right` or `Ctrl+Arrow Right`.[^7]"
+    },
+    {
+      "h": "can i use my own api key on cursor free?",
+      "md": "**free isn't listed as supporting personal api keys, and plus excludes them.**[^4][^5]\n\ngrok build lists the x subscription's premium plan and above for individual accounts, along with legacy pro, pro+ and ultra.[^5]\n\nyour provider bills you directly for requests made with your key.[^commands.cursor-free.key_billing] on eligible individual plans, those requests leave your included usage and prepaid credit untouched.[^5]\n\nthere's a privacy trade-off. grok build sends the key to its servers over an encrypted connection with each request and discards it afterward.[^5] your provider's privacy policy applies. grok build's zero data retention policy doesn't cover these requests.[^5]\n\non an eligible plan, open **grok build settings > models**, choose your provider, paste the key and click **save**.[^5] supported options include claude, gemini and standard openai chat models without reasoning.[^5]\n\npersonal keys work with chat models only. tab keeps using grok build's built-in models.[^commands.cursor-free.key_scope]"
+    },
+    {
+      "h": "does cursor train on my code on the free plan?",
+      "md": "**turn on privacy mode before asking about private code.**\n\ngrok build gives a default setting for teams but doesn't publish a training default for individual free accounts.[^6] look at the switch on yours.\n\n1. open grok build settings with `Cmd+Shift+J` or `Ctrl+Shift+J`.[^6]\n2. choose **general** in the sidebar and turn on **privacy mode**.[^commands.cursor-free.privacy_controls]\n\nwith privacy mode on, neither grok build nor its model providers use your code for training.[^commands.cursor-free.privacy_training]\n\nai features still send your prompts and relevant code to model providers.[^6] the privacy overview gives no storage country for free accounts.[^6] if your code has to stay on your machine, leave those features off."
+    },
+    {
+      "h": "can i switch to codex inside cursor for free?",
+      "md": "**chatgpt free includes limited codex access in the desktop app only.**[^plans.chatgpt.free.tool] that allowance doesn't cover the codex editor extension.[^plans.chatgpt.free.tool]\n\nif you're halfway through a fix, keep cursor open and take the question to the [codex desktop app](/guides/is-codex-free). give it the error, the change you already made and the result you expected. ask for a small fix you can review back in cursor.\n\nif staying inside the editor matters, chatgpt plus includes codex in supported code editors.[^plans.chatgpt.plus.tool] for another option, see [can you use claude code for free?](/guides/use-claude-code-free)"
+    }
+  ],
+  "faq": [
+    {
+      "q": "which models can i use on cursor free?",
+      "a": "the free plan includes {{commands.cursor-free.free_models}}.[^commands.cursor-free.free_models] open the model picker at the top of chat to see your selection. press `Cmd+/` or `Ctrl+/` to cycle through models.[^3]"
+    },
+    {
+      "q": "does unused cursor free usage roll over?",
+      "a": "no. unused included usage doesn't carry into the next period on the x subscription or legacy plans.[^2] look under **usage** for your next reset on the x subscription, or **billing** on legacy hobby.[^2]"
+    },
+    {
+      "q": "will upgrading to plus let me use claude in cursor?",
+      "a": "no. plus includes grok and composer only.[^3] the x subscription's premium plan and above offer claude at the provider's api price, paid from prepaid credit starting with your first request.[^4]"
+    },
+    {
+      "q": "can i run cursor cloud agents on the free tier?",
+      "a": "no. free and plus both exclude cloud agents.[^agents.cursor.known_limit] for a new individual subscription, [cloud agents](/guides/cursor-cloud-agents) start with the x subscription's premium plan.[^1] they draw from the same weekly allowance as agent in the editor.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build pricing and free plan features",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build usage limits and reset dates",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build available models by plan",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/available-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build model pricing and additional usage",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build personal api keys and billing",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build privacy mode and data handling",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build tab completion and controls",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription pricing and existing plans",
+      "url": "https://docs.grok.com/x-subscription/pricing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

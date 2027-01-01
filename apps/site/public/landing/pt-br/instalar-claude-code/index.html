@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como instalar o Claude Code no Windows, Mac e Linux</title>
+<meta name="description" content="Baixe o Claude Code para usar sem terminal ou copie o comando para Windows, Mac, Linux e WSL. Veja como fazer login e corrigir cinco erros de instalação.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://dusk.bot/pt-br/instalar-claude-code">
+<link rel="alternate" type="text/markdown" href="/pt-br/instalar-claude-code.md">
+<link rel="alternate" hreflang="en" href="https://dusk.bot/guides/install-claude-code">
+<link rel="alternate" hreflang="x-default" href="https://dusk.bot/guides/install-claude-code">
+<link rel="alternate" hreflang="de" href="https://dusk.bot/de/claude-code-installieren">
+<link rel="alternate" hreflang="pt-BR" href="https://dusk.bot/pt-br/instalar-claude-code">
+<link rel="alternate" hreflang="ja" href="https://dusk.bot/ja/claude-code-install">
+<meta property="og:site_name" content="dusk bot">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://dusk.bot/pt-br/instalar-claude-code">
+<meta property="og:title" content="Como instalar o Claude Code no Windows, Mac e Linux">
+<meta property="og:description" content="Baixe o Claude Code para usar sem terminal ou copie o comando para Windows, Mac, Linux e WSL. Veja como fazer login e corrigir cinco erros de instalação.">
+<meta property="og:image" content="https://dusk.bot/art/og6/home.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="meet dusk bot, with the purple cat bot standing in the title between the words, and five pixel bots on a hill under a blue pixel sky">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Como instalar o Claude Code no Windows, Mac e Linux">
+<meta name="twitter:description" content="Baixe o Claude Code para usar sem terminal ou copie o comando para Windows, Mac, Linux e WSL. Veja como fazer login e corrigir cinco erros de instalação.">
+<meta name="twitter:image" content="https://dusk.bot/art/og6/home.jpg">
+<meta name="twitter:image:alt" content="meet dusk bot, with the purple cat bot standing in the title between the words, and five pixel bots on a hill under a blue pixel sky">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/art/icon-192.png?v=c9cc753c" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=ee212480">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=46e9899c">
+<link rel="stylesheet" href="/pages.css?v=2e36529d">
+<link rel="stylesheet" href="/seo.css?v=b888888d">
+<link rel="stylesheet" href="/plans.css?v=d2d513b9">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Instalar o Claude Code","item":"https://dusk.bot/pt-br/instalar-claude-code"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Como baixar e instalar o Claude Code no Windows, Mac e Linux","description":"Baixe o Claude Code para usar sem terminal ou copie o comando para Windows, Mac, Linux e WSL. Veja como fazer login e corrigir cinco erros de instalação.","inLanguage":"pt-BR","image":"https://dusk.bot/art/og6/home.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"mainEntityOfPage":"https://dusk.bot/pt-br/instalar-claude-code"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"Preciso instalar o Node.js para usar o Claude Code?","acceptedAnswer":{"@type":"Answer","text":"Não. O instalador nativo dispensa o Node.js. Só a instalação via npm exige o Node.js 18 ou posterior."}},{"@type":"Question","name":"O Claude Code funciona no Windows sem Git Bash e sem WSL?","acceptedAnswer":{"@type":"Answer","text":"Sim. Sem o Git for Windows, o Claude Code usa o PowerShell para executar comandos. Instale o Git for Windows se precisar da ferramenta Bash. O WSL é opcional."}},{"@type":"Question","name":"Por que o Claude Code funciona no VS Code, mas não no terminal?","acceptedAnswer":{"@type":"Answer","text":"A extensão usa uma cópia interna do Claude Code e não adiciona o comando claude ao PATH. Para chamar o programa pelo terminal, faça também a instalação independente."}},{"@type":"Question","name":"Preciso de uma chave de API se já assino o Claude Pro?","acceptedAnswer":{"@type":"Answer","text":"Não. Entre pelo navegador com a conta da assinatura. Se o terminal detectar a variável ANTHROPIC_API_KEY e perguntar se deve usar a chave, recuse para continuar com a assinatura. Se você aprovar a chave, ela passa a ter prioridade sobre o login do plano. Para mudar essa escolha depois, use a opção \"Use custom API key\" em /config . No modo não interativo ( claude -p ), a chave sempre é usada quando está definida."}}]}</script>
+</head>
+<body>
+<!--email_off-->
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header class="bar"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><nav aria-label="Navegação principal"><a href="/download">Baixar</a><a href="/docs">Documentação</a><a href="/pricing">Preços</a><a class="cta" href="/dashboard/">Entrar</a></nav><details class="menu"><summary><span class="vh">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="Todas as páginas"><a href="/download">Baixar</a><a href="/docs">Documentação</a><a href="/pricing">Preços</a><a href="/changelog">Novidades</a><a href="/about">Sobre</a><a href="/contact">Contato</a><a class="cta" href="/dashboard/">Entrar</a></nav></details></header>
+<main id="main" class="inner p-doc p-seo p-seo-plan">
+<div class="docs wrap seo">
+<aside class="docs-side"><nav class="docs-nav" aria-label="Guias em português"><div role="group" aria-label="Guias em português"><p class="nh" aria-hidden="true">Guias em português</p><ul><li><a href="/pt-br/cancelar-chatgpt">Cancelar o ChatGPT</a></li><li><a href="/pt-br/chatgpt-go-ou-plus">ChatGPT Go ou Plus</a></li><li><a href="/pt-br/chatgpt-gratis">ChatGPT grátis</a></li><li><a href="/pt-br/chatgpt-preco">Planos do ChatGPT</a></li><li><a href="/pt-br/claude-code-preco">Preço do Claude Code</a></li><li><a href="/pt-br/claude-gratis">Claude grátis</a></li><li><a href="/pt-br/claude-ou-chatgpt">Claude ou ChatGPT</a></li><li><a href="/pt-br/claude-preco">Planos do Claude</a></li><li><a href="/pt-br/codex-preco">Preço do Codex</a></li><li><a href="/pt-br/gemini-preco">Preços do Gemini</a></li><li><a href="/pt-br/ia-para-estudantes">IA para estudantes</a></li><li><a href="/pt-br/instalar-claude-code" aria-current="page">Instalar o Claude Code</a></li><li><a href="/pt-br/openclaw-como-instalar">Instalar o OpenClaw</a></li><li><a href="/pt-br/perplexity-preco">Preços do Perplexity</a></li></ul></div></nav></aside>
+<details class="docs-jump"><summary><span>Guias</span><b>Instalar o Claude Code</b></summary><nav class="docs-nav" aria-label="Guias em português"><div role="group" aria-label="Guias em português"><p class="nh" aria-hidden="true">Guias em português</p><ul><li><a href="/pt-br/cancelar-chatgpt">Cancelar o ChatGPT</a></li><li><a href="/pt-br/chatgpt-go-ou-plus">ChatGPT Go ou Plus</a></li><li><a href="/pt-br/chatgpt-gratis">ChatGPT grátis</a></li><li><a href="/pt-br/chatgpt-preco">Planos do ChatGPT</a></li><li><a href="/pt-br/claude-code-preco">Preço do Claude Code</a></li><li><a href="/pt-br/claude-gratis">Claude grátis</a></li><li><a href="/pt-br/claude-ou-chatgpt">Claude ou ChatGPT</a></li><li><a href="/pt-br/claude-preco">Planos do Claude</a></li><li><a href="/pt-br/codex-preco">Preço do Codex</a></li><li><a href="/pt-br/gemini-preco">Preços do Gemini</a></li><li><a href="/pt-br/ia-para-estudantes">IA para estudantes</a></li><li><a href="/pt-br/instalar-claude-code" aria-current="page">Instalar o Claude Code</a></li><li><a href="/pt-br/openclaw-como-instalar">Instalar o OpenClaw</a></li><li><a href="/pt-br/perplexity-preco">Preços do Perplexity</a></li></ul></div></nav></details>
+<article class="doc prose seo-page">
+<p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>Português<span aria-hidden="true">/</span><a href="/guides/install-claude-code" hreflang="en" lang="en">English</a></p>
+<header class="seo-top"><h1>Como baixar e instalar o Claude Code no Windows, Mac e Linux</h1>
+<p class="lede seo-answer">No Windows, instale o Claude Code com <code>irm https://claude.ai/install.ps1 | iex</code> no PowerShell.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup> No Mac, Linux ou WSL, rode <code>curl -fsSL https://claude.ai/install.sh | bash</code> no terminal.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup> Abra uma nova janela do terminal na pasta do projeto, digite <code>claude</code> e faça login pelo navegador.<sup><a href="#src-2" aria-label="fonte 2">2</a></sup> Se preferir, use o aplicativo para computador.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p class="seo-meta seo-boiler">por <a href="/about">dusk bot</a> · atualizado em <time datetime="2026-12-29">29 de dezembro de 2026</time> · fontes conferidas em <time datetime="2026-12-29">29 de dezembro de 2026</time></p></header>
+<section class="seo-sec" aria-labelledby="onde-baixar-o-claude-code-sem-usar-o-terminal"><h2 id="onde-baixar-o-claude-code-sem-usar-o-terminal">Onde baixar o Claude Code sem usar o terminal</h2>
+<p><strong>O aplicativo do Claude para computador já inclui o Claude Code.</strong><sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>Na página de configuração da Anthropic, procure a seção “Instalar Claude Code”. No aviso “Prefere uma interface gráfica?”, escolha macOS, Windows ou Linux para baixar o aplicativo.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>No Linux, a Anthropic orienta a instalar o aplicativo pelo gerenciador de pacotes <code>apt</code>, seguindo as instruções de instalação para Linux.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<p>Se você já trabalha no VS Code, outra opção é instalar a extensão do Claude Code. Ela já vem com uma cópia própria do programa e abre a conversa em um painel do editor.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="requisitos-do-computador-e-da-conta"><h2 id="requisitos-do-computador-e-da-conta">Requisitos do computador e da conta</h2>
+<p><strong>Confira se você já tem acesso antes de contratar outro plano.</strong></p>
+<p>O <a href="/pt-br/claude-gratis">Claude grátis</a> não inclui o Claude Code.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup> Se você só quer tirar dúvidas sobre um trecho de código, comece pelo chat gratuito.</p>
+<p>Quem assina Pro, Max ou Ultra pode entrar com a própria conta do Claude. Se a empresa usa Team ou Enterprise, entre com a conta que recebeu o convite da equipe.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></p>
+<p>Também dá para usar créditos pré-pagos da API pelo Claude Console ou acessar o serviço por um provedor de nuvem compatível.<sup><a href="#src-2" aria-label="fonte 2">2</a></sup> Vale comparar os <a href="/pt-br/claude-code-preco">custos do Claude Code</a> antes de comprar créditos.</p>
+<p>Para instalar pelo terminal, confira os requisitos mínimos da Anthropic.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<ul><li><strong>Memória e processador:</strong> 4 GB de RAM e processador x64 ou ARM64.</li><li><strong>Windows:</strong> Windows 10 versão 1809 ou posterior, ou Windows Server 2019 em diante.</li><li><strong>Mac:</strong> macOS 13 ou posterior.</li><li><strong>Linux:</strong> Ubuntu 20.04, Debian 10 ou Alpine 3.19 em diante.</li><li><strong>Conexão:</strong> acesso à internet em um país atendido pela Anthropic.</li><li><strong>Terminal:</strong> Bash, Zsh, PowerShell ou CMD.</li></ul>
+</section>
+<section class="seo-sec" aria-labelledby="comandos-para-instalar-o-claude-code"><h2 id="comandos-para-instalar-o-claude-code">Comandos para instalar o Claude Code</h2>
+<p><strong>Escolha apenas um método de instalação. A Anthropic recomenda o instalador nativo.</strong><sup><a href="#src-1" aria-label="fonte 1">1</a></sup><sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<p><strong>Windows com PowerShell</strong></p>
+<p>Se a linha onde você digita começa com <code>PS C:\</code>, use o comando abaixo. Você pode abrir o PowerShell com sua conta normal, sem privilégios de administrador.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<div class="code"><pre><code>irm https://claude.ai/install.ps1 | iex</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>Windows com Prompt de Comando (CMD)</strong></p>
+<p>Se aparece <code>C:\Users\SeuNome&gt;</code> sem o <code>PS</code> no início, copie esta linha inteira.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<div class="code"><pre><code>curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>Mac, Linux e WSL</strong></p>
+<p>Se o projeto usa ferramentas do Linux no Windows, abra sua distribuição do WSL. Faça a instalação e execute o Claude Code dentro dela.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<div class="code"><pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>No Alpine Linux, rode <code>apk add bash curl</code> antes de executar o instalador.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p><strong>Homebrew no Mac</strong></p>
+<p>Se você já gerencia seus programas pelo Homebrew, este comando instala a versão estável do Claude Code.<sup><a href="#src-5" aria-label="fonte 5">5</a></sup></p>
+<div class="code"><pre><code>brew install --cask claude-code</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>WinGet no Windows</strong></p>
+<p>Também dá para instalar pelo gerenciador de pacotes do Windows.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<div class="code"><pre><code>winget install Anthropic.ClaudeCode</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>O instalador nativo não mostra uma barra de progresso durante o download. Espere o comando terminar antes de abrir outra janela.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="como-fazer-login-e-testar-o-primeiro-comando"><h2 id="como-fazer-login-e-testar-o-primeiro-comando">Como fazer login e testar o primeiro comando</h2>
+<p><strong>Se aparecer o número da versão, o terminal já encontrou o Claude Code.</strong><sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>Abra uma nova janela do terminal e rode o comando de verificação.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<div class="code"><pre><code>claude --version</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>Para conferir também as configurações e ver sugestões de correção, rode <code>claude doctor</code> no terminal.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>Agora abra o terminal na pasta do projeto que você quer explorar e inicie uma sessão.<sup><a href="#src-2" aria-label="fonte 2">2</a></sup></p>
+<div class="code"><pre><code>claude</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<ol><li>Entre na sua conta na janela do navegador que abrir.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></li><li>Se o navegador não abrir, pressione <code>c</code> no terminal para copiar o endereço de login e cole-o no navegador.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></li><li>Se o navegador mostrar um código, cole-o no campo <code>Paste code here if prompted</code> do terminal.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></li><li>Quando aparecer <code>Login successful</code>, pressione Enter para continuar.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></li></ol>
+<p>Confira a pasta indicada acima do campo de conversa. O Claude lê os arquivos do projeto conforme precisa deles.<sup><a href="#src-2" aria-label="fonte 2">2</a></sup> Para começar, digite este pedido dentro da sessão.</p>
+<p><code>O que este projeto faz? Mostre em qual arquivo a execução começa e explique para que serve cada pasta principal. Não altere nenhum arquivo.</code></p>
+<p>Digite <code>/help</code> para consultar os comandos disponíveis ou <code>/exit</code> para sair. Para retomar a conversa mais recente, rode <code>claude -c</code> na mesma pasta.<sup><a href="#src-2" aria-label="fonte 2">2</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="cinco-erros-comuns-na-instalac-a-o-e-no-login"><h2 id="cinco-erros-comuns-na-instalac-a-o-e-no-login">Cinco erros comuns na instalação e no login</h2>
+<p><strong>Antes de reinstalar, confira qual terminal você abriu e se ele encontra o programa.</strong><sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<div class="table"><table><thead><tr><th>Erro ou sintoma</th><th>Como corrigir</th></tr></thead><tbody><tr><td><code>claude</code> não reconhecido</td><td>Reabra o terminal e confira o <code>PATH</code>.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></td></tr><tr><td><code>irm</code> não reconhecido</td><td>Use o comando do CMD ou abra o PowerShell.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></td></tr><tr><td><code>&amp;&amp;</code> inválido</td><td>Cole o comando do PowerShell.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></td></tr><tr><td>Erro 403 no download</td><td>Confira o proxy, o firewall e a disponibilidade no país.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></td></tr><tr><td><code>That code wasn't accepted</code></td><td>Refaça o login e cole o novo código.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></td></tr></tbody></table></div>
+<p>O <code>PATH</code> é a lista de pastas onde o terminal procura programas. Se a instalação nativa terminou, mas o comando continua sem funcionar, procure o aviso <code>Setup notes:</code> na saída do instalador. Ele indica a pasta que falta e mostra como corrigir o problema.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<p>No Windows, confira se o executável está instalado com este comando no PowerShell.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<div class="code"><pre><code>Test-Path &quot;$env:USERPROFILE\.local\bin\claude.exe&quot;</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>Se aparecer <code>True</code>, verifique se <code>%USERPROFILE%\.local\bin</code> está no <code>PATH</code> do usuário. No Mac e no Linux, a pasta correspondente é <code>~/.local/bin</code> na instalação nativa.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<p>Se estiver usando o terminal integrado do VS Code, feche e reabra o editor inteiro para que ele reconheça a mudança.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="como-atualizar-ou-desinstalar"><h2 id="como-atualizar-ou-desinstalar">Como atualizar ou desinstalar</h2>
+<p><strong>A instalação nativa se atualiza sozinha em segundo plano.</strong><sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>A nova versão entra em uso na próxima sessão. Para antecipar a atualização, rode <code>claude update</code> no terminal.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<p>No Homebrew e no WinGet, a atualização é manual por padrão.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<ul><li><strong>Homebrew:</strong> use <code>brew upgrade claude-code</code> para atualizar ou <code>brew uninstall --cask claude-code</code> para desinstalar. Se você instalou o cask <code>claude-code@latest</code>, use esse nome nos dois comandos.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup><sup><a href="#src-3" aria-label="fonte 3">3</a></sup></li><li><strong>WinGet:</strong> use <code>winget upgrade Anthropic.ClaudeCode</code> para atualizar ou <code>winget uninstall Anthropic.ClaudeCode</code> para desinstalar.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup><sup><a href="#src-3" aria-label="fonte 3">3</a></sup></li></ul>
+<p>Para remover a instalação nativa no Mac, no Linux ou no WSL, apague o atalho <code>~/.local/bin/claude</code> e a pasta <code>~/.local/share/claude</code>, que guarda as versões instaladas. No Windows, apague o executável <code>%USERPROFILE%\.local\bin\claude.exe</code> e a pasta <code>%USERPROFILE%\.local\share\claude</code>. Isso não apaga suas configurações em <code>~/.claude</code>. Remover essa pasta também apaga as configurações, as ferramentas permitidas, os servidores MCP e o histórico de sessões.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup><sup><a href="#src-5" aria-label="fonte 5">5</a></sup></p>
+</section>
+<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">Perguntas frequentes</h2><h3 id="preciso-instalar-o-node-js-para-usar-o-claude-code">Preciso instalar o Node.js para usar o Claude Code?</h3>
+<p>Não. O instalador nativo dispensa o Node.js. Só a instalação via npm exige o Node.js 18 ou posterior.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<h3 id="o-claude-code-funciona-no-windows-sem-git-bash-e-sem-wsl">O Claude Code funciona no Windows sem Git Bash e sem WSL?</h3>
+<p>Sim. Sem o Git for Windows, o Claude Code usa o PowerShell para executar comandos. Instale o Git for Windows se precisar da ferramenta Bash. O WSL é opcional.<sup><a href="#src-1" aria-label="fonte 1">1</a></sup></p>
+<h3 id="por-que-o-claude-code-funciona-no-vs-code-mas-na-o-no-terminal">Por que o Claude Code funciona no VS Code, mas não no terminal?</h3>
+<p>A extensão usa uma cópia interna do Claude Code e não adiciona o comando <code>claude</code> ao PATH. Para chamar o programa pelo terminal, faça também a instalação independente.<sup><a href="#src-3" aria-label="fonte 3">3</a></sup></p>
+<h3 id="preciso-de-uma-chave-de-api-se-ja-assino-o-claude-pro">Preciso de uma chave de API se já assino o Claude Pro?</h3>
+<p>Não. Entre pelo navegador com a conta da assinatura. Se o terminal detectar a variável <code>ANTHROPIC_API_KEY</code> e perguntar se deve usar a chave, recuse para continuar com a assinatura. Se você aprovar a chave, ela passa a ter prioridade sobre o login do plano. Para mudar essa escolha depois, use a opção &quot;Use custom API key&quot; em <code>/config</code>. No modo não interativo (<code>claude -p</code>), a chave sempre é usada quando está definida.<sup><a href="#src-4" aria-label="fonte 4">4</a></sup></p></section>
+<aside class="seo-cta seo-boiler" aria-label="dusk bot"><svg class="bot c-violet" viewBox="0 0 100 100" shape-rendering="crispEdges" aria-hidden="true" data-px="kit"><g class="px" transform="translate(10 10) scale(5)"><path class="px-b" fill="currentColor" d="M2 2h2v1h-2zM12 2h2v1h-2zM2 3h3v2h-3zM11 3h3v2h-3zM2 5h4v1h-4zM10 5h4v1h-4zM2 6h12v2h-12zM1 8h14v1h-14zM1 9h3v3h-3zM6 9h4v3h-4zM12 9h3v3h-3zM1 12h14v1h-14zM2 13h12v2h-12zM3 15h10v1h-10z"/><path class="px-e" fill="#fff" d="M4 9h2v3h-2zM10 9h2v3h-2z"/></g></svg><div><p>O dusk bot é o nosso app para Mac, Windows e Linux, em que bots de IA trabalham com a assinatura que você já paga. O app está disponível em português; a página de download e a documentação, em inglês.</p><a class="btn dark" href="/download">Baixar o app</a></div></aside>
+<section class="seo-sources seo-boiler" aria-labelledby="sources"><h2 id="sources">Fontes</h2><ol><li id="src-1"><a href="https://code.claude.com/docs/pt/setup" rel="nofollow noopener">Anthropic: instalação do Claude Code, download do aplicativo e requisitos do sistema</a>, acesso em <time datetime="2026-12-29">29 de dezembro de 2026</time></li><li id="src-2"><a href="https://code.claude.com/docs/en/quickstart" rel="nofollow noopener">Anthropic: guia de início rápido e primeiros comandos do Claude Code (em inglês)</a>, acesso em <time datetime="2026-12-29">29 de dezembro de 2026</time></li><li id="src-3"><a href="https://code.claude.com/docs/en/troubleshoot-install" rel="nofollow noopener">Anthropic: soluções para erros de instalação e login no Claude Code (em inglês)</a>, acesso em <time datetime="2026-12-29">29 de dezembro de 2026</time></li><li id="src-4"><a href="https://code.claude.com/docs/en/authentication" rel="nofollow noopener">Anthropic: login, contas e autenticação do Claude Code (em inglês)</a>, acesso em <time datetime="2026-12-29">29 de dezembro de 2026</time></li><li id="src-5"><a href="https://code.claude.com/docs/en/setup" rel="nofollow noopener">Anthropic: configuração avançada e gerenciamento de versões do Claude Code (em inglês)</a>, acesso em <time datetime="2026-12-29">29 de dezembro de 2026</time></li></ol></section>
+<p class="seo-made seo-boiler" id="how-made">Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot</p>
+</article>
+<aside class="doc-toc"><nav aria-label="Nesta página"><h2>Nesta página</h2><ol><li><a href="#onde-baixar-o-claude-code-sem-usar-o-terminal">Onde baixar o Claude Code sem usar o terminal</a></li><li><a href="#requisitos-do-computador-e-da-conta">Requisitos do computador e da conta</a></li><li><a href="#comandos-para-instalar-o-claude-code">Comandos para instalar o Claude Code</a></li><li><a href="#como-fazer-login-e-testar-o-primeiro-comando">Como fazer login e testar o primeiro comando</a></li><li><a href="#cinco-erros-comuns-na-instalac-a-o-e-no-login">Cinco erros comuns na instalação e no login</a></li><li><a href="#como-atualizar-ou-desinstalar">Como atualizar ou desinstalar</a></li><li><a href="#questions">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ol></nav></aside>
+</div>
+</main>
+<footer class="foot">
+<div class="foot-in">
+<div class="foot-brand"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><p>Um time de bots de IA que roda onde você quiser.</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
+<div><h2>Produto</h2><a href="/download">Baixar</a><a href="/pricing">Preços</a><a href="/changelog">Novidades</a><a href="/dashboard/">Entrar</a></div>
+<div><h2>Aprenda</h2><a href="/docs">Documentação</a><a href="/docs/getting-started">Primeiros passos</a><a href="/docs/your-own-server">Seu próprio servidor</a><a href="/docs/faq">Perguntas frequentes</a><a href="/status">Status das IAs</a><a href="/status/all">every status</a></div>
+<div><h2>Guias</h2><a href="/guides">Guias</a><a href="/alternatives">Alternativas</a><a href="/integrations">Integrações</a><a href="/use-cases">Casos de uso</a><a href="/routines">Rotinas</a><a href="/glossary">Glossário</a><a href="/ai-plans">Planos de IA</a><a href="/mcp">Servidores MCP</a><a href="/tools">Ferramentas grátis</a></div>
+<div><h2>dusk bot</h2><a href="/about">Sobre</a><a href="/facts">Informações</a><a href="/contact">Contato</a><a href="/brand">Marca</a><a href="/security">Segurança</a></div>
+<div><h2>Termos e políticas</h2><a href="/terms">Termos de uso</a><a href="/privacy">Privacidade</a><a href="/cookies">Cookies</a><a href="/refunds">Reembolsos</a><a href="/acceptable-use">Uso aceitável</a><a href="/subprocessors">Suboperadores</a><a href="/license">Licença</a></div>
+</div>
+<p class="foot-fine"><span>As páginas desses links estão em inglês.</span></p>
+</footer>
+<script src="/a.js?v=d62f6938" data-api="/v1/t" defer></script>
+<script src="/mascot.js?v=d75a43e6" defer></script>
+<script src="/site.js?v=b335c16d" defer></script>
+<script src="/pages.js?v=286197ec" defer></script>
+<!--/email_off-->
+</body>
+</html>

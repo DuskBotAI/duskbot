@@ -65,3 +65,13 @@ it("a deleted Cloud is said plainly, with nothing to look again for", () => {
   expect(homeScreenText({ screen: "gone", name: "Acme" })).toMatchObject({ title: "Acme was deleted.", action: null, busy: false });
   expect(homeScreenText({ screen: "gone" }).title).toBe("This cloud was deleted.");
 });
+
+it("a trial paused early says what is true of it, and starts its plan; without the hold the old words stand", () => {
+  const now = new Date(2026, 9, 30, 12).getTime(), deleteAt = new Date(2026, 10, 13, 9).getTime();
+  const held = { screen: "payment", name: "My Cloud", deleteAt, trial: true, trialHold: { since: now } } as const;
+  expect(homeScreenText(held, now)).toEqual({ title: "Your free trial is paused.", calm: "Nothing was lost. You weren't charged.",
+    body: "Your cloud was working hard while none of your bots were, so we paused it.",
+    kept: "Your bots, chats and files are safe until November 13. Start the plan to carry on right away.", reason: null, action: "start", busy: false });
+  expect(homeScreenText({ ...held, deleteAt: undefined }, now).kept).toBe("Your bots, chats and files are safe for now.");
+  expect(homeScreenText({ screen: "payment", name: "My Cloud", deleteAt, trial: true }, now)).toMatchObject({ title: "Your cloud is paused", action: "upgrade" });
+});

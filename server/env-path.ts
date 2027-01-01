@@ -5,6 +5,8 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, 
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 
+import { cloudRole } from "./bot-box/detect.ts";
+
 function nvmBinDirs(): string[] {
   try {
     const base = join(homedir(), ".nvm", "versions", "node");
@@ -136,7 +138,8 @@ export function augmentedPath(): string {
       ...(process.platform === "win32" ? windowsKnownDirs() : knownDirs()).filter((d) => existsSync(d)),
     ].filter((d) => !fallback.includes(d)).concat(fallback));
   }
-  if (!probed && !process.env.VITEST && !sealedFixture() && process.platform !== "win32") {
+  // security: on a Cloud home the shell's startup files are a bot's to write, and this shell would run outside its box
+  if (!probed && !process.env.VITEST && !sealedFixture() && process.platform !== "win32" && !cloudRole(process.env)) {
     probed = true;
     probeLoginShellPath();
   }

@@ -24,8 +24,16 @@ describe("an interval schedule over POST /api/routines", () => {
     expect(nextOccurrence(schedule, NOW)).toBe(NOW + 30 * 60_000);
   });
 
-  it.each(["2026-11-13T18:30:00", "2026-02-30T09:00:00Z", "tomorrow", ""])("refuses the start %j", (anchorAt) => {
+  it.each(["2026-11-13T18:30:00", "2026-02-30T09:00:00Z", "2026-11-13T24:00:00Z", "tomorrow", ""])("refuses the start %j", (anchorAt) => {
     expect(() => cleanSchedule({ type: "interval", everyMinutes: 60, anchorAt }, NOW)).toThrow("Choose a valid interval start time");
+  });
+
+  it("rejects a rolled-over end hour but accepts midnight on the next day", () => {
+    const interval = { type: "interval", everyMinutes: 60, anchorAt: NOW } as const;
+    expect(() => cleanSchedule({ ...interval, endsAt: "2026-11-13T24:00:00+05:30" }, NOW))
+      .toThrow("Choose a valid interval end time");
+    expect(cleanSchedule({ ...interval, endsAt: "2026-11-14T00:00:00+05:30" }, NOW))
+      .toEqual({ ...interval, endsAt: Date.UTC(2026, 10, 13, 18, 30) });
   });
 
   it("refuses an RFC3339 end before its start", () => {

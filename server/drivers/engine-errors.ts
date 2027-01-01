@@ -8,7 +8,7 @@ import { classifyError, USAGE_LIMIT } from "./retry.ts";
 import { failureOf, type UsageReason } from "../../shared/usage-signals.ts";
 import { usageLimitWait } from "./acp/quiet-status.ts";
 
-export type EngineFailureKind = "credits" | "usage_limit" | "rate_limit" | "overloaded" | "server" | "tool_schema" | "tool_count" | "refused" | "network" | "session_id";
+export type EngineFailureKind = "credits" | "usage_limit" | "rate_limit" | "overloaded" | "server" | "tool_schema" | "tool_count" | "refused" | "network" | "session_id" | "model";
 
 /** No answer at all from the provider: the Anthropic SDK's "Request timed out." and "Connection error.", Node's errno codes. */
 const NETWORK = /\b(?:request timed out|connection error|network error|fetch failed|socket hang up|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN)\b/i;
@@ -27,6 +27,9 @@ const SCHEMA_TOO_LARGE = /exceeds maximum allowed size|\btoo (?:large|long|big)\
 /** OpenCode Go's 400 for a request without a usable `x-opencode-session` (type MissingSessionID): every OpenCode build
  * the app installs sends one, so the copy that ran is an older or other OpenCode found on this computer. */
 const MISSING_SESSION_ID = /\bMissingSessionID\b|\bmissing x-opencode-session\b/i;
+
+/** A provider or engine that will not run the chosen model: retired, not on this account's plan, or newer than the engine. */
+const MODEL_REFUSED = /\bmodel(?:[_ ]not[_ ]found| (?:is )?not (?:found|available|supported)| does not exist)|model ['"`][\w./:-]{1,80}['"`] (?:does not exist|is not (?:found|available|supported)|not found)|\bdo(?:es)? not have access to (?:the |this )?model\b/i;
 
 /** Grok Build's "API error (status 402 Payment Required): …" (inside ACP's "Internal error: …"), the chat-completions
  * drivers' "xAI HTTP 402: …", and Claude Code's "API Error: 529 …". */
@@ -86,6 +89,7 @@ export function engineFailureKind(text: string, status = httpStatusOf(text)): En
   if (status === 429) return "rate_limit";
   if (TOOL_SCHEMA.test(text)) return "tool_schema";
   if (toolCountLimitFromError(text) !== undefined) return "tool_count";
+  if (status !== null && MODEL_REFUSED.test(text)) return "model";
   if (status !== null) return status >= 500 ? "server" : "refused";
   if (NETWORK.test(text)) return "network";
   return null;
@@ -122,6 +126,7 @@ export function engineFailureMessage(
       + "and this bot offers more, even with its tool lists trimmed, so nothing ran. Turn off some of this bot's apps or MCP servers, or switch the bot to another model.";
     case "session_id": return `OpenCode Go refused this turn because the request carried no session id, which Go requires. `
       + "The OpenCode on this computer is likely out of date: update it with `opencode upgrade`, then run it again, or switch this bot to an OpenCode Zen model.";
+    case "model": return `${provider} says this model is not available to your account. Choose another model for this bot, or update ${provider} if it is an older version.`;
     case "refused": return `${provider} stopped with an error${detail(code, says)}.`;
     case "network": return /\b(?:timed out|ETIMEDOUT)\b/i.test(text)
       ? `${provider} did not answer in time (the request timed out). Check the internet connection, then run it again.`

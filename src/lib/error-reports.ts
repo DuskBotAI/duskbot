@@ -3,6 +3,9 @@
 import type { ErrorReportsBridge } from "../../electron/account-errors.mjs";
 
 const MAX_PER_LOAD = 5;
+// electron quotes the channel ("Error invoking remote method 'cloud-account:state': …") and the scrub drops quoted text;
+// a channel is one of the app's own names, never anything a person typed, so it stays readable
+const IPC_CHANNEL = /^Error invoking remote method '([a-z][\w-]{0,40}:[\w-]{1,40})':/;
 
 export function createErrorReports(bridge: ErrorReportsBridge | undefined, path = () => location.pathname) {
   let left = MAX_PER_LOAD;
@@ -16,7 +19,7 @@ export function createErrorReports(bridge: ErrorReportsBridge | undefined, path 
     if (seen.has(key) || left <= 0) return;
     seen.add(key);
     left--;
-    void bridge.send({ type: err.name, message: err.message.slice(0, 500), stack: stack.slice(0, 4000), path: path().slice(0, 120) }).catch(() => {});
+    void bridge.send({ type: err.name, message: err.message.replace(IPC_CHANNEL, "Error invoking remote method $1:").slice(0, 500), stack: stack.slice(0, 4000), path: path().slice(0, 120) }).catch(() => {});
   };
 }
 

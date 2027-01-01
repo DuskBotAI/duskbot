@@ -2,7 +2,7 @@
 // harness sets for it (see agents-proxy.ts): the stdio proxy an engine starts and the HTTP endpoint an engine reaches
 // both answer through it.
 import { resolveAgentsCall } from "../../shared/agents-tool-names.ts";
-import { TOOL_BRIDGE_ENV, createToolBridge, listedUpFront } from "./agents-bridge.ts";
+import { RARELY_ASKED_TOOL_NAMES, TOOL_BRIDGE_ENV, TOOL_BRIDGE_WIDE_ENV, createToolBridge, listedUpFront, shortTrigger, toolGuide } from "./agents-bridge.ts";
 import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
@@ -13,16 +13,18 @@ import { capToolListResult, toolLimitFromEnv } from "../tool-count-limit.ts";
 import { withNextStep } from "../tool-next-step.ts";
 import { toolSchemaProfileFromEnv } from "../tool-schema-profile.ts";
 
-/** Claude Code reads this per tool; false keeps one tool of an always-loaded server behind tool search. */
+/** Claude Code reads this per tool, and so does dusk bot's Pi extension; false keeps one tool of an always-loaded server behind tool search. */
 const ALWAYS_LOAD_META = "anthropic/alwaysLoad";
 
 /** What the agents server lists for `env`, before any tool limit. */
 export function agentsToolList(env: NodeJS.ProcessEnv) {
   const available = availableTools(catalogProfileFromEnv(env));
-  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available) : undefined;
+  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available, env[TOOL_BRIDGE_WIDE_ENV] === "1") : undefined;
   const profile = new Set(available.map((tool) => tool.name));
+  const wide = env[TOOL_BRIDGE_WIDE_ENV] === "1";
+  const upFront = (name: string) => wide ? !RARELY_ASKED_TOOL_NAMES.has(name) : listedUpFront(name, profile);
   const listed = bridge ? bridge.listed : env[AGENTS_DEFER_ENV] === "1"
-    ? available.map((tool) => listedUpFront(tool.name, profile) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
+    ? shortTrigger(available).map((tool) => upFront(tool.name) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
     : available;
   return { available, bridge, listed };
 }
@@ -31,7 +33,7 @@ const toolCounts = new Map<string, number>();
 
 /** Count only. Never reuse a turn's tools, permissions or client on another turn. */
 export function agentsToolCount(env: NodeJS.ProcessEnv): number {
-  const key = JSON.stringify([catalogProfileFromEnv(env), env[TOOL_BRIDGE_ENV] === "1", env[AGENTS_DEFER_ENV] === "1"]);
+  const key = JSON.stringify([catalogProfileFromEnv(env), env[TOOL_BRIDGE_ENV] === "1", env[TOOL_BRIDGE_WIDE_ENV] === "1", env[AGENTS_DEFER_ENV] === "1"]);
   const known = toolCounts.get(key);
   if (known !== undefined) return known;
   const count = agentsToolList(env).listed.length;
@@ -81,6 +83,10 @@ export function agentsMcp(env: NodeJS.ProcessEnv, stop?: AbortSignal): (msg: Jso
           // A name written into use_tool fails the call, not the protocol: the chat runtime ends a turn on a protocol error.
           const unknown = `Unknown tool: ${name}`;
           return bridged ? textResult(id, unknown, true) : rpcErr(id, -32602, unknown);
+        }
+        if (!bridge && name === "trigger_info" && args.action === "guide") {
+          const trigger = available.find((tool) => tool.name === "trigger");
+          if (trigger) return textResult(id, toolGuide(trigger));
         }
         const startedAt = Date.now();
         try {

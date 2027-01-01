@@ -24,6 +24,10 @@ workspace report, and the managed backend's record of the cloud. The numbers liv
 | cloud not reporting | awake 15 min and no report for 30 min | at once | none |
 | disk nearly full | 90% used | under 85% | none |
 
+The replies, routines, busy bot, silence and disk signals, and the version a report names, count only while the cloud's
+workspace is reported by a server (kind `vps`). A computer holding the cloud's link reports as the same workspace; its
+disk, bots and replies are not the cloud's, so those signals have nothing to judge by.
+
 A signal with nothing to judge by (no replies, asleep, no report) keeps its state; an incident with nothing to judge it
 by for 3 days closes without an email. A firing incident recovers only after its signal has been clear for an hour, so
 a line that flaps is one incident.

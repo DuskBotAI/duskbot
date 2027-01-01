@@ -1,0 +1,226 @@
+{
+  "path": "/guides/claude-code-ultrathink",
+  "type": "guide",
+  "title": "Claude Code ultrathink and when to use /effort",
+  "nav": "claude code ultrathink",
+  "h1": "does ultrathink still work in claude code?",
+  "description": "Use ultrathink in Claude Code for one hard question. See which models support it, why the rainbow can disappear and how to save an effort level.",
+  "keyword": "claude code ultrathink",
+  "keywords": [
+    "ultrathink",
+    "does ultrathink still work",
+    "claude code think hard",
+    "claude code effort levels"
+  ],
+  "tags": [
+    "claude code",
+    "effort levels",
+    "extended thinking"
+  ],
+  "related": [
+    "/guides/claude-code-ultracode",
+    "/guides/claude-code-change-model",
+    "/guides/reduce-claude-code-token-usage",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "p-laptop"
+    ],
+    "bubble": "think this one through"
+  },
+  "og_line": "more effort for one hard question.",
+  "answer": "type `ultrathink` in your claude code prompt to ask for deeper reasoning.[^commands.claude-code-ultrathink.one_turn] on supported models, it can raise effort to `xhigh` for that turn without changing your session setting.[^3] in the terminal and vs code, rainbow letters mean the keyword can raise effort.[^1]",
+  "table": {
+    "h": "should i use ultrathink, think hard or /effort?",
+    "intro": "use `ultrathink` for one difficult question. use `/effort` if you expect several follow-ups to need the same care. higher effort can use more tokens. on the api, you pay for thinking tokens even when claude code hides them.[^1][^commands.claude-code-ultrathink.thinking_cost]\n\ntype these at the claude code prompt unless the row says to use your shell.",
+    "cols": [
+      "word or setting",
+      "what changes",
+      "how long it lasts"
+    ],
+    "rows": [
+      {
+        "label": "`ultrathink`",
+        "cells": [
+          "asks for deeper reasoning and can raise effort to `xhigh`",
+          "one turn"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`think`, `think hard` or `think harder`",
+        "cells": [
+          "claude reads your request in ordinary language",
+          "no change to the effort setting"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`/effort` → `xhigh` → [[s]]",
+        "cells": [
+          "sets `xhigh` without saving a new default",
+          "this session, on v2.1.257 or later"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/effort xhigh`",
+        "cells": [
+          "saves `xhigh` for the current model in a local interactive session",
+          "this session and future sessions on that model"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`claude --effort xhigh` in your shell",
+        "cells": [
+          "starts claude code at `xhigh` if your model and settings allow it",
+          "the session you start"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/effort max`",
+        "cells": [
+          "requests the deepest reasoning level, one above `xhigh`",
+          "this session"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "`/effort auto`",
+        "cells": [
+          "clears the effort level you saved for this model",
+          "until you save another level"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/effort ultracode`",
+        "cells": [
+          "lets claude arrange workflows for larger tasks. from v2.1.284, it leaves your effort level alone",
+          "this session"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "`/effort status`",
+        "cells": [
+          "prints the session’s effort setting",
+          "no change"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i use ultrathink in a prompt?",
+      "md": "**type `ultrathink` as a separate word in a regular message.** leave off the slash and the quotes. the word can go anywhere in the prompt.[^1]\n\nfor example, paste this at the claude code prompt in a project that sends order confirmations.\n\n```text\nultrathink\ntrace how checkout sends a confirmation email.\nif the mail service accepts the email but the request times out,\nwhat stops a retry from sending it twice?\npoint to the file and line that decide this. leave the files alone.\n```\n\nthe useful detail is when the timeout happens. you want claude to look at the gap between sending the email and recording success.\n\nif claude has already started tracing the retry, type `ultrathink` while it works. in the terminal, the keyword can raise effort for the rest of that turn from v2.1.311 onward.[^commands.claude-code-ultrathink.mid_turn]\n\n`think` and `think hard` still tell claude what you want in ordinary language. claude code gives neither phrase a special effort level.[^commands.claude-code-ultrathink.ordinary_words] treat `think harder` the same way. it appears in the original release note, but the current effort guide gives it no separate setting.[^1][^2]"
+    },
+    {
+      "h": "which models can ultrathink raise to xhigh?",
+      "md": "**use {{commands.claude-code-ultrathink.models}} for the automatic increase.**[^commands.claude-code-ultrathink.models]\n\nat the claude code prompt, find out which model is running.\n\n```text\n/status\n```\n\nto [change models](/guides/claude-code-change-model), open the picker below. highlight the model you want and press [[s]] to use it for this session. [[Enter]] saves it as your default too.[^1]\n\n```text\n/model\n```\n\nthe list of models that accept `xhigh` manually is longer. it includes opus 4.7 and later, sonnet 5 and later, haiku 5.5 and all fable models.[^1]\n\non opus 4.6 and sonnet 4.6, asking for `xhigh` gives you `high`. both models also offer `max` if you need a level above `high`.[^1]"
+    },
+    {
+      "h": "why isn’t ultrathink showing up in rainbow colors?",
+      "md": "**start a new message and type `ultrathink` on a line of its own.** in the terminal or vs code, the color tells you whether the word can raise effort. claude code can also add an instruction asking for deeper reasoning.[^1]\n\n1. **look at the surrounding text.** keep the word outside quotes, brackets, commands and file paths. start the message without `/`. a file named `ultrathink.ts` won’t trigger the increase.[^1]\n2. **look at the model.** run `/model` in claude code and switch to {{commands.claude-code-ultrathink.models}}.[^commands.claude-code-ultrathink.models]\n3. **look for an override.** if you set `CLAUDE_CODE_EFFORT_LEVEL` below `xhigh`, unset it. the variable takes priority over both `/effort` and `--effort`.[^5]\n4. **look for a cap.** raise your own `maxEffortLevel` to `xhigh` or above. if your organization sets a lower limit, ask an admin to raise it, then restart claude code.[^1]\n5. **look for the off switch.** `CLAUDE_CODE_DISABLE_ULTRATHINK=1` disables the keyword and its extra instruction from v2.1.316 onward.[^commands.claude-code-ultrathink.disable_keyword]\n\nif a prompt starts with a file path and the word comes later, [update claude code](/guides/update-claude-code) to v2.1.353 or later. that release fixed this specific case. in vs code, v2.1.317 fixed the missing rainbow and effort increase when telemetry was off.[^2]"
+    },
+    {
+      "h": "how do i save an effort level for future sessions?",
+      "md": "**in a local interactive session, type `/effort` followed by the level you want to keep.** claude code saves the choice separately for each model.[^commands.claude-code-ultrathink.save_effort][^1]\n\nfor a bug where you expect several rounds of debugging, `high` is a useful starting point. higher levels can cost more.[^1] at the claude code prompt, enter this command.\n\n```text\n/effort high\n```\n\nif you prefer the menu, open `/effort`, move the slider to the level you want and press [[Enter]]. press [[s]] instead to keep the change within this session. that option requires v2.1.257 or later.[^commands.claude-code-ultrathink.session_only]\n\nyou can also open `/model`, highlight a model and adjust its effort with [[Left]] or [[Right]]. `max` lasts for the session unless you set it through `CLAUDE_CODE_EFFORT_LEVEL`.[^1]\n\nto clear the saved level for your current model, enter this at the claude code prompt.[^1]\n\n```text\n/effort auto\n```\n\nfor a single new session at `xhigh`, run this in your shell. your saved preference stays intact.[^1]\n\n```sh\nclaude --effort xhigh\n```"
+    },
+    {
+      "h": "how much does ultrathink cost and can i see the thinking?",
+      "md": "**there’s no fixed token count for `ultrathink` on the models that support the automatic increase.** claude decides how much to think at each step. `xhigh` can use more tokens than a lower level.[^1]\n\non the api, you pay for every thinking token claude generates, including the ones it hides.[^commands.claude-code-ultrathink.thinking_cost] to [reduce token usage](/guides/reduce-claude-code-token-usage), keep your usual level for routine edits and add the keyword to the difficult question.\n\npress [[Ctrl+O]] in the terminal to turn on verbose mode. claude code shows available thinking in gray italics.[^1]\n\ninteractive sessions on the anthropic api hide thinking content by default. to see the full summaries when you expand a response, set `showThinkingSummaries` to `true` in your [claude code settings](/guides/claude-code-settings).[^commands.claude-code-ultrathink.summaries]"
+    },
+    {
+      "h": "when did ultrathink change from high to xhigh?",
+      "md": "**claude code moved the terminal keyword to `xhigh` on 26 october 2026, in v2.1.311.** the earlier `high` advice comes from the march release.[^2]\n\n- **2 april 2025, v0.2.44.** the release notes listed `think`, `think harder` and `ultrathink` as ways to ask for a plan with thinking on.[^2]\n- **4 march 2026, v2.1.68.** anthropic brought `ultrathink` back for one turn at `high`.[^2]\n- **26 october 2026, v2.1.311.** the interactive terminal gained the `xhigh` increase on supported models through anthropic’s api.[^2]\n- **31 october 2026, v2.1.316.** vs code gained the same increase and rainbow text. this version also supports the increase in a local session under **desktop → code**.[^1][^2]\n- **14 december 2026, v2.1.347.** the increase reached newer models on amazon bedrock, google cloud’s agent platform and the claude apps gateway. on earlier versions, choose `xhigh` manually where available.[^1][^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does /effort status still say medium after ultrathink?",
+      "a": "`/effort status` reports the session setting. `ultrathink` leaves that setting alone, so `medium` is an expected result after a turn at `xhigh`.[^1][^4] look for the rainbow while you type the next prompt in the terminal or vs code.[^1]"
+    },
+    {
+      "q": "what’s the difference between ultrathink and ultracode?",
+      "a": "`ultrathink` asks for more reasoning on one turn. [ultracode](/guides/claude-code-ultracode) lets claude decide when to arrange a larger task into workflows.[^1]\n\nfrom v2.1.284, turning on ultracode in the `/effort` menu keeps your current effort level. the shell flag `--effort ultracode` still starts the session at `xhigh` too, which can increase token use.[^1]"
+    },
+    {
+      "q": "can i turn off ultrathink without turning off thinking?",
+      "a": "yes. in bash or zsh, set the following variable before launching claude code. it turns off the keyword from v2.1.316 onward.[^commands.claude-code-ultrathink.disable_keyword]\n\n```sh\nexport CLAUDE_CODE_DISABLE_ULTRATHINK=1\n```\n\nthe separate thinking toggle uses [[Option+T]] on macos or [[Alt+T]] on windows and linux.[^6] thinking stays on for opus 5.5 and later, sonnet 5.5 and later, haiku 5.5 and all fable models. lower the effort level to reduce it.[^1]"
+    },
+    {
+      "q": "does changing /effort affect work already in progress?",
+      "a": "claude can finish the current turn at the old level. once `/effort` confirms your choice in the terminal, the next message uses the new level.[^1]\n\nif you want the change to reach claude sooner, type a follow-up and press [[Enter]] while it works. claude receives it after the current tool calls finish or when the turn ends at the latest.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code models, effort levels and extended thinking",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code release dates and changes to ultrathink",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s release of ultrathink at xhigh in the terminal",
+      "url": "https://claude.com/changelog/claude-code-ultrathink",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code effort commands and arguments",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code effort environment variables and precedence",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code on macos, windows and linux",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

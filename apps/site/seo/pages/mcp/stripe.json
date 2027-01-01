@@ -1,0 +1,311 @@
+{
+  "path": "/mcp/stripe",
+  "type": "mcp",
+  "server": "stripe",
+  "part": "work",
+  "title": "Stripe MCP server setup with read-only access",
+  "nav": "stripe",
+  "h1": "how to connect stripe mcp to a sandbox",
+  "description": "Connect Stripe MCP to Claude Code, Claude, Codex or Grok Build. Start with one sandbox invoice and see which changes need your approval.",
+  "keyword": "stripe mcp",
+  "keywords": [
+    "stripe mcp server",
+    "stripe mcp read only",
+    "stripe mcp sandbox",
+    "stripe mcp restricted api key",
+    "stripe mcp claude code",
+    "stripe mcp codex",
+    "stripe mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "stripe",
+    "payments",
+    "billing"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/stripe",
+    "/mcp/salesforce",
+    "/mcp/zapier",
+    "/mcp/zendesk"
+  ],
+  "art": {
+    "logo": "stripe",
+    "label": "Stripe",
+    "props": [
+      "p-receipt",
+      "s-key"
+    ],
+    "bubble": "sandbox invoices only"
+  },
+  "og_line": "read an invoice before touching live money.",
+  "answer": "stripe hosts its official mcp server at `{{mcp.stripe.address}}`.[^mcp.stripe.runs] sign in to stripe with oauth in your browser.[^mcp.stripe.sign_in]\n\nstripe can preselect **Write**.[^mcp.stripe.default_access] start with read-only access to one sandbox.[^2] with live write access and automatic tool approval, your app can void an invoice without asking.[^1] you can’t undo it.[^mcp.stripe.void_invoice] stripe asks you to confirm refunds.[^mcp.stripe.refunds]",
+  "before": "1. in stripe’s account picker, choose **Switch to sandbox**. pick a general sandbox. legacy test mode shares some settings with live mode.[^3][^4] no sandbox listed? ask an admin for access or choose **Create sandbox** with the sandbox administrator, administrator, developer or sandbox user role.[^3][^4]\n2. if mcp is off, ask an admin to open [mcp and cli access](https://dashboard.stripe.com/settings/mcp-and-cli-access) in that sandbox and turn on **Allow MCP access through OAuth**.[^1][^2]\n3. turn on tool approval in your app.[^1] at stripe sign-in, select only that sandbox. under **Permissions requested**, set **All permissions** to **None**. use the › arrows to find **Invoices** and set only that row to **Read**.[^2][^6]\n\nthe write tool still appears with read-only access. a blocked write can open another consent screen. stripe can preselect **Write** again, so check your permissions before clicking **Authorize**.[^5][^2]",
+  "after": "in stripe, open **Workbench** → **Logs** → **MCP tool calls**. filter by your app to see requests and responses.[^7]",
+  "apps": {
+    "notes": {
+      "claude-code": "stripe’s plugin already includes mcp.[^1] with a claude.ai login, look for stripe in `/mcp` first. adding the same server locally hides the [claude connector](/guides/claude-connectors).[^8]",
+      "codex": "under `[mcp_servers.stripe]` in `~/.codex/config.toml` set `default_tools_approval_mode = \"prompt\"` so codex asks before every stripe call.[^10] for invoice lookups, add `enabled_tools = [\"stripe_api_search\", \"stripe_api_details\", \"stripe_api_read\"]` to exclude write tools.[^10][^1]"
+    },
+    "steps": {
+      "claude": [
+        {
+          "text": "on team or enterprise, an owner adds stripe first. find **Stripe** in **Connectors** and select **Connect to Claude** or **Add**.[^1][^9]"
+        },
+        {
+          "text": "sign in to stripe. in chat, open **+** → **Connectors** or **Plugins** and turn on **Stripe**.[^9]"
+        },
+        {
+          "text": "for another safeguard, set `stripe_api_write` to **Blocked** under stripe’s **Tool permissions**.[^9][^1]"
+        }
+      ],
+      "codex": [
+        {
+          "code": "codex mcp add stripe --url https://mcp.stripe.com",
+          "label": "run in your terminal"
+        },
+        {
+          "text": "then run `codex mcp login stripe` and sign in to stripe.[^1][^10]"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "for mcp and stripe’s skills, open **Customize** in the sidebar. find **Stripe**, select **Install** and choose project scope.[^12][^1]"
+        },
+        {
+          "text": "for mcp alone, merge this into `~/.cursor/mcp.json` instead.[^1][^11]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"stripe\": {\n      \"url\": \"https://mcp.stripe.com\"\n    }\n  }\n}",
+          "label": "stripe for all projects"
+        },
+        {
+          "text": "sign in to stripe when prompted.[^1] grok build asks before each call by default. expand `stripe_api_write` to review the action and amount.[^11]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "signing in moves no money. tools default to the account you authorize. your stripe role limits the access you can grant.[^1][^2]\n\nthe last column needs write access.[^1]",
+    "rows": [
+      {
+        "label": "invoices",
+        "cells": [
+          "read invoices and line items",
+          "create, finalize or void an invoice"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "refunds",
+        "cells": [
+          "list refunds or look one up",
+          "request a full or partial refund"
+        ],
+        "src": [
+          1,
+          13
+        ]
+      },
+      {
+        "label": "coupons",
+        "cells": [
+          "look up a coupon",
+          "create or delete it. existing discounts stay in place"
+        ],
+        "src": [
+          1,
+          19
+        ]
+      },
+      {
+        "label": "subscriptions",
+        "cells": [
+          "find a subscription",
+          "update or cancel it. you can’t restart a canceled subscription"
+        ],
+        "src": [
+          1,
+          21
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "in my stripe sandbox, use stripe_api_read to fetch the newest invoice by creation date with limit=1. what are its id, status and livemode? if there are no invoices, say so. make no changes.",
+    "why": "expect `livemode` to be `false`.[^14] in the same sandbox, paste the returned `in_` id into dashboard search or open **Invoices** to compare its status.[^15][^18]\n\nempty sandbox? look for a successful `stripe_api_read` in **MCP tool calls**.[^7]"
+  },
+  "sections": [
+    {
+      "h": "why can a refund need two approvals?",
+      "md": "your app approves a tool call. stripe separately asks you to confirm the refund. the same `stripe_api_write` tool can finalize invoices without that second prompt.[^1]\n\nwith oauth, open stripe’s link and review the payment and amount. after you select **Approve**, tell your app to retry that same request. unapproved requests expire after 24 hours.[^1]\n\nagent keys follow different rules. when a designated reviewer approves a refund, stripe completes it automatically.[^20]"
+    },
+    {
+      "h": "will my restricted api key keep working?",
+      "md": "from 11 january 2027, stripe mcp rejects full-access secret keys and restricted keys without the **Agent** badge. use oauth for interactive work.[^mcp.stripe.key_change][^1]\n\nfor automation, choose **API keys** → **Create secret key** → **Giving an AI agent access to operate your account**. choose custom permissions and grant only the reads you need.[^16]\n\nanyone holding that key can use its permissions. store it in a secrets vault, outside chat and git. send it as a bearer token in `Authorization`.[^16][^1]\n\nto revoke it, open **API keys** → **⋯** → **Expire key** and confirm.[^16]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "a sandbox invoice is missing",
+      "why": "stripe leaves invoices from test clocks out of unfiltered invoice lists.",
+      "fix": "ask for invoices filtered by that sandbox customer’s id.",
+      "src": [
+        17
+      ]
+    },
+    {
+      "see": "stripe asks you to sign in again after 14 days",
+      "why": "refreshing the token doesn’t extend the original session.",
+      "fix": "reconnect stripe and choose your sandbox permissions again.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "stripe won’t connect on your work network",
+      "why": "your network may block external mcp servers.",
+      "fix": "ask your it team to allow connections to `mcp.stripe.com`",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "the app says `open` but stripe shows **Past due**",
+      "why": "stripe can show a more detailed badge for an open invoice.",
+      "fix": "hover over the badge in **Invoices** for details.",
+      "src": [
+        18
+      ]
+    }
+  ],
+  "simpler": "need one list for bookkeeping? filter **Invoices** in stripe and click **Export** to download a csv.[^18]",
+  "faq": [
+    {
+      "q": "can i look up a seller’s payment with stripe connect?",
+      "a": "use a platform agent key with only the connected-account permissions you need. send the seller’s account id in the `Stripe-Account` header. stripe doesn’t support oauth for calls on a connected account’s behalf.[^1]"
+    },
+    {
+      "q": "how do i disconnect live mode but keep my sandbox?",
+      "a": "switch to the live account. open **User settings** → **OAuth sessions**. beside your app, select **⋯** → **Revoke access**. your sandbox session stays active.[^1]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "stripe: mcp setup, tools and human confirmation",
+      "url": "https://docs.stripe.com/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bicycle: stripe oauth consent screen and permissions",
+      "url": "https://docs.bicycle.ai/docs/connectors-available/setup/stripe/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: manage sandboxes in the dashboard",
+      "url": "https://docs.stripe.com/sandboxes/dashboard/manage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: general sandboxes and legacy test mode",
+      "url": "https://docs.stripe.com/testing-use-cases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wojciech wentland: stripe read-only grants and repeat consent",
+      "url": "https://dev.to/desty2k/restricting-mcp-connectors-to-read-only-access-57pf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: api permissions for invoices",
+      "url": "https://docs.stripe.com/keys/permissions-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: mcp tool call logs in workbench",
+      "url": "https://docs.stripe.com/workbench/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code and duplicate mcp connections",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connect and manage tools in claude",
+      "url": "https://claude.com/docs/connectors/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp configuration and tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: install plugins and choose project scope",
+      "url": "https://docs.grok.com/build/agents-window/plugins.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: create a full or partial refund",
+      "url": "https://docs.stripe.com/api/refunds/create",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: invoice list order, fields and limits",
+      "url": "https://docs.stripe.com/api/invoices/list",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: dashboard search filters",
+      "url": "https://docs.stripe.com/dashboard/search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: create, restrict and expire agent api keys",
+      "url": "https://docs.stripe.com/keys",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: test clock invoices missing from list results",
+      "url": "https://docs.stripe.com/search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: invoice status badges and csv exports",
+      "url": "https://docs.stripe.com/invoicing/dashboard/manage-invoices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: deleting a coupon",
+      "url": "https://docs.stripe.com/api/coupons/delete",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: default approval rules for agent keys",
+      "url": "https://docs.stripe.com/account/approvals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stripe: subscription cancellation and recovery",
+      "url": "https://docs.stripe.com/billing/subscriptions/cancel",
+      "checked": "2026-12-29"
+    }
+  ]
+}

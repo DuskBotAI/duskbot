@@ -24,7 +24,7 @@ async function fixture(over: Partial<LocalVoiceDeps> = {}) {
     removed: [] as string[],
   };
   const deps: LocalVoiceDeps = {
-    available: async () => true,
+    unavailable: () => null,
     status: () => state.model,
     prepare: async () => { state.prepared += 1; },
     speak: async (text, voice, speed) => {
@@ -71,9 +71,23 @@ describe("built-in voice routes", () => {
   });
 
   it("says it cannot run on a computer without the runtime", async () => {
-    const { base } = await fixture({ available: async () => false });
-    expect(await (await fetch(`${base}/api/voice/local`)).json()).toMatchObject({ available: false, model: { phase: "missing" } });
-    expect((await fetch(`${base}/api/voice/local/prepare`, { method: "POST" })).status).toBe(409);
+    const reason = "ONNX Runtime is missing.";
+    const { base, state } = await fixture({ unavailable: () => reason });
+    expect(await (await fetch(`${base}/api/voice/local`)).json()).toMatchObject({ available: false, reason, model: { phase: "missing" } });
+    const headers = { "content-type": "application/json" };
+    const requests = [
+      ["/prepare", { headers, body: "{}" }],
+      ["/speak", { headers, body: JSON.stringify({ text: "Hello." }) }],
+      ["/transcribe", { headers: { "content-type": "audio/wav" }, body: encodeWav(new Float32Array(16_000), 16_000) }],
+    ] as const;
+    for (const [route, options] of requests) {
+      const res = await fetch(`${base}/api/voice/local${route}`, { method: "POST", ...options });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: reason });
+    }
+    expect(state.prepared).toBe(0);
+    expect(state.spoken).toEqual([]);
+    expect(state.heard).toEqual([]);
   });
 
   it("speaks a line as a WAV in the chosen voice, speed held to a sane range", async () => {
@@ -122,7 +136,7 @@ describe("built-in voice routes", () => {
   });
 
   it("lists every hearing model as missing where the runtime cannot run, and refuses to prepare one", async () => {
-    const { base, state } = await fixture({ available: async () => false });
+    const { base, state } = await fixture({ unavailable: () => "ONNX Runtime is missing." });
     state.parakeet = { phase: "ready" };
     const body = await (await fetch(`${base}/api/voice/local/hear`)).json() as { available: boolean; models: Array<{ state: HearState }> };
     expect(body.available).toBe(false);

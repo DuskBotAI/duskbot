@@ -1,0 +1,262 @@
+{
+  "path": "/guides/claude-code-change-model",
+  "type": "guide",
+  "title": "Change the Claude Code model for one chat or by default",
+  "nav": "change the claude code model",
+  "h1": "how do i change the model in claude code?",
+  "description": "Use /model to switch to Opus or Sonnet in Claude Code. See which setting wins at startup and when switching models can cost more.",
+  "keyword": "claude code change model",
+  "keywords": [
+    "how to change model in claude code",
+    "claude code model",
+    "claude code /model",
+    "switch to opus in claude code"
+  ],
+  "tags": [
+    "claude code",
+    "models",
+    "settings"
+  ],
+  "related": [
+    "/vs/claude-sonnet-vs-opus",
+    "/guides/claude-code-openrouter",
+    "/guides/claude-code-fast-mode",
+    "/guides/reduce-claude-code-token-usage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-signpost",
+      "p-laptop"
+    ],
+    "bubble": "this chat or every chat?"
+  },
+  "og_line": "change the model without losing the chat.",
+  "answer": "in claude code, type `/model`, press [[Enter]] and highlight the model you want.[^2] press [[s]] for this session or [[Enter]] to switch and save it as your default.[^commands.claude-code-change-model.session_only][^commands.claude-code-change-model.save_default] the new model rereads the whole chat, so the next reply can take longer and cost more.[^commands.claude-code-change-model.switch_cache]",
+  "table": {
+    "h": "which claude code model should i pick?",
+    "intro": "start with sonnet for a small, well-defined edit and opus for a problem with several steps.[^1] compare [sonnet and opus](/vs/claude-sonnet-vs-opus) if the choice comes down to cost or plan limits.\n\nthese aliases show the usual models on the anthropic api on 29 december 2026. aliases change over time. use claude code v2.1.354 or later for opus 5.6 and sonnet 5.6.[^1]",
+    "cols": [
+      "alias",
+      "model behind it today",
+      "good for"
+    ],
+    "rows": [
+      {
+        "label": "`default`",
+        "cells": [
+          "opus 5.6 on pro, max, ultra and team. opus 5.5 on enterprise",
+          "going back to the model your account or organization picks"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`sonnet`",
+        "cells": [
+          "sonnet 5.6",
+          "a change with a clear scope, such as adding a field to a form"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`opus`",
+        "cells": [
+          "opus 5.6",
+          "following a bug across several files or planning a larger change"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`haiku`",
+        "cells": [
+          "haiku 5.5",
+          "simple jobs such as explaining a short function"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`opusplan`",
+        "cells": [
+          "opus 5.6 in plan mode, sonnet 5.6 for implementation",
+          "having opus work out the approach and sonnet write the code"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`fable`",
+        "cells": [
+          "fable 5.2",
+          "difficult jobs that run longer than one sitting. pro requires usage credits"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "`best`",
+        "cells": [
+          "opus 5.6, the same as `opus`",
+          "selecting opus by another name. it won’t pick fable"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`sonnet[1m]`",
+        "cells": [
+          "sonnet 5.6 already has a 1 million token window",
+          "requesting the larger window when your provider still uses sonnet 4.6"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`opus[1m]`",
+        "cells": [
+          "opus 5.6 already has a 1 million token window",
+          "requesting the larger window when your provider still uses opus 4.6"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i switch to opus for one session?",
+      "md": "**if claude code is already open, highlight opus in the model picker and press [[s]].** your saved default stays the same.[^commands.claude-code-change-model.session_only]\n\nopen the picker at the claude code prompt.\n\n```text\n/model\n```\n\nif you haven’t started the session yet, run this in your shell. the flag lasts for that launch.[^commands.claude-code-change-model.one_launch]\n\n```sh\nclaude --model opus\n```\n\nto keep opus for future sessions too, type its name directly at the claude code prompt. this has the same effect as pressing [[Enter]] on its row.[^commands.claude-code-change-model.save_default][^1]\n\n```text\n/model opus\n```\n\nto see which model you’re using, run this inside claude code.[^2]\n\n```text\n/status\n```\n\n**older versions.** v2.1.144 through v2.1.152 used [[d]] to save a default. v2.1.153 brought back saving with [[Enter]] and added [[s]] for one session.[^1][^5]\n\n**claude desktop.** open the **code** tab, then the model picker below the prompt box. you can change models there during a chat.[^2]"
+    },
+    {
+      "h": "why does claude code keep going back to my old model?",
+      "md": "**a launch flag or shell variable can override the default you saved.** claude code takes the first model it finds in this order.[^1][^6]\n\n1. **inside the chat.** `/model` overrides the choice you started with.[^1]\n2. **at launch.** `--model` sets the model for that session.[^commands.claude-code-change-model.one_launch]\n3. **in your shell.** `ANTHROPIC_MODEL` takes priority over the `model` field in your settings.[^6]\n4. **in your settings.** saving a model in the picker writes the `model` field in `~/.claude/settings.json`. for example, `\"model\": \"sonnet\"` selects sonnet.[^1][^7]\n\nsuppose you save opus, but every new terminal starts on sonnet. look for a line like this in `~/.zshrc` or `~/.bashrc`.[^commands.claude-code-change-model.shell_override][^2]\n\n```sh\nexport ANTHROPIC_MODEL=sonnet\n```\n\nremove that line if you want the picker to decide. open a new terminal and start claude code again.[^2]\n\nif it happens in one project, look for `model` in `.claude/settings.local.json` and `.claude/settings.json`. both take priority over your personal settings. `/status` shows which files claude code loaded.[^7]\n\nwant a starting model you can replace later from the picker? v2.1.236 added `ANTHROPIC_DEFAULT_MODEL`. a saved model or organization default takes priority over it.[^1]"
+    },
+    {
+      "h": "what’s the default claude code model on my plan?",
+      "md": "**{{commands.claude-code-change-model.plan_default}}.**[^commands.claude-code-change-model.plan_default] enterprise starts on opus 5.5. your organization must allow opus 5.6 before you can select it.[^1]\n\nto go back to your account’s default, type this inside claude code.[^1]\n\n```text\n/model default\n```\n\nthe **default** row can show a different model for a reason.\n\n- **work account.** an enterprise admin can choose a default for your organization or role. if they enforce it at startup, your own choice lasts until you restart.[^1]\n- **fast mode.** on an anthropic subscription, [fast mode](/guides/claude-code-fast-mode) uses usage credits. it can start you on opus 5.5 even when your usual default is 5.6.[^8]\n- **another provider.** microsoft foundry defaults to sonnet 5.6. amazon bedrock can use an earlier opus in some regions.[^1]\n\nfable costs extra from the first request on pro and standard seats on team or seat-based enterprise. on max, ultra and premium seats on those team and enterprise plans, fable can use up to {{commands.claude-code-change-model.fable_share}} of your weekly allowance. it draws from the same pool as your other models.[^commands.claude-code-change-model.fable_share][^9]"
+    },
+    {
+      "h": "what happens to my chat when i change models?",
+      "md": "**you keep the conversation, but the new model has to read it all again.** each model keeps a separate prompt cache. the first request after a switch gets no cached input from the previous model.[^commands.claude-code-change-model.switch_cache]\n\nsuppose sonnet has already read a long test log. switch to opus for a question and opus reads the log too. switch back after the reply and sonnet has to reread the conversation.[^3]\n\nwhen you run `/model` in the terminal, claude code normally asks you to confirm only if the cache is still warm and the new model differs from the last one to reply. a `PreModelSwitch` hook can require or skip that confirmation.[^3]\n\nif claude is already working, confirm any cache warning that `/model` shows. claude code uses the new model from the next request it makes in that turn.[^10]\n\nto see the cost of switching, run this at the claude code prompt after a reply.[^3]\n\n```text\n/usage\n```\n\nfrom v2.1.251, **prompt cache (main)** shows how often claude reused earlier input. from v2.1.260, it can also name the likely cause of the last miss.[^3] choosing the model before you send a large log helps [keep token costs down](/guides/reduce-claude-code-token-usage)."
+    },
+    {
+      "h": "why did claude code change models by itself?",
+      "md": "**look at the message above the reply. some switches last one turn, while others carry over to the next message.**[^1]\n\n- **you left plan mode.** with `opusplan`, claude code switches from opus to sonnet when implementation begins. each change starts a fresh cache.[^1][^3]\n- **the model was busy.** if you configured a fallback model, claude code can use it for that turn. your next message tries the original model first.[^1]\n- **your provider refused the model.** a `Switched back to` message means the provider rejected the new choice. read the error at the end, fix the access problem or use your provider’s model id.[^1]\n- **a safety rule flagged a request.** claude code can continue the conversation on a fallback model. use `/model` to return to your previous choice.[^1]\n\nto decide each time a flagged message would cause a switch, open `/config` inside claude code. choose **switch models when a message is flagged** → **ask each time**.[^1]"
+    },
+    {
+      "h": "why is a model missing from the picker?",
+      "md": "**a missing row can mean the picker changed or your organization blocked the model.** the difference matters because typing the model’s full name works in the first case.[^1]\n\n**sonnet 4.6.** anthropic removed it from the picker on pro, max and ultra on 17 december 2026. you can still start a session on it from your shell.[^1]\n\n```sh\nclaude --model claude-sonnet-4-6\n```\n\n**a work account.** claude code hides models your admin excludes through `availableModels`. naming a blocked model directly won’t give you access. ask your admin which versions they allow.[^1]\n\n**a different version under the same name.** aliases move with releases. to keep a particular version, save its full id at the claude code prompt. for example, if your account has opus 5.5, use this.[^1]\n\n```text\n/model claude-opus-5-5\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i change how much claude thinks without changing models?",
+      "a": "yes. open `/model` inside claude code. on a supported model, use [[Left]] and [[Right]] to adjust effort.[^commands.claude-code-change-model.effort_keys] from v2.1.257, press [[s]] to keep that effort level for this session. [[Enter]] saves it for that model. `max` lasts one session when you choose it here.[^1]\n\nto see your current effort level, type this at the claude code prompt.[^4]\n\n```text\n/effort status\n```"
+    },
+    {
+      "q": "can i switch to sonnet when i hit my opus limit?",
+      "a": "yes, if the message names the opus limit. open `/model` and choose sonnet.[^commands.claude-code-change-model.family_limit] if the message names your session or weekly limit, every model shares that allowance. run `/usage` inside claude code to see when it resets.[^11]"
+    },
+    {
+      "q": "can i resume an old claude code chat on a different model?",
+      "a": "yes. a resumed chat usually keeps the model it last used, even if you’ve since saved another default. pass `--model` to choose one when you resume.[^1]\n\nto reopen the latest conversation in your current folder on sonnet, run this in your shell.[^12][^1]\n\n```sh\nclaude --continue --model sonnet\n```"
+    },
+    {
+      "q": "can i use another maker’s model in claude code?",
+      "a": "yes. for a model on your computer, follow the [ollama setup](/guides/claude-code-ollama). ollama connects claude code to local and cloud models.[^13]\n\nfor a hosted model, see the [openrouter setup](/guides/claude-code-openrouter). requests use your openrouter credits. openrouter only guarantees compatibility with anthropic as the provider.[^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code model aliases, defaults and fallback rules",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "changing models in the terminal and claude desktop",
+      "url": "https://support.claude.com/en/articles/11940350-claude-code-model-configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what switching models does to the prompt cache",
+      "url": "https://code.claude.com/docs/en/prompt-caching",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model and effort commands",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog for the model picker",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code environment variables and overrides",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code settings files and which one takes priority",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opus 5.6 and fast mode billing",
+      "url": "https://code.claude.com/docs/en/fast-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fable usage credits and weekly limits by plan",
+      "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when a model switch takes effect during a turn",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model limits and shared usage limits",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "continuing a claude code conversation from the shell",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "connecting claude code to ollama models",
+      "url": "https://docs.ollama.com/integrations/claude-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openrouter billing and claude code compatibility",
+      "url": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

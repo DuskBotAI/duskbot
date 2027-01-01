@@ -1,0 +1,104 @@
+{
+ "path": "/pt-br/claude-gratis",
+ "title": "Claude grátis tem limite de mensagens? Entenda as 5 horas",
+ "nav": "Claude grátis",
+ "h1": "O que dá para fazer com o Claude grátis",
+ "description": "Veja o que o Claude gratuito inclui, como consultar a cota de 5 horas, o que fazer ao atingir o limite e quando vale pagar pelo Pro no Brasil.",
+ "keywords": [
+  "Claude gratuito",
+  "Claude AI grátis",
+  "limite de mensagens do Claude",
+  "Claude Code grátis",
+  "Claude Free ou Pro",
+  "como usar o Claude de graça"
+ ],
+ "answer": "Você pode usar o Claude grátis em `claude.ai` para pesquisar na web, criar arquivos e executar código no chat.[^claude-free][^claude-pricing] O plano tem limites de uso por sessão de 5 horas e por semana.[^claude-pricing] O número de mensagens não é fixo: ele varia conforme a demanda pelo serviço.[^claude-free]",
+ "sections": [
+  {
+   "h": "O que vem no plano gratuito",
+   "md": "**Você tem acesso aos modelos Sonnet e Haiku.**[^claude-pricing]\n\nAbra o Claude no navegador ou baixe o aplicativo para Android, iPhone, Mac ou Windows. Digite seu pedido no chat. Para ver mais opções, clique no botão “+”, no canto inferior esquerdo, ou digite `/`.[^claude-free]\n\nSe você tem as anotações de uma reunião, por exemplo, pode pedir ao Claude que monte uma planilha com as tarefas, os responsáveis e os prazos. O plano Free inclui ferramentas para criar e editar arquivos, montar apresentações e trabalhar com planilhas.[^claude-pricing]\n\nTambém dá para usar o modo de voz, conectar outros aplicativos e manter a memória entre conversas. No Free, você pode criar até 5 projetos.[^claude-pricing]\n\nFicam de fora o modelo Opus, o agendamento de tarefas e a ferramenta de pesquisa aprofundada, chamada Research. A busca comum na web está liberada.[^claude-pricing]"
+  },
+  {
+   "h": "Quando o limite de mensagens do Claude volta?",
+   "md": "**As 5 horas começam a contar quando você envia a primeira mensagem da sessão.**[^limits-br]\n\nSe a cota acabar perto do fim da sessão, você só precisa esperar o tempo restante, desde que ainda tenha saldo na semana. O Claude avisa quando você atinge o limite.[^limits-br][^claude-free]\n\n1. Abra **Configurações > Uso**.\n2. Em **Sessão atual**, confira quanto já usou e quanto tempo falta para a cota voltar.\n3. Confira também a próxima renovação semanal. Ela ocorre em um dia e horário fixos para a sua conta.[^limits-br]\n\nSe você esgotou a cota semanal, a renovação da sessão de 5 horas não basta. Para continuar de graça, espere a renovação semanal.[^limits-br]\n\nA quantidade de mensagens varia com a demanda pelo serviço. Também pesam o modelo escolhido, o tamanho dos arquivos e a extensão da conversa. Por isso, uma sequência de perguntas curtas pode render mais mensagens do que a análise de um documento longo.[^claude-free][^claude-pricing]"
+  },
+  {
+   "h": "Como fazer a cota gratuita render mais",
+   "md": "**Ao mudar de assunto, abra uma conversa nova.**\n\nEm chats longos, o Claude pode precisar resumir mensagens antigas para continuar a conversa. Esse processo consome mais da sua cota.[^limits-br]\n\n- **Envie arquivos menores.** Se a dúvida é sobre uma seção do relatório, envie só o trecho relevante. O tamanho dos anexos influencia o consumo.[^claude-pricing]\n- **Reduza o nível de esforço** para tarefas simples, como revisar a pontuação de um texto.[^limits-br]\n- **Dispense a busca na web** quando a resposta estiver no material enviado. Desative também os aplicativos conectados que não vai usar naquela conversa.[^limits-br]\n\nVale prestar atenção ao aviso na tela. Se a conversa atingiu o limite de comprimento, abra outro chat e leve apenas as informações essenciais. Se você esgotou a cota de uso, abrir outro chat não antecipa a renovação.[^limits-br]"
+  },
+  {
+   "h": "Dá para usar o Claude Code grátis?",
+   "md": "**O Claude Code fica fora do Free, mas você pode escrever e executar código no chat gratuito.**[^claude-pricing]\n\nPara entender uma mensagem de erro ou revisar uma função, comece pelo chat. Cole o trecho de código, diga o que esperava que acontecesse e explique o que deu errado.\n\nSe quiser trabalhar direto no terminal ou em editores como VS Code e Cursor (agora Grok Build),[^cursor-grok-build] o Claude Code está incluído nas assinaturas individuais Pro, Max e Ultra. O chat e o Claude Code consomem a mesma cota do plano.[^claude-code-plan]\n\nAo [instalar o Claude Code](/pt-br/instalar-claude-code), entre com a conta da assinatura. Se a variável `ANTHROPIC_API_KEY` estiver configurada no computador, a ferramenta usará a chave e o consumo será cobrado pela API.[^claude-code-plan] Antes de usar uma chave de API, veja [como funciona a cobrança do Claude Code](/pt-br/claude-code-preco)."
+  },
+  {
+   "h": "Como controlar o uso das conversas no treinamento",
+   "md": "**Você pode desativar o uso das conversas para melhorar o Claude mesmo no plano gratuito.**[^claude-pricing]\n\nNas configurações de privacidade, desative a opção de melhoria do modelo. A central de ajuda em inglês chama essa opção de “Model Improvement”. As conversas anônimas ficam fora desse treinamento mesmo com a opção ativada.[^privacy-claude]\n\nHá duas ressalvas. A Anthropic pode analisar conversas sinalizadas para revisão de segurança e usá-las para treinar modelos de proteção. Além disso, se você avaliar uma resposta pelos botões de aprovação ou reprovação, a empresa poderá guardar a conversa inteira por até 5 anos e usá-la em treinamento.[^privacy-claude]"
+  },
+  {
+   "h": "Quando vale a pena pagar pelo Claude Pro",
+   "md": "**Fique no Free se você consegue terminar suas tarefas e pode esperar quando a cota acaba.**\n\nO Pro faz sentido quando as interrupções atrapalham o trabalho com frequência ou quando você precisa do Opus ou do Claude Code. A assinatura aumenta a cota por sessão e por semana, mas ainda tem limites.[^claude-pricing]\n\n| Plano | Brasil | EUA |\n| --- | --- | --- |\n| Free | Grátis | {{claude.free.month}}[^claude-pricing] |\n| Pro | {{local.br.claude.pro.month}}[^claude-br-street] | {{claude.pro.month}}[^claude-pricing] |\n\nOs valores em reais vêm do Custos de IA, um site independente, e foram consultados em dezembro de 2026. Confira o preço na tela de assinatura antes de pagar.[^claude-br-street] A Anthropic publica os valores em dólares sem os impostos aplicáveis.[^claude-pricing]\n\nPela referência brasileira, 12 mensalidades do Pro somam {{times local.br.claude.pro.month 12}}. A assinatura anual sai por {{local.br.claude.pro.year}}, uma economia de {{less local.br.claude.pro.month 12 local.br.claude.pro.year}}.[^claude-br-street]\n\nSe ainda não sabe com que frequência vai atingir o limite, experimente o Free antes de assumir o compromisso anual. Para comparar as outras assinaturas, consulte os [preços do Claude no Brasil](/pt-br/claude-preco)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Preciso cadastrar um cartão de crédito para usar o Claude grátis?",
+   "a": "A página de preços não pede forma de pagamento para o Free. O plano custa {{claude.free.month}} e não tem ciclo de cobrança.[^claude-pricing]"
+  },
+  {
+   "q": "Como troco o modelo do Claude pelo celular?",
+   "a": "No celular, o nome do modelo atual aparece na caixa de mensagem. Se não aparecer, toque na caixa. Depois, toque no nome para abrir a lista e escolher outro modelo disponível no seu plano.[^claude-free]"
+  },
+  {
+   "q": "Posso importar meu histórico do ChatGPT para o Claude gratuito?",
+   "a": "O Claude ainda não permite importar o histórico de conversas de outro serviço de IA. No Free, você pode importar a memória, ou seja, as informações que o outro assistente já guardou sobre você.[^claude-free]"
+  },
+  {
+   "q": "Qual é a idade mínima para usar o Claude?",
+   "a": "A Anthropic exige que você tenha pelo menos 18 anos para usar o Claude, inclusive no plano gratuito.[^claude-free]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "cursor-grok-build": {
+   "label": "SpaceXSI, mudança de nome do Cursor para Grok Build (em inglês)",
+   "url": "https://grok.com/news/cursor-is-now-grok-build",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Anthropic, preços e recursos dos planos do Claude (em inglês)",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  },
+  "claude-free": {
+   "label": "Anthropic, primeiros passos e limites do Claude gratuito (em inglês)",
+   "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+   "checked": "2026-12-29"
+  },
+  "limits-br": {
+   "label": "Anthropic, como funcionam os limites de uso e comprimento",
+   "url": "https://support.claude.com/pt/articles/11647753",
+   "checked": "2026-12-29"
+  },
+  "claude-code-plan": {
+   "label": "Anthropic, uso do Claude Code nos planos Pro, Max e Ultra (em inglês)",
+   "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+   "checked": "2026-12-29"
+  },
+  "privacy-claude": {
+   "label": "Anthropic, uso de dados no treinamento de modelos (em inglês)",
+   "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+   "checked": "2026-12-29"
+  },
+  "claude-br-street": {
+   "label": "Custos de IA, levantamento independente dos preços do Claude no Brasil",
+   "url": "https://custosdeia.com.br/quanto-custa-claude/",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

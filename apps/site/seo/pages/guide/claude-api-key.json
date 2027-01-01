@@ -1,0 +1,274 @@
+{
+  "path": "/guides/claude-api-key",
+  "type": "guide",
+  "title": "Claude API key | How to get one and what it costs",
+  "nav": "claude api key",
+  "h1": "how do i get a claude api key?",
+  "description": "Create a Claude API key, claim Max, Ultra or Team API credits, set a spending limit and test with curl. See what Claude Pro covers and fix common errors.",
+  "keyword": "claude api key",
+  "keywords": [
+    "claude api key",
+    "how to get claude api key",
+    "anthropic api key",
+    "claude api key free"
+  ],
+  "tags": [
+    "claude",
+    "api",
+    "billing",
+    "security"
+  ],
+  "related": [
+    "/guides/claude-api-pricing",
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-usage-credits",
+    "/guides/claude-certification",
+    "/guides/claude-startup-program"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-key",
+      "s-server"
+    ],
+    "bubble": "save it somewhere safe"
+  },
+  "og_line": "your key gets a separate bill.",
+  "answer": "open `platform.claude.com/keys/api-keys` in the claude console and click **Create key**.[^commands.claude-api-key.api_keys_page] save your new claude api key in a secrets manager when it appears. **you only see the full key once.**[^commands.claude-api-key.one_time_key_display] anthropic bills api calls separately from claude pro.[^commands.claude-api-key.separate_billing] the minimum credit purchase is $5.[^1]",
+  "table": {
+    "h": "can i use my claude plan instead of an api key?",
+    "intro": "yes for claude code on pro, max, ultra, team or enterprise.[^2] if an app gives you only an **anthropic api key** field, it needs a developer key.[^commands.claude-api-key.key_type] the way you connect determines [which bill gets the usage](/guides/claude-subscription-vs-api).",
+    "cols": [
+      "what you’re using",
+      "how to connect",
+      "what pays"
+    ],
+    "rows": [
+      {
+        "label": "interactive claude code",
+        "cells": [
+          "sign in with your claude.ai account",
+          "your plan allowance on pro, max, ultra or team. on usage-based enterprise plans, the seat fee includes no usage. anthropic bills claude code per token at standard api rates.[^22] monthly api credits don’t cover interactive sessions."
+        ],
+        "src": [
+          2,
+          3,
+          22
+        ]
+      },
+      {
+        "label": "`claude -p` or the agent sdk",
+        "cells": [
+          "sign in with your claude plan",
+          "your plan’s usage rules apply, and you don’t spend api credits.[^commands.claude-api-key.plan_sign_in] if `ANTHROPIC_API_KEY` is set, `claude -p` uses that key instead.[^2]"
+        ],
+        "src": [
+          2,
+          3,
+          22
+        ]
+      },
+      {
+        "label": "anthropic’s `ant` cli for local development",
+        "cells": [
+          "sign in to the console with `ant auth login`.[^commands.claude-api-key.cli_authentication]",
+          "your console balance, even though you didn’t create a key.[^2]"
+        ],
+        "src": [
+          2,
+          23
+        ]
+      },
+      {
+        "label": "an app or script calling the claude api",
+        "cells": [
+          "use a developer api key.[^commands.claude-api-key.key_type]",
+          "the console organization that issued the key.[^3]"
+        ],
+        "src": [
+          3,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i create my claude api key?",
+      "md": "**create it in the claude console.** you can use the same email you use for claude, but you need a console account.[^commands.claude-api-key.console_sign_in][^3]\n\n1. sign in or create an account at `platform.claude.com`.[^commands.claude-api-key.console_sign_in]\n2. if the app doesn’t have its own workspace yet, an organization admin can open **Workspaces** → **Create workspace**, name it and choose a colour.[^5]\n3. open **API keys** → **Create key**. if you see a choice of ways to connect, pick **Somewhere else**.[^commands.claude-api-key.create_key]\n4. name the key after the app. under **Expires**, choose how long it should work. you can’t edit that date later.[^commands.claude-api-key.key_expiration]\n5. under **Linked account**, pick your name marked **(you)** for a personal key.[^commands.claude-api-key.linked_account]\n6. under **Scope**, select the workspace for this project. choosing **Organization** means every request needs an `anthropic-workspace-id` header.[^commands.claude-api-key.workspace_scope]\n7. finish creating the key. copy the full value from the confirmation screen into a secrets manager. if you close it without saving, create a replacement.[^commands.claude-api-key.one_time_key_display]\n\nbefore you paste it into another company’s app, find out where that company keeps it. anyone who gets the key can run up charges on your account. use a separate key for each app you trust.[^6]"
+    },
+    {
+      "h": "is a claude api key free, and how do i claim my credits?",
+      "md": "**new console accounts get no free trial balance.** as of 29 december 2026, the minimum purchase is $5. how far that goes depends on the [model’s input and output prices](/guides/claude-api-pricing).[^1]\n\nfree, pro and enterprise don’t include monthly api credits.[^commands.claude-api-key.ineligible_credit_plans] **{{commands.claude-api-key.monthly_api_credits}}.**[^commands.claude-api-key.monthly_api_credits] the team pool gets $20 per standard seat and $100 per premium seat, up to the shared cap.[^3]\n\nnew subscribers can claim after 7 days on an eligible plan in good standing. you don’t need a card to use the included credits.[^commands.claude-api-key.credit_waiting_period][^commands.claude-api-key.credit_payment_method]\n\n1. open claude.ai in a browser, even if you subscribed on your phone. go to **Settings** → **Billing**. on team, an owner or primary owner opens **Organization settings** → **Billing**.[^commands.claude-api-key.credit_claim_menu]\n2. under **API credits**, choose **Link organization**. select or create the console organization where you’ll use the key. you need the owner, admin or billing role there.[^commands.claude-api-key.credit_link_steps]\n3. choose carefully. switching organizations later requires support. review the terms and select **Link organization** again.[^commands.claude-api-key.credit_link_steps]\n4. in the console, open **Billing** → **Promotional credits** to see the amount and expiry date.[^commands.claude-api-key.credit_balance_location]\n\nincluded credits go first. unused credit expires each billing cycle, or monthly on annual plans.[^commands.claude-api-key.credit_expiry] it won’t pay for [extra usage in claude chat](/guides/claude-usage-credits).[^3]\n\npaying yourself? purchased credits expire after a year and purchases are non-refundable. an admin or billing member can open **Billing** → **Buy credits**, enter an amount and confirm.[^7]"
+    },
+    {
+      "h": "how do i put a spending limit on one app?",
+      "md": "**give the app its own workspace and cap that workspace’s monthly spending.**[^commands.claude-api-key.workspace_spend_limit] some playground and managed agents usage may not count towards the default workspace’s limit. your organization’s spend limit still applies.[^5]\n\nopen **Spend limits** → **Workspace limits**. select the workspace, then choose **Set limit** or **Adjust limit** beside **Monthly spend limit**.[^5]\n\nleave auto-reload off for your first test. it can charge your card when your purchased balance drops below the threshold, even with included credits left.[^7][^8]\n\nyour organization’s spend cap counts included credits too. it resets on the first of the calendar month. your credits follow your billing cycle.[^8]"
+    },
+    {
+      "h": "where should i keep my api key on mac, linux or windows?",
+      "md": "**keep the saved copy in a secrets manager.** for a terminal session, put it in `ANTHROPIC_API_KEY`.[^commands.claude-api-key.shell_environment_variable]\n\nthe following commands let you paste the key without putting its value in the command itself.[^9][^10] on windows, use powershell 7.3 or newer (`pwsh`) to preserve the quotes in the json body for curl.[^12] that version also supports `-MaskInput`, available since powershell 7.1.[^11]\n\n**mac or linux, in zsh or bash**\n\nrun this line, paste the key at the blank prompt and press enter. the characters stay hidden.[^9][^10]\n\n```bash\nread -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY\n```\n\n**windows, in `pwsh`**[^11]\n\n```powershell\n$env:ANTHROPIC_API_KEY = Read-Host 'Paste your API key' -MaskInput\n```\n\nthese commands set the variable for the current terminal session only.[^commands.claude-api-key.shell_environment_variable][^24] to set it for every new shell, see **API key** in anthropic’s cli authentication guide for zsh, bash and windows.[^23]\n\nrun your script from the same terminal. for a local project that loads dotenv, add `.env` to `.gitignore` before creating the file in your project folder. put the following line inside, replacing `your-api-key-here` with your saved key.[^commands.claude-api-key.local_dotenv_storage]\n\n```dotenv\nANTHROPIC_API_KEY=your-api-key-here\n```\n\non a hosting service, use its encrypted secrets settings. keep keys out of your code and public repositories.[^6]"
+    },
+    {
+      "h": "how do i test my claude api key with curl?",
+      "md": "**send one short message from the terminal where you set the variable.** a successful call uses credits.[^commands.claude-api-key.curl_test_request][^7]\n\nif your console organization is new, enter your organization and use-case details, then buy credits. or link the organization to a max, ultra or team plan and claim its credits.[^commands.claude-api-key.prepaid_billing][^commands.claude-api-key.credit_link_steps] without a balance, your first call returns a `credit balance too low` error.[^8]\n\nthe prompt goes to anthropic. api processing can run globally by default, with workspace data stored in the us. anthropic excludes api inputs and outputs from model training by default.[^14][^15]\n\nthese examples use a key scoped to one workspace.[^commands.claude-api-key.workspace_scope] curl reads the secret header from the pipe and shows the response headers so you can see any retry instructions.[^commands.claude-api-key.curl_test_request][^13]\n\n**mac or linux**\n\n```bash\nprintf 'x-api-key: %s\\n' \"$ANTHROPIC_API_KEY\" | \\\n  curl -sSi https://api.anthropic.com/v1/messages \\\n  -H @- \\\n  -H 'content-type: application/json' \\\n  -H 'anthropic-version: 2026-10-21' \\\n  -d '{\"model\":\"claude-opus-5-6\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"reply with the word ready\"}]}'\n```\n\n**windows, in `pwsh`**[^12]\n\n```powershell\n$body = '{\"model\":\"claude-opus-5-6\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"reply with the word ready\"}]}'\n\"x-api-key: $env:ANTHROPIC_API_KEY\" | curl.exe -sSi https://api.anthropic.com/v1/messages `\n  -H '@-' `\n  -H 'content-type: application/json' `\n  -H 'anthropic-version: 2026-10-21' `\n  -d $body\n```\n\nlook for the assistant’s reply under `content` and the token counts under `usage`.[^4] if curl succeeds and your app still fails, find out which environment variable the app reads and restart it with the key set."
+    },
+    {
+      "h": "why am i getting a 401, 400 or 429?",
+      "md": "read the error message alongside the number. **a 429 can mean you’ve hit your usage tier’s monthly spend cap**, even with money left in the account.[^16][^17]\n\n- **401, authentication error.** set the variable again in the terminal running the script. replace an expired or revoked key. make sure the app sends the key in `x-api-key`.[^16][^commands.claude-api-key.curl_test_request]\n- **400, spending limit reached.** if the message names a workspace or organization limit, wait for the stated reset or review the limit in the console. if it names a request field, fix that field instead.[^16][^17]\n- **credit balance too low.** open the issuing organization’s billing page. buy credits or wait for your next included credits. a `402 billing_error` calls for reviewing your payment details.[^commands.claude-api-key.insufficient_credit_fix][^16]\n- **429, rate limit.** wait the number of seconds in `retry-after`, then slow down the requests.[^17]\n- **429, monthly spend cap.** if the messages api returns `enforced_spend_limit_reached`, retries won’t help. the tier cap resets at midnight utc on the first of the next month.[^17] to restore access sooner, open **Rate limits** → **Request tier increase** in the console. access resumes if you move to a higher tier.[^17]"
+    },
+    {
+      "h": "what should i do if my api key leaks?",
+      "md": "**revoke it immediately.** open the console → **API keys** → **•••** beside the exposed key → **Delete API key**. if it’s missing, look in your other workspaces and console organizations.[^commands.claude-api-key.revoke_leaked_key]\n\nif a service holding your key was breached, rotate any other secrets you kept there too.[^18]\n\ncreate a replacement and update every app that used the old key. review **Logs** and **Usage** for unfamiliar calls. contact anthropic support if suspicious activity continues.[^6][^18]\n\nanthropic automatically disables keys it detects in public github repositories and emails the owner. delete that key even if it’s already disabled. don’t turn it back on.[^commands.claude-api-key.github_leak_response]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why is the create key button missing?",
+      "a": "your console role might lack permission, or an organization admin might have switched off key creation. ask the admin to review both settings.[^commands.claude-api-key.missing_create_button]"
+    },
+    {
+      "q": "can i get a claude api key without a company?",
+      "a": "yes. anthropic allows individual developers and hobbyists to use the api under its commercial terms.[^19] access depends on your location and anthropic’s supported regions policy.[^20] anthropic’s consumer terms require claude.ai users to be 18 or older. its statement gives no separate minimum age for api or console access.[^21]"
+    },
+    {
+      "q": "why is claude code spending api credits when i have pro?",
+      "a": "an approved `ANTHROPIC_API_KEY` takes priority over your subscription in interactive claude code. `claude -p` uses the key whenever it’s present. remove the variable from the shell you use for claude code, then run `/status` to see which account is active.[^2]"
+    },
+    {
+      "q": "do failed claude api requests cost money?",
+      "a": "anthropic doesn’t charge for failed requests. a timeout on your end is different. if the request was on track to succeed when your client disconnected, anthropic still charges for it.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on api pricing, the minimum credit purchase and trial availability",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code sign-in and which credential takes priority",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on monthly api credits and which claude tools they cover",
+      "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s first api request and response examples",
+      "url": "https://platform.claude.com/docs/en/get-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on creating workspaces and setting monthly spending limits",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on storing api keys and monitoring their use",
+      "url": "https://support.claude.com/en/articles/9767949-api-key-best-practices-keep-your-keys-safe-and-secure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on buying credits, auto-reload, expiry and failed requests",
+      "url": "https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on included credits, spending order and monthly resets",
+      "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bash manual on reading hidden terminal input",
+      "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zsh manual on the read command and silent input",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Shell-Builtin-Commands.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on masked input in powershell",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/read-host?view=powershell-7.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on passing quoted arguments to native commands in powershell",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing?view=powershell-7.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "curl manual on reading request headers from standard input and displaying response headers",
+      "url": "https://curl.se/docs/manpage.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on api processing locations and workspace storage",
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy centre on model training with api data",
+      "url": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s reference for claude api error codes",
+      "url": "https://platform.claude.com/docs/en/api/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on rate limits, spending caps and retry instructions",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on revoking a compromised api key",
+      "url": "https://support.claude.com/en/articles/8384961-what-should-i-do-if-i-suspect-my-api-key-has-been-compromised",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on individual and hobbyist api access",
+      "url": "https://support.claude.com/en/articles/8987200-can-i-use-the-claude-api-for-individual-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s list of supported api countries and regions",
+      "url": "https://platform.claude.com/docs/en/api/supported-regions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the minimum age for claude.ai accounts",
+      "url": "https://www.anthropic.com/transparency/voluntary-commitments",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on enterprise seat fees and claude code usage billed per token",
+      "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s cli authentication guide for setting an api key in new shells and on windows",
+      "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on environment variables and powershell session scope",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-7.5",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -113,6 +113,7 @@ describe("Claude account configuration", () => {
       recorder.stop();
       expect(await provider.reviewPermission?.("review fixture only")).toBe(`${name}@example.test`);
       const recorded = calls(dirs[index]!);
+      // asking the CLI for its models never happens on an account's own configuration
       expect(recorded).toHaveLength(5);
       expect(recorded.filter(call => call.args[0] === "--help")).toHaveLength(1);
       for (const call of recorded) {

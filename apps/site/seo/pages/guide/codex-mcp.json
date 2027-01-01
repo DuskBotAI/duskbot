@@ -1,0 +1,151 @@
+{
+  "path": "/guides/codex-mcp",
+  "type": "guide",
+  "title": "Codex MCP setup in the terminal and config.toml",
+  "nav": "codex mcp",
+  "h1": "how to add an mcp server to codex",
+  "description": "Match a Codex MCP command to its config.toml block, sign in with OAuth and find out which servers and tools are active in your chat.",
+  "keyword": "codex mcp",
+  "keywords": [
+    "codex mcp",
+    "codex mcp server",
+    "codex config.toml mcp"
+  ],
+  "tags": [
+    "codex",
+    "mcp",
+    "configuration"
+  ],
+  "related": [
+    "/guides/install-codex-cli",
+    "/guides/claude-code-mcp-servers",
+    "/guides/openclaw-mcp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-plug",
+      "s-server"
+    ],
+    "bubble": "is it connected?"
+  },
+  "og_line": "find out which tools your chat can use.",
+  "answer": "add context7 with `codex mcp add context7 -- npx -y @upstash/context7-mcp` or edit `~/.codex/config.toml` directly.[^1] codex runs `npx` locally.[^1] verify the package name first. use `--url` for server addresses.[^commands.codex-mcp.add_http] `/mcp` lists active servers.[^commands.codex-mcp.in_session] openai removed `codex mcp-server`.[^4] migrate integrations to the [codex app server](/guides/codex-app-server)'s json-rpc protocol.[^4] the app server isn't an mcp server.[^4] its command is experimental and unsupported in production.[^4]",
+  "table": {
+    "h": "which command matches each config.toml block?",
+    "cols": [
+      "connection",
+      "add in the terminal",
+      "matching config.toml lines",
+      "sign-in"
+    ],
+    "rows": [
+      {
+        "label": "stdio (local command)",
+        "cells": [
+          "`codex mcp add context7 -- npx -y @upstash/context7-mcp`",
+          "`[mcp_servers.context7]`\n`command = \"npx\"`\n`args = [\"-y\", \"@upstash/context7-mcp\"]`",
+          "no mcp oauth login. use `env` or `env_vars` if the server needs environment variables"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "streamable http (example address)",
+        "cells": [
+          "`codex mcp add example --url https://mcp.example.com`",
+          "`[mcp_servers.example]`\n`url = \"https://mcp.example.com\"`",
+          "if the server supports oauth, run `codex mcp login <name>` with its saved name"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do i need a launch command or a server url?",
+      "md": "**choose stdio for a launch command or streamable http for a server url.**[^1]\n\nthe [model context protocol (mcp)](/guides/what-is-mcp) lets codex use tools from another system. the server tells codex which tools it offers and handles requests, such as looking up a support ticket.[^1]\n\n- **stdio** means codex starts a local program with a command.[^commands.codex-mcp.stdio_process] for context7, the program is `npx` and the arguments are `-y` and `@upstash/context7-mcp`.[^1]\n- **streamable http** means codex connects to an address.[^1] even `http://localhost:3000/mcp` belongs in the `url` field.[^1]\n\nif you want to follow the terminal examples, [install the codex cli](/guides/install-codex-cli) first."
+    },
+    {
+      "h": "how does the add command map to config.toml?",
+      "md": "**choose either the terminal command or the matching file entry.**[^1]\n\nupstash's context7 server looks up developer documentation.[^1] codex runs the launch command on your computer.[^commands.codex-mcp.stdio_process] to avoid running code from a look-alike package, verify the full package name, including `@upstash`, before adding it.\n\nthis command saves the server under the name `context7` in codex.[^commands.codex-mcp.add_stdio]\n\n```sh\ncodex mcp add context7 -- npx -y @upstash/context7-mcp\n```\n\nto make the same entry by hand, put these lines in your [codex configuration file](/guides/codex-config-toml).[^1]\n\n```toml\n[mcp_servers.context7]\ncommand = \"npx\"\nargs = [\"-y\", \"@upstash/context7-mcp\"]\n```\n\neach server gets a heading of its own, with its name after `mcp_servers.` in the brackets.[^commands.codex-mcp.server_table] the first word after `--` becomes `command` in the file. the remaining arguments go into `args` as separate strings, in order.[^1]"
+    },
+    {
+      "h": "what goes in config.toml for a server url?",
+      "md": "**put the full server address in the `url` field.**[^1]\n\nin the terminal, the server name comes before `--url` and the address follows it.[^commands.codex-mcp.add_http] replace both the name and the example address before running this command.\n\n```sh\ncodex mcp add <name> --url https://example.com/mcp\n```\n\nfor a real address, here's the connection block for figma's remote server. it gives codex a way to access your designs.[^1]\n\n```toml\n[mcp_servers.figma]\nurl = \"https://mcp.figma.com/mcp\"\n```\n\nif you use a bearer token, codex can read that credential from an environment variable.[^commands.codex-mcp.bearer_variable] for figma, the example setting is `bearer_token_env_var = \"FIGMA_OAUTH_TOKEN\"` under the same heading.[^1] keep the token itself out of the file.\n\naccording to `codex mcp add --help` in codex-cli 0.177.3 on macos, `--bearer-token-env-var` works only with streamable http servers. here's the matching figma command for the terminal.\n\n```sh\ncodex mcp add figma --url https://mcp.figma.com/mcp --bearer-token-env-var FIGMA_OAUTH_TOKEN\n```"
+    },
+    {
+      "h": "what do the desktop app, terminal and editor share?",
+      "md": "**set up your servers once for the computer running codex.** the chatgpt desktop app, codex cli and editor extension share mcp settings on that host.[^commands.codex-mcp.shared]\n\n- **desktop app**. open **settings > mcp servers > add server**.[^commands.codex-mcp.desktop_menu] enter a name, choose the connection type and enter the command or url. save and select **restart**.[^1]\n- **editor extension**. open the **gear menu > mcp servers > add server**.[^commands.codex-mcp.editor_menu] enter the same details, save and select **restart extension**.[^1]\n\nyour personal settings live in `~/.codex/config.toml` by default.[^commands.codex-mcp.config_file] to keep a connection specific to one project, use that project's `.codex/config.toml` file. codex loads it only when you trust the project.[^3]"
+    },
+    {
+      "h": "how do i sign in to an mcp server?",
+      "md": "**use the server's saved name for oauth sign-in.**[^commands.codex-mcp.oauth] oauth lets you authorize access through a browser.[^1] mcp login and logout work only with streamable http servers that support oauth.[^commands.codex-mcp.oauth_http_only]\n\nreplace `<name>` with the name you used when adding the server.[^commands.codex-mcp.oauth]\n\n```sh\ncodex mcp login <name>\n```\n\nalready in a terminal chat? enter `/mcp login <name>` there.[^commands.codex-mcp.session_login] in the desktop app or editor, select **authenticate** beside a server that needs sign-in.[^1]\n\nif your terminal has no local browser, use this version of the login command.[^commands.codex-mcp.no_browser]\n\n```sh\ncodex mcp login <server-name> --no-browser\n```\n\nopen the printed address in a browser and sign in. copy the entire address the browser sends you to and paste it back into the terminal. do this even if the final page fails to load.[^1]"
+    },
+    {
+      "h": "why is my server listed but its tools are missing?",
+      "md": "**look for the tool inside the chat where you need it.**\n\nrun `codex mcp list` at your regular terminal prompt to see configured servers.[^commands.codex-mcp.list] inside a codex terminal chat, type `/mcp` to see the servers and tools available in that session.[^2]\n\nif the lists differ, narrow it down before adding the server again.\n\n1. **the server appears in `codex mcp list` but is missing from `/mcp`.** enter `/mcp verbose` in the terminal chat for detailed server diagnostics.[^commands.codex-mcp.verbose]\n2. **it works in another project.** use `/pwd` to see the current folder.[^2] then enter `/debug-config` to see which settings files are active and which take priority.[^2]\n3. **one tool is missing.** check both lists under the server's heading. if `enabled_tools` is set, only the tools it names can appear.[^1] codex applies `disabled_tools` next, so a tool on both lists stays disabled.[^commands.codex-mcp.tool_filter_order]\n\nafter the tool appears, ask for a small lookup whose answer you already know. for a ticket server, try a ticket you've already closed."
+    },
+    {
+      "h": "how do i remove an mcp server from codex?",
+      "md": "**if you might need the connection again, disable it and keep its settings.**[^commands.codex-mcp.disable_server]\n\nset `enabled = false` under the server's existing heading in your configuration file.[^1]\n\nto delete the saved server definition, use its name in this command.[^commands.codex-mcp.remove]\n\n```sh\ncodex mcp remove <name>\n```\n\nrun `codex mcp list` again to see which entries remain.[^commands.codex-mcp.list]"
+    },
+    {
+      "h": "can i still run codex as an mcp server?",
+      "md": "**no. openai removed both the `codex mcp-server` command and the standalone `codex-mcp-server` program.**[^4]\n\nif an integration launches either one, migrate it before upgrading codex.[^4] you can still use `codex mcp` to connect codex to external servers.[^4]\n\nthe [codex app server](/guides/codex-app-server) command is experimental and unsupported for production workloads.[^commands.codex-mcp.app_server_status] the server supports integrations that need conversation history, approvals or a stream of agent events.[^4] it speaks its own json-rpc protocol. changing the launch command alone won't make an mcp client work with it.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does chatgpt web use my codex mcp settings?",
+      "a": "no. chatgpt web doesn't read your local codex configuration files. open the **plugins** tab to find remote mcp tools. your workspace administrator can control which plugins and tools are available.[^1]"
+    },
+    {
+      "q": "why hasn't codex started my local mcp server yet?",
+      "a": "if codex already has a usable list of tools for an optional stdio server, it can wait until the first tool call to start the program. without that saved list, codex starts the server when the thread starts.[^1]"
+    },
+    {
+      "q": "how long does codex wait for an mcp server?",
+      "a": "the defaults are 10 seconds for startup (`startup_timeout_sec`) and 60 seconds per tool call (`tool_timeout_sec`).[^1] for the initial tool list, optional servers get 1000 milliseconds by default.[^1] set the top-level `mcp_optional_startup_grace_ms` to `0` to use each server's startup timeout instead.[^1] required servers always use theirs.[^1]"
+    },
+    {
+      "q": "is codex login the same as codex mcp login?",
+      "a": "no. `codex login` signs you in to the codex cli.[^2] use `codex mcp login <name>` to authorize a particular streamable http server that supports oauth.[^commands.codex-mcp.oauth_http_only]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on connecting codex to mcp servers",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai developer commands for codex",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on removing the codex mcp server",
+      "url": "https://learn.chatgpt.com/docs/mcp-server",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

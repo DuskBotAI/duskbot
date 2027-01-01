@@ -46,7 +46,7 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       next_billing_date: new Date(sub.nextBillingAt).toISOString(), cancel_at_next_billing_date: sub.cancel, status: "active" };
   }
   function payment(input: CreateCheckoutInput, customerId: string, subscriptionId: string | null, free = false) {
-    const paymentId = id("pay_"), amount = free ? 0 : input.billing?.amountCents ?? 0, currency = input.billing?.currency ?? "USD";
+    const paymentId = id("pay_"), amount = free ? input.trialCents ?? 0 : input.billing?.amountCents ?? 0, currency = input.billing?.currency ?? "USD";
     payments.set(paymentId, { amount, currency });
     return delivery("payment.succeeded", { payment_id: paymentId, subscription_id: subscriptionId, customer: { customer_id: customerId }, metadata: { checkoutId: input.checkoutId, accountId: input.accountId }, total_amount: amount, currency,
       ...(provider.card ? { card_network: provider.card.network, card_last_four: provider.card.last4, card_type: provider.card.type, card_issuing_country: provider.card.country,
@@ -96,6 +96,9 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       if (provider.failDiscount) throw new BillingProviderError("unavailable");
       discountCalls.push(structuredClone(input)); return { code: `KEEP${randomBytes(6).toString("hex").toUpperCase()}` };
     },
+    /** the pages closed; `closeAnswer` is what the next ones answer */
+    closed: [] as string[], closeAnswer: "closed" as "closed" | "paid" | "unavailable",
+    async expireCheckout(this: { closed: string[]; closeAnswer: "closed" | "paid" | "unavailable" }, sessionId: string): Promise<"closed" | "paid"> { if (this.closeAnswer === "unavailable") throw new BillingProviderError("unavailable"); this.closed.push(sessionId); return this.closeAnswer; },
     async invoiceUrl(paymentId: string) { return `https://test.customer.dodopayments.com/invoices/${encodeURIComponent(paymentId)}`; },
     async invoicePdf(_paymentId: string) { return { contentType: "application/pdf", body: Buffer.from("%PDF-1.4\n%%EOF\n") }; },
     sign,

@@ -1,0 +1,239 @@
+{
+  "path": "/guides/claude-code-harness",
+  "type": "guide",
+  "title": "The Claude Code harness explained with one real edit",
+  "nav": "claude code harness",
+  "h1": "what is the claude code harness?",
+  "description": "Follow a real README edit to see what Claude decides, what Claude Code controls and why the same model can act differently in OpenCode.",
+  "keyword": "claude code harness",
+  "keywords": [
+    "what is a harness ai",
+    "agent harness",
+    "claude code agent harness"
+  ],
+  "tags": [
+    "claude code",
+    "coding agents",
+    "opencode",
+    "permissions"
+  ],
+  "related": [
+    "/guides/claude-md-vs-agents-md",
+    "/ai-plans/claude-code-vs-opencode",
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-plugins"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "p-folder"
+    ],
+    "bubble": "which last line?"
+  },
+  "og_line": "how claude knew which line to change.",
+  "answer": "the claude code harness is the software that connects the claude model to your files and terminal. claude chooses the next action, and claude code checks whether to allow it.[^1] the harness loads project instructions, runs permitted tools and sends each result back to claude. the same model can make different choices when another app changes what it sees in that loop.[^2][^8]",
+  "table": {
+    "h": "what happens in one claude code turn?",
+    "intro": "a claude code turn starts with your message and ends with claude's final reply.[^1] in his public transcript, developer simon willison asks for an edit without naming the file.\n\n“Last line should be based on MicroQuickJS by Fabrice Bellard”[^3]",
+    "cols": [
+      "part",
+      "what each part does",
+      "willison's readme edit"
+    ],
+    "rows": [
+      {
+        "label": "context and memory",
+        "cells": [
+          "claude code gives claude recent messages, tool replies and any project notes it loads",
+          "an earlier `Read` reply contains `README.md` with microquickjs at the top and quickjs at the bottom"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "model",
+        "cells": [
+          "claude chooses a tool and tells it what to change",
+          "claude requests an edit to the quickjs credit in `README.md`"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "permissions",
+        "cells": [
+          "claude code decides whether to allow the edit, ask you or block it",
+          "the edit goes through. the transcript doesn't name the permission mode"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "tools",
+        "cells": [
+          "the `Edit` tool looks for the exact text claude wants to replace",
+          "line 82 in the tool reply now credits fabrice bellard for microquickjs"
+        ],
+        "src": [
+          3,
+          6
+        ]
+      },
+      {
+        "label": "loop",
+        "cells": [
+          "claude code returns the result to the model for its next decision",
+          "claude then asks the `Bash` tool to update the local git commit"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "stop hook",
+        "cells": [
+          "claude code can send feedback when the model tries to finish",
+          "a hook flags the unpublished commit. claude asks for approval to push it"
+        ],
+        "src": [
+          3,
+          7
+        ]
+      },
+      {
+        "label": "different harness",
+        "cells": [
+          "opencode, another coding agent, can use the same claude model with its own tools",
+          "opencode's claude agent connection leaves out the claude code hook that sent the reminder"
+        ],
+        "src": [
+          3,
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how did claude know which file to change?",
+      "md": "claude already had the filename and the exact line in the conversation. in the previous turn, willison asked claude to read the whole file. claude pointed out the mismatch between the introduction and the credit at the end.[^4]\n\nthat earlier tool reply is part of claude's **context**, the information the model can see right now. a fresh claude code session starts without that history. resume the earlier session to pick up where you left off.[^2]\n\ntwo kinds of notes can reach claude even in a fresh session.[^agents.claude-code.instructions_file]\n\n- **project instructions** come from files you write. put team conventions in the project's `CLAUDE.md` and share it with the code.[^agents.claude-code.instructions_file]\n- **auto memory** holds notes claude writes for itself. local sessions have it on by default. claude code loads the start of the `MEMORY.md` index and opens individual notes as needed.[^agents.claude-code.instructions_file]"
+    },
+    {
+      "h": "why did claude reply again before willison typed anything?",
+      "md": "a `Stop` hook sent claude a reminder as the model tried to finish. a hook is an action claude code takes automatically at a set point in a turn.[^3][^7]\n\nthe transcript labels the reminder **user**. the giveaway is the text `Stop hook feedback`. the hook asks claude to send the local commit to the shared repository. claude asks willison for approval again.[^3]\n\nwillison's approval comes in the next message. the chat shows claude chose to wait. it can't tell you whether a permission rule would have blocked the push.[^3][^5]"
+    },
+    {
+      "h": "can claude code edit a file without asking me?",
+      "md": "yes. in auto mode, claude code can edit an ordinary file in your working folder without asking you. a safety model reviews actions such as shell commands and can block them.[^agents.claude-code.permission_default]\n\non a fresh install of claude code v2.1.283 or later, interactive terminal sessions start in auto mode when available.[^agents.claude-code.permission_default] if your organization disables auto mode or your model doesn't support it, claude code falls back to manual.[^5]\n\nchoose manual mode to review most edits and shell commands first. claude treats a reminder in `CLAUDE.md` as guidance. to require a prompt for a particular tool call, use an **ask** permission rule.[^agents.claude-code.instructions_file][^5]"
+    },
+    {
+      "h": "why does the same claude model act differently in opencode?",
+      "md": "opencode, an {{agents.opencode.what_it_is}}, can give claude different instructions before you type a word.[^agents.opencode.what_it_is][^8]\n\nconsider a project with both [`CLAUDE.md` and `AGENTS.md`](/guides/claude-md-vs-agents-md) at the root. with default settings and no imports, claude code reads `CLAUDE.md` there. opencode picks `AGENTS.md` from that same folder.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]\n\nwith opencode's **claude agent** connection, claude code still contacts the model. opencode handles tool calls and permissions. your claude code hooks and auto memory stay behind.[^8]\n\nif you [switch from claude code to opencode](/ai-plans/claude-code-vs-opencode), review opencode's permissions before relying on an approval prompt. by default, opencode's build agent can run shell commands and edit files outside the project without asking.[^agents.opencode.known_limit] outside a git repository, opencode can't restore files from snapshots.[^13]"
+    },
+    {
+      "h": "how can i see what the harness did in my own session?",
+      "md": "press [[Ctrl O]] in the claude code terminal to open the transcript. the viewer shows the model behind each assistant message and expands the tool calls.[^9]\n\nfind the edit you care about and read the tool's reply. a single extra space can keep `Edit` from matching the old text.[^6] if you see a mismatch, look for a later successful edit before you trust the final summary.\n\nto see which instruction files claude code loaded at startup, use this [claude code command](/guides/claude-code-cheat-sheet) in fullscreen mode. from the docs, read 28 december 2026.[^10]\n\n```text\n/context all\n```\n\nlook for the project's `CLAUDE.md` under **memory files**. a subfolder's `CLAUDE.md` won't appear there. watch for a `Loaded` line when claude opens a file in that folder.[^agents.claude-code.instructions_file]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to install an agent harness for claude code?",
+      "a": "no. claude code itself is the agent harness. the built-in tools already let claude read files and make edits. [claude code plugins](/guides/claude-code-plugins) can add skills and hooks to that setup.[^1][^2]"
+    },
+    {
+      "q": "is an ai agent harness the same as a system prompt?",
+      "a": "no. the system prompt is a set of instructions the harness sends to the model. the harness also controls access to tools. even your `CLAUDE.md` instructions arrive separately, as reminders in the conversation.[^1]"
+    },
+    {
+      "q": "why does the claude agent sdk count more turns than i typed?",
+      "a": "the claude agent sdk, {{agents.claude-code.maker}}'s toolkit for building agents, counts each pass through the loop. a request for a tool and the final text reply count separately.[^11] the claude code glossary counts the whole exchange as one turn.[^1]"
+    },
+    {
+      "q": "can claude code undo every change in a turn?",
+      "a": "no. a claude code checkpoint can restore a file the built-in editor changed. a file changed only through shell commands falls outside that protection. restoring a checkpoint also can't pull a change back from a remote service.[^12][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic's glossary of claude code terms, including harness and turn",
+      "url": "https://code.claude.com/docs/en/glossary",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on how claude code uses tools and context",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "simon willison's claude code transcript, the readme correction and stop hook",
+      "url": "https://static.simonwillison.net/static/2025/claude-code-microjs/page-012.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "simon willison's preceding turn, the full readme and the conflicting credits",
+      "url": "https://static.simonwillison.net/static/2025/claude-code-microjs/page-011.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on permission modes and defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on how the edit tool matches text",
+      "url": "https://code.claude.com/docs/en/tools-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on stop hooks and feedback",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode on which parts of claude code its claude agent connection uses",
+      "url": "https://opencode.ai/docs/claude-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code terminal shortcuts and transcript viewer",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on inspecting the context window",
+      "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the claude agent sdk counts turns",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code checkpoints and their limits",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode on when snapshots can restore files",
+      "url": "https://opencode.ai/docs/snapshots",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

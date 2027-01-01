@@ -321,7 +321,8 @@ export class DeviceAuthController {
     try {
       if (parsePrompt && flow.browser) flow.recorder = browserRecorder();
       const loginEnv = !parsePrompt ? {} : flow.browser ? { ...this.spec.browserLogin!.env, ...flow.recorder?.env } : this.spec.loginEnv;
-      child = spawnCli(this.options.cli, args, { env: { ...env, ...loginEnv, NO_COLOR: "1" }, cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child = spawnCli(this.options.cli, args, { env: { ...env, ...loginEnv, NO_COLOR: "1" }, cwd, stdio: ["pipe", "pipe", "pipe"],
+        helper: { ...(parsePrompt ? { net: "shared" as const } : {}), ...(flow.recorder ? { rw: [flow.recorder.dir] } : {}) } });
     } catch {
       this.finish(flow, "failed", `${product} could not start on this server. Install or update the configured ${product} CLI, then try again.`);
       return;

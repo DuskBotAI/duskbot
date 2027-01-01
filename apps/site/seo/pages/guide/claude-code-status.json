@@ -1,0 +1,136 @@
+{
+  "path": "/guides/claude-code-status",
+  "type": "guide",
+  "title": "How to set up the Claude Code status line",
+  "nav": "claude code status line",
+  "h1": "how to set up the claude code status line",
+  "description": "Copy a /statusline command or a short script to show your Git branch, model and context. Find out why a limit is missing or the whole bar is blank.",
+  "keyword": "claude code status line",
+  "keywords": [
+    "claude code status line"
+  ],
+  "answer": "**at the claude code prompt, enter `/statusline show the current folder, git branch, model and percentage of context used`.** claude creates a script in `~/.claude/` and updates your settings to show the line below the prompt.[^1][^2] you can change the layout with another `/statusline` request.[^1]",
+  "tags": [
+    "claude-code",
+    "terminal",
+    "settings",
+    "context",
+    "usage-limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-code-settings",
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-compact",
+    "/ai-plans/claude-limits",
+    "/guides/claude-code-themes"
+  ],
+  "art": {
+    "props": [
+      "s-computer",
+      "p-folder"
+    ],
+    "bubble": "which branch am i on?",
+    "label": "Claude Code"
+  },
+  "og_line": "see your branch and context below the prompt.",
+  "sections": [
+    {
+      "h": "where do i type /statusline?",
+      "md": "**open your project folder in a terminal, run `claude`, then enter the command where you normally ask claude a question.**[^3]\n\nif you like the way your shell prompt looks, type `/statusline` on its own. claude uses your shell prompt as a starting point. `/status` opens a different screen with your version, model and account details.[^4]\n\ni’d keep the folder and branch together. if both your projects are on `main`, the branch alone won’t tell you which one you’re about to edit.\n\nreview the script and settings changes if claude asks for approval. the new line should appear as soon as the settings take effect.[^1]"
+    },
+    {
+      "h": "how do i show my five-hour and weekly limits?",
+      "md": "**ask claude to label each limit and leave out any figure it hasn’t received yet.** try this in the same session.[^1]\n\n`/statusline keep my current line. add 5h and 7d with the percentage used and the next reset time in my local time zone. hide each limit until its data arrives.`\n\nas of 30 december 2026, claude code can pass these figures to the script for pro, max and ultra subscribers. they arrive after the first api response. either one can be missing. verified ultra accounts have no five-hour limit.[^1][^6]\n\nif a figure disappears at reset time, wait for the next reply. claude code drops an expired figure rather than leaving the old percentage on screen.[^1]"
+    },
+    {
+      "h": "what does the context percentage mean?",
+      "md": "**context tells you how much room this conversation has used. you can start a fresh chat and still be near your weekly limit.**[^6]\n\n| label | what it measures | where to look next |\n| --- | --- | --- |\n| `ctx` | how full the current conversation is | `/context` shows what’s taking up space |\n| `5h` | how much of your five-hour allowance you’ve used | `/usage` shows your plan limits |\n| `7d` | how much of your weekly allowance you’ve used | **Settings > Usage** in claude shows your reset time |\n| `cost` | estimated cost of the session in dollars | `/usage` shows the session details |\n\nas of 30 december 2026, local sessions on claude code v2.1.336 and later measure `context_window.used_percentage` against the point where claude automatically summarises the conversation. turn automatic compaction off and the percentage uses the model’s full context window.[^1]\n\nif context is filling up, [use /compact](/guides/claude-code-compact) to summarise the conversation. if your plan is running low, look at [when your allowance resets](/ai-plans/claude-limits). compacting a chat won’t bring that reset forward.[^4][^6]\n\non pro, max and ultra, the dollar figure is an estimate based on token prices. it can differ from what you pay.[^9]"
+    },
+    {
+      "h": "can i write my own status line without a plugin?",
+      "md": "**yes. claude code sends your script the session details as json and displays the text it prints.** the script runs locally. drawing the line uses no api tokens.[^1]\n\nif you have node.js and git installed, save this as `~/.claude/statusline.cjs`. it asks git for the branch in claude’s current folder and skips missing percentages. a genuine zero still shows up.[^5][^8]\n\n```js\nconst { readFileSync } = require('node:fs')\nconst { spawnSync } = require('node:child_process')\nconst { basename } = require('node:path')\nconst data = JSON.parse(readFileSync(0, 'utf8'))\nconst cwd = data.workspace.current_dir\nconst git = spawnSync('git', ['branch', '--show-current'], {\n  cwd, encoding: 'utf8', windowsHide: true\n})\nconst parts = [basename(cwd), git.stdout?.trim(), data.model.display_name]\n\nfunction meter(label, field) {\n  const used = field?.used_percentage\n  if (used != null) parts.push(label + ' ' + used + '%')\n}\n\nmeter('ctx', data.context_window)\nmeter('5h', data.rate_limits?.five_hour)\nmeter('7d', data.rate_limits?.seven_day)\nconsole.log(parts.filter(Boolean).join(' | '))\n```\n\nwant a shorter line? remove either of the last two `meter` calls. to put the model first, move `data.model.display_name` to the front of `parts`."
+    },
+    {
+      "h": "where does the status line go in settings.json?",
+      "md": "**put `statusLine` in `~/.claude/settings.json` to use it across your projects on this computer.** for a personal setting in one project, use `.claude/settings.local.json` inside that project.[^7]\n\non mac or linux, use this configuration for the script above. if the file already has settings, add the `statusLine` property inside the existing braces. keep your other settings.[^1]\n\n```json\n{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"node ~/.claude/statusline.cjs\"\n  }\n}\n```\n\non windows, use forward slashes in the command path. for example, change the command to `node C:/Users/yourname/.claude/statusline.cjs`, replacing `yourname` with your windows folder name. git bash can strip unquoted backslashes.[^1]\n\nif you already have a custom line, save its command before replacing it. see [which claude code settings file wins](/guides/claude-code-settings) if the line changes between projects."
+    },
+    {
+      "h": "why is my claude code status line blank?",
+      "md": "**first see if claude code can display a single word.** close the help menu or finish answering a permission prompt. both can temporarily hide the line.[^1]\n\n1. save a copy of your current `statusLine` command.\n2. temporarily change its `command` value to `\"echo ready\"` and save the file.\n3. look below the prompt for `ready`, then restore your original command.\n\n| what happened | what to do next |\n| --- | --- |\n| `ready` appeared | the display works. run `claude --debug` from your terminal to find script errors and the first exit code.[^1][^3] |\n| the line stayed blank | run `/status` to see which settings files loaded. look for a higher-priority setting.[^7] |\n| it works in another folder | review the workspace trust prompt. claude won’t run the command in an untrusted folder. only accept if you trust the project.[^1] |\n| the model appears but the branch is missing | run `git branch --show-current` in that folder. git prints no branch name when you’ve checked out a commit directly and have a detached `HEAD`.[^5] |\n| only the percentages are missing | send a message and wait for the reply. some fields start out empty.[^1] |\n\non a work computer, ask your administrator whether `allowManagedHooksOnly` or `disableAllHooks` applies. either setting can prevent your personal status line from running.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does /context show a different percentage from my status line?",
+      "a": "the status line uses the last api response. `/context` also estimates the space taken by messages added since then. it can show a higher figure until the next reply arrives.[^1]"
+    },
+    {
+      "q": "do i need to restart claude code after changing the status line?",
+      "a": "no. saving a new `statusLine` command triggers a refresh. if you edit only the script, the change appears the next time claude runs it, such as when a reply arrives.[^1]"
+    },
+    {
+      "q": "why doesn’t my git branch update when i switch it in another terminal?",
+      "a": "an idle claude code session can go a while without running your script. add `refreshInterval` inside `statusLine` and set it to the number of seconds between runs. a slow git command will also run that often, so keep the script short.[^1][^2]"
+    },
+    {
+      "q": "how do i remove the claude code status line?",
+      "a": "type `/statusline clear` inside claude code. if you prefer to edit the file yourself, remove the `statusLine` property from the settings file where you added it. leave the other settings in place.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s guide to custom status lines, session fields and troubleshooting",
+      "url": "https://code.claude.com/docs/en/statusline",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude code settings reference for statusLine and managed restrictions",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude code terminal commands and debug logging",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude code commands including /statusline, /status, /context and /usage",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "git on showing the current branch and detached HEAD",
+      "url": "https://git-scm.com/docs/git-branch",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on context, five-hour limits and weekly resets",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on settings files, project overrides and precedence",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "node.js on running a command in a chosen working directory",
+      "url": "https://nodejs.org/api/child_process.html",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on estimated session costs and subscription billing",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-30"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-30",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2026-12-30"
+  }
+}

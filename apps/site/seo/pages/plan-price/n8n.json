@@ -1,0 +1,158 @@
+{
+  "path": "/ai-plans/n8n",
+  "type": "plan-price",
+  "vendor": "n8n",
+  "title": "n8n pricing for Cloud and self-hosted plans",
+  "nav": "n8n pricing",
+  "h1": "how much does n8n cost?",
+  "description": "n8n Cloud Starter includes {{thousand n8n.starter}} runs for {{n8n.starter.month}} a month or {{n8n.starter.year_month}} a month billed yearly. See how the same form can fit Starter or need Pro.",
+  "keyword": "n8n pricing",
+  "keywords": [
+    "n8n pricing",
+    "n8n cloud pricing",
+    "n8n self hosted cost",
+    "n8n vs zapier cost"
+  ],
+  "answer": "n8n cloud starter costs {{n8n.starter.month}} a month for {{thousand n8n.starter}} workflow runs. pro starts at {{n8n.pro.month}} a month for {{thousand n8n.pro}} runs.[^n8n-data] with yearly billing, starter works out to {{n8n.starter.year_month}} a month and pro to {{n8n.pro.year_month}}. a four-step workflow uses one execution per run. community edition costs {{n8n.community.month}}, and you pay for hosting.[^n8n-pricing]",
+  "tags": [
+    "n8n",
+    "automation",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/zapier",
+    "/alternatives/n8n",
+    "/ai-plans/openclaw",
+    "/ai-plans/hermes-agent"
+  ],
+  "art": {
+    "label": "N8n",
+    "props": [
+      "s-server",
+      "p-chart"
+    ],
+    "bubble": "steps are free here"
+  },
+  "og_line": "a whole workflow counts as one execution.",
+  "sections": [
+    {
+      "h": "is it worth paying for n8n yearly?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "n8n.community",
+          "n8n.starter",
+          "n8n.pro",
+          "n8n.business"
+        ],
+        "cols": [
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**a year of n8n starter or pro costs the same as {{months n8n.starter}} monthly payments.** pay monthly if you'll finish sooner. over a full year, you save {{save n8n.starter}} on starter or {{save n8n.pro}} on pro. n8n rounds that saving to {{n8n.facts.save}}%.[^n8n-pricing]"
+    },
+    {
+      "h": "how many n8n executions do i need?",
+      "md": "**count how often each workflow starts, even if it finds nothing new.** suppose your form gets 20 leads a day. a webhook starts the workflow each time someone submits the form. a workflow set to run every 15 minutes also runs overnight.[^n8n-pricing]\n\n| when n8n runs | runs in a week | runs in 30 days | cloud plan |\n| --- | --- | --- | --- |\n| on each submission | 140 | 600 | starter |\n| every 30 minutes | 336 | 1,440 | starter |\n| every 15 minutes | 672 | 2,880 | pro |\n\nthe 15-minute schedule alone exceeds starter's {{thousand n8n.starter}} monthly runs. if this is your only workflow, running it every half hour saves {{diff n8n.pro.year_month n8n.starter.year_month}} a month on annual billing. if your form supports webhooks, you can stay on starter without the wait."
+    },
+    {
+      "h": "how does n8n pricing compare with zapier?",
+      "md": "**n8n counts each workflow run. zapier counts each successful app action.** take the same form and have each submission start a workflow. it creates a contact, adds a spreadsheet row, alerts the sales team and emails the lead. the form trigger itself uses no zapier tasks.[^zapier-pricing]\n\n```text\n20 leads a day for 30 days\nn8n      20 × 30     =   600 runs\nzapier   20 × 30 × 4 = 2,400 tasks\n```\n\nthat fits n8n starter at {{n8n.starter.year_month}} a month billed yearly. it exceeds the {{zapier.team.tasks}} tasks included in [zapier team's starting tier](/ai-plans/zapier).[^zapier-pricing]\n\nif you only need the spreadsheet row, zapier uses 600 tasks. that fits professional, which starts at {{zapier.pro.year_month}} a month billed yearly for {{zapier.pro.tasks}} tasks.[^zapier-pricing]"
+    },
+    {
+      "h": "what does n8n cost per 1,000 executions?",
+      "md": "**at full use, n8n pro costs {{perk n8n.pro}} per thousand executions on annual billing.** these averages use n8n's advertised monthly rates, including the rounded {{n8n.business.year_month}} for business. they aren't overage fees.[^n8n-pricing]\n\n| plan | runs a month | cost per 1,000 runs |\n| --- | --- | --- |\n| starter | {{thousand n8n.starter}} | {{perk n8n.starter}} |\n| pro | {{thousand n8n.pro}} | {{perk n8n.pro}} |\n| business | {{thousand n8n.business}} | {{perk n8n.business}} |\n\nbusiness costs more per run than pro, even before hosting. consider it if you need single sign-on, separate test and production environments, or version control with git.[^n8n-pricing]"
+    },
+    {
+      "h": "does n8n charge per user or per step?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "n8n.facts.whole",
+            "users and workflows"
+          ],
+          [
+            "n8n.facts.regardless",
+            "what a run is"
+          ]
+        ]
+      },
+      "md": "**no. adding a teammate or a step won't use another execution.** to see how many runs you've used, look for production executions in n8n insights. the number of runs saved in your history can be lower because n8n removes older records.[^n8n-pricing]"
+    },
+    {
+      "h": "how much does it cost to self-host n8n?",
+      "md": "**n8n community edition has no license fee.** you pay for the server and handle updates and backups. if upkeep takes an hour a month, add the value of that hour to your hosting bill. compare that total with starter's {{n8n.starter.year_month}} a month on annual billing, provided your runs fit.\n\n**n8n business also requires your own server.** the license costs {{n8n.business.month}} a month or {{yearly n8n.business}} a year.[^n8n-data] if you need n8n to host the business features, ask for an enterprise quote.[^n8n-pricing]"
+    },
+    {
+      "h": "when would i use a bot instead of n8n?",
+      "md": "**use a bot to pick out leads that need a reply.** keep n8n for the steps that must happen the same way every time, like recording each lead.\n\nwe make dusk bot, a desktop app for running ai bots.[^dusk-start] you can set up a [routine](/docs/routines) by texting a bot “every morning, read yesterday's inquiries and flag requests for a quote.”\n\nwork requires a license. personal use is free on your computer or your own server. on a laptop, routines pause while it sleeps.[^dusk-billing][^dusk-cloud] compare [n8n alternatives](/alternatives/n8n)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is n8n free?",
+      "a": "yes, if you host n8n community edition yourself. n8n cloud has a free trial with no credit card required. starter and pro are paid plans.[^n8n-pricing]"
+    },
+    {
+      "q": "does n8n count each row in a spreadsheet as an execution?",
+      "a": "no. if one workflow run processes the whole sheet, n8n counts one execution. if each new row starts a separate run, each row uses an execution.[^n8n-pricing]"
+    },
+    {
+      "q": "does buying n8n business cancel my cloud subscription?",
+      "a": "no. n8n leaves your existing subscription active. cancel it separately to avoid paying for both. if you pay yearly, contact n8n sales before switching.[^n8n-pricing]"
+    },
+    {
+      "q": "what happens if i exceed my n8n business allowance?",
+      "a": "your workflows keep running, but n8n may charge for extra executions. if you use the same business license key on several servers, their usage counts toward one allowance.[^n8n-pricing]"
+    }
+  ],
+  "holds": [
+    [
+      "n8n.starter.year",
+      "n8n.starter.month * 10"
+    ],
+    [
+      "n8n.pro.year",
+      "n8n.pro.month * 10"
+    ],
+    [
+      "n8n.pro.year_month - n8n.starter.year_month",
+      "30"
+    ],
+    [
+      "n8n.business.year",
+      "12 * n8n.business.year_month"
+    ],
+    [
+      "n8n.business.year_month / n8n.business.runs_k",
+      "3.335 * n8n.pro.year_month / n8n.pro.runs_k"
+    ],
+    [
+      "n8n.starter.runs_k",
+      "2.5"
+    ],
+    [
+      "n8n.pro.runs_k",
+      "10"
+    ],
+    [
+      "zapier.team.tasks",
+      "2000"
+    ],
+    [
+      "zapier.pro.tasks",
+      "750"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

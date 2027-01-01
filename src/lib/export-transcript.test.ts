@@ -150,7 +150,24 @@ describe("export-transcript", () => {
     expect(markdown).toContain("📋 **Select framework**");
     expect(markdown).toContain("Options: `React`, `Vue`, `Svelte`");
     expect(markdown).toContain("Selected: **React**");
-    expect(markdown).toContain("📎 _Attachment:_ `/tmp/screenshot.png`");
+    expect(markdown).toContain("📎 _Attachment:_ `screenshot.png`");
+  });
+
+  it("exports display names and portable basenames for structured attachments", () => {
+    const markdown = formatTranscriptMarkdown({
+      title: "Assistant", exportedAt: fixedDate,
+      messages: [{ id: "files", role: "bot", kind: "text", at: 1, attachments: [
+        { kind: "image", path: "/api/attachments/1234.png", name: "Day &amp; night.png", mime: "image/png" },
+        { kind: "image", path: "C:\\Users\\private\\scan.jpg", mime: "image/jpeg" },
+        { kind: "audio", path: "/api/attachments/voice.ogg", mime: "audio/ogg" },
+        { kind: "file", path: "/private/tmp/saved.pdf", name: "drafts/notes.pdf", mime: "application/pdf" },
+      ] }],
+    });
+    expect(markdown).toContain("`Day &amp; night.png`");
+    expect(markdown).toContain("`scan.jpg`");
+    expect(markdown).toContain("`voice.ogg`");
+    expect(markdown).toContain("`notes.pdf`");
+    expect(markdown).not.toMatch(/private|api\/attachments|1234\.png|drafts\//);
   });
 
   it("exports a widget row as its readable text, never as its tree", () => {

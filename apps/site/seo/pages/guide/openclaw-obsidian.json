@@ -1,0 +1,249 @@
+{
+  "path": "/guides/openclaw-obsidian",
+  "type": "guide",
+  "title": "How to use OpenClaw with Obsidian and protect your notes",
+  "nav": "openclaw and obsidian",
+  "h1": "how do i use openclaw with obsidian?",
+  "description": "Let OpenClaw search selected notes in your Obsidian vault and write drafts in one folder. See what memory-wiki creates and which edits survive a rebuild.",
+  "keyword": "openclaw obsidian",
+  "keywords": [
+    "openclaw obsidian vault",
+    "obsidian openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "obsidian",
+    "memory",
+    "notes"
+  ],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/best-model-for-openclaw",
+    "/use-cases/meeting-notes",
+    "/guides/openclaw-memory"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "drafts go here"
+  },
+  "og_line": "keep your originals read-only.",
+  "answer": "openclaw is an ai agent that can search your obsidian vault.[^20][^commands.openclaw-memory.default_engine] give openclaw read-only access to `notes/` and let it write only in `drafts/`.[^3] point `memory.search.extraPaths` at the notes folder.[^2] skip the `memory-wiki` plugin unless you want a separate vault of generated pages with links to their sources.[^commands.openclaw-obsidian.plugin][^7]",
+  "table": {
+    "h": "which notes can openclaw read or change?",
+    "intro": "an obsidian vault is a folder of markdown files.[^1] use your computer's file permissions to limit what the openclaw account can change.[^3][^4]",
+    "cols": [
+      "folder",
+      "access to give openclaw",
+      "what happens to your notes"
+    ],
+    "rows": [
+      {
+        "label": "`notes/` in your vault",
+        "cells": [
+          "read only",
+          "openclaw can search the originals when you add this folder to `memory.search.extraPaths`"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "`drafts/` in your vault",
+        "cells": [
+          "read and write",
+          "openclaw can create and overwrite drafts. obsidian shows the changes automatically"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "your journal and `.obsidian/`",
+        "cells": [
+          "no access",
+          "the account running openclaw can't open your private entries or change vault settings"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`memory/` in the agent workspace",
+        "cells": [
+          "read and write outside the vault",
+          "openclaw can add to its own daily note when it shortens a long chat"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "optional wiki vault",
+        "cells": [
+          "read and write in a separate folder",
+          "`memory-wiki` creates source pages and reports. edits inside the marked notes block survive a rebuild"
+        ],
+        "src": [
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep openclaw from editing my originals?",
+      "md": "run the openclaw gateway, the service behind your chats, under a separate account on your computer.[^4] with [openclaw's default permissions](/guides/is-openclaw-safe), commands can run without asking. if openclaw runs under your login, it can edit or delete the same notes you can.[^8][^5]\n\nback up your vault first.[^18] from your usual account, create `notes/` and `drafts/` side by side. keep the vault folder itself read-only for the gateway account. use the table above to set access for each folder and the files inside.[^3]\n\non a mac, select a folder in finder, choose **file**, then **get info**. add the gateway account under **sharing & permissions**. set `notes/` to **read only** for that account. include the files already inside. set `drafts/` to **read & write**.[^3]\n\nsign in as the gateway account. try saving an edit to a disposable note in `notes/` and creating a new file in `drafts/`. only the draft should save. open it from your usual account too. once both checks pass, put the notes you want openclaw to search in `notes/`."
+    },
+    {
+      "h": "how do i get openclaw to search my obsidian vault?",
+      "md": "give `memory.search.extraPaths` the full path to `notes/` on the computer running openclaw. built-in search scans subfolders and skips symbolic links.[^2][^commands.openclaw-memory.default_engine] if your vault sits outside the agent workspace, `excludePaths` won't filter its contents. point search at the smallest folder you want to share.[^2]\n\nopenclaw uses openai by default for embeddings, which let you search by meaning. a remote provider can receive note text and charge for indexing.[^10][^2] set `provider` to `none` for keyword search only.[^10] your [chat model](/guides/best-model-for-openclaw) can still see the passages openclaw finds.[^11]\n\nthe settings below apply to all agents. to limit search to a particular agent, put the settings under `agents.entries.<id>.memory.search` instead. any folders you list globally still count.[^2]\n\nmerge this into the gateway account's `~/.openclaw/openclaw.json` file. replace the path with yours. changing an existing provider can require an index rebuild.[^9][^2]\n\n```json\n{\n  \"memory\": {\n    \"search\": {\n      \"provider\": \"none\",\n      \"extraPaths\": [\"/path/to/vault/notes\"]\n    }\n  }\n}\n```\n\nask openclaw to use `memory_search` for an unusual phrase in your disposable note. look for the filename and the line containing the phrase. the first search after you add a folder starts a rebuild. if openclaw warns that results are stale, try again once it finishes.[^6][^commands.openclaw-memory.default_engine]"
+    },
+    {
+      "h": "how do i send drafts back to obsidian?",
+      "md": "start a local openclaw session in the vault's `drafts/` folder. in the control panel, choose **new session**, select **local** and pick that folder. choosing a folder outside the agent workspace requires an openclaw administrator.[^12]\n\nkeep only drafts there. even with **ask me** selected under **permissions**, openclaw's file tools can edit files in that folder without asking. the prompt covers commands. commands on your approved list can run without a prompt and may reach outside the folder.[^5]\n\nfor [meeting notes](/use-cases/meeting-notes), put a sample decision in `notes/alpha.md` and try this request.\n\n> use `memory_search` to find the decision in `notes/alpha.md` and the line that supports it. if `decision.md` already exists in the current folder, stop. otherwise, create it and save both there.\n\nopen `drafts/decision.md` in obsidian and compare the line with the original. keep `drafts/` out of `extraPaths` so a later search won't mistake the draft file for another source.[^1][^2]"
+    },
+    {
+      "h": "what does the openclaw memory plugin do to my notes?",
+      "md": "openclaw's default memory plugin, `memory-core`, indexes your obsidian notes without rewriting the originals. the index normally lives in the agent's sqlite database.[^commands.openclaw-memory.default_engine] a search alone won't add the matches to `MEMORY.md`.[^19]\n\nopenclaw keeps its own {{commands.openclaw-memory.storage}}. use `MEMORY.md` for lasting decisions.[^commands.openclaw-memory.storage]\n\nbefore openclaw shortens a long chat, `memory-core` can append details to `memory/YYYY-MM-DD.md` in that workspace. this automatic save is on by default. it leaves existing text alone and skips the save if the sandbox blocks workspace writes.[^commands.openclaw-memory.daily_notes]\n\nthe optional `memory-wiki` plugin builds pages you can browse in obsidian. its default `isolated` mode uses the wiki's own sources. adding a search folder doesn't import those notes into the wiki. choose `bridge` mode to bring in material your memory plugin exports, including daily notes.[^7]"
+    },
+    {
+      "h": "how do i open the memory wiki in obsidian?",
+      "md": "give the wiki its own empty folder outside your personal vault. obsidian warns that links can break when you put one vault inside another.[^1] choose a folder both accounts can open. give the gateway write access there.[^3]\n\nin `openclaw.json` merge this into `plugins.entries.memory-wiki.config` and replace the path. `renderMode` changes the markdown format from `native` to `obsidian`.[^commands.openclaw-obsidian.render_mode]\n\n```json\n{\n  \"vault\": {\n    \"path\": \"/path/to/wiki\",\n    \"renderMode\": \"obsidian\"\n  }\n}\n```\n\nthese commands are from the docs, read 28 december 2026.[^13] run them as the gateway account from the root of your original vault. replace `./notes/alpha.md` and the search term if you used a different note.\n\n```sh\nopenclaw plugins enable memory-wiki\nopenclaw wiki init\nopenclaw wiki ingest ./notes/alpha.md\nopenclaw wiki search \"alpha\"\n```\n\nopenclaw creates starter pages in the wiki folder. the import turns the selected file into a page under `sources/` and rebuilds the wiki.[^13][^7] in obsidian, choose **manage vaults**, then **open folder as vault** and select the wiki folder.[^14]\n\non a wiki page, put your own edits inside the block marked for human notes. openclaw preserves that block when it rebuilds the page.[^7] for open knowledge format imports, look under `## Notes` between `<!-- openclaw:human:start -->` and `<!-- openclaw:human:end -->`. importing again can replace everything outside those markers.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can openclaw read one obsidian note without indexing the vault?",
+      "a": "yes. start a local openclaw session in the folder that contains the note. an openclaw administrator can pick a folder outside the agent workspace.[^12] choose **read only** under **permissions** and ask for the note by filename. that mode blocks commands and edits through openclaw's own file tools.[^5]"
+    },
+    {
+      "q": "does obsidian have to be open for openclaw to work?",
+      "a": "no. openclaw can search markdown and build the wiki with obsidian closed.[^commands.openclaw-memory.default_engine][^7] to open pages in the desktop app, openclaw can also use obsidian's command line tool. the tool launches obsidian if needed.[^commands.openclaw-obsidian.obsidian_cli][^15] openclaw rejects `obsidian.useOfficialCli: true` with `vault.scope: \"agent\"` because the cli uses a shared vault name.[^commands.openclaw-obsidian.limit]"
+    },
+    {
+      "q": "can i chat with openclaw inside obsidian?",
+      "a": "yes, but the openclaw community plugin comes from humanity labs, a third party. it adds a chat sidebar, and its current-note command sends the open note to the agent.[^16]\n\nsetup asks for your gateway token. you must also run its script with `sudo`, which changes openclaw's browser origin check. repeat that after every openclaw update.[^16] community plugins inherit obsidian's access to your files. leave restricted mode on if you only need openclaw to search the folder.[^17]"
+    },
+    {
+      "q": "can i get a note back if openclaw overwrites it?",
+      "a": "only if you have an earlier copy. on the device where you edited the note, open obsidian settings and choose **file recovery** under **core plugins**. under **snapshots**, choose **view** and search by filename. if there's no snapshot, look in your backup.[^18]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "obsidian on vault folders and outside edits",
+      "url": "https://obsidian.md/help/data-storage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory search paths and exclusions",
+      "url": "https://docs.openclaw.ai/reference/memory-config.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on file and folder permissions in finder",
+      "url": "https://support.apple.com/guide/mac-help/change-permissions-for-files-folders-or-disks-mchlp1203/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on running the gateway under its own account",
+      "url": "https://docs.openclaw.ai/gateway/security/secrets-and-storage.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw session permissions and command approvals",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory files and automatic saves",
+      "url": "https://docs.openclaw.ai/concepts/memory.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory wiki settings and preserved notes",
+      "url": "https://docs.openclaw.ai/plugins/memory-wiki.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on where commands run by default",
+      "url": "https://docs.openclaw.ai/start/why-openclaw/the-trust-boundary.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw configuration file",
+      "url": "https://docs.openclaw.ai/gateway/configuration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw keyword search and embedding providers",
+      "url": "https://docs.openclaw.ai/concepts/memory-search.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw sends to the chat model",
+      "url": "https://docs.openclaw.ai/concepts/context.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw session folders and administrator access",
+      "url": "https://docs.openclaw.ai/web/control-ui/sessions-and-sidebar.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw wiki commands and imports",
+      "url": "https://docs.openclaw.ai/cli/wiki.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "obsidian on opening a folder as a vault",
+      "url": "https://obsidian.md/help/manage-vaults",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "obsidian command line requirements",
+      "url": "https://obsidian.md/help/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "obsidianclaw chat sidebar and active note command",
+      "url": "https://github.com/oscarhenrycollins/obsidianclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "obsidian community plugin permissions",
+      "url": "https://obsidian.md/help/plugin-security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "obsidian file recovery and local snapshots",
+      "url": "https://obsidian.md/help/plugins/file-recovery",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory core and indexing",
+      "url": "https://docs.openclaw.ai/concepts/memory-architecture.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on what its ai agent does",
+      "url": "https://docs.openclaw.ai/start/why-openclaw.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { defaultModelDir, groupOf, isHearModel, mirrorFromEnv, MODEL_FILES, ModelStore, PARAKEET_FILES, sourcesFor, TOTAL_BYTES, type ModelFile } from "./models.ts";
+import { defaultModelDir, groupOf, isHearModel, kokoroModelFor, mirrorFromEnv, MODEL_FILES, ModelStore, PARAKEET_FILES, sourcesFor, TOTAL_BYTES, type ModelFile } from "./models.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -35,6 +35,13 @@ function server(opts: { honourRange?: boolean; corrupt?: boolean } = {}) {
 }
 
 describe("ModelStore", () => {
+  it("uses the Linux-safe Kokoro export and keeps its cache entry separate from FP16", () => {
+    expect(kokoroModelFor("linux").path).toBe("kokoro/model_quantized.onnx");
+    expect(kokoroModelFor("darwin").path).toBe("kokoro/model_q8f16.onnx");
+    expect(kokoroModelFor("win32")).toBe(kokoroModelFor("darwin"));
+    expect(MODEL_FILES.filter((file) => file.path.endsWith(".onnx") && groupOf(file) === "speak")).toEqual([kokoroModelFor(process.platform)]);
+  });
+
   it("pins every file to a revision and a hash", () => {
     for (const entry of MODEL_FILES) {
       expect(entry.url).toMatch(/\/(?:resolve|[0-9a-f]{40})\/|\/[0-9a-f]{40}\//);

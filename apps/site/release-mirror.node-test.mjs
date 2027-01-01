@@ -32,7 +32,8 @@ test('the site server streams a mirrored release file, whole or from a byte, and
   const port = 20000 + Math.floor(Math.random() * 20000);
   const server = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('.', import.meta.url), env: { ...process.env, PORT: String(port), DUSK_RELEASE_MIRROR: mirror, MONGODB_URI: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
   t.after(() => { server.kill(); rmSync(mirror, { recursive: true, force: true }); });
-  await new Promise((resolve) => server.stdout.once('data', resolve));
+  // its first line comes before it listens, so wait for the one that says so
+  await new Promise((resolve) => { let said = ''; server.stdout.on('data', (chunk) => { said += chunk; if (said.includes(`127.0.0.1:${port}`)) resolve(); }); });
   const base = `http://127.0.0.1:${port}/releases/1.2.3`;
 
   const whole = await fetch(`${base}/DuskBot-1.2.3-arm64.zip`);

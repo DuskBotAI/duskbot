@@ -1,0 +1,218 @@
+{
+  "path": "/guides/cancel-gemini-subscription",
+  "type": "guide",
+  "title": "Cancel Gemini subscription (Google AI Pro or Ultra)",
+  "nav": "cancel gemini subscription",
+  "h1": "how do i cancel my gemini subscription?",
+  "description": "Cancel Google AI Pro or Ultra through Google One, Apple or your carrier. See how much storage to clear so Gmail keeps working.",
+  "keyword": "cancel gemini subscription",
+  "keywords": [
+    "cancel gemini subscription",
+    "how to cancel gemini subscription",
+    "cancel google ai pro",
+    "cancel google ai ultra",
+    "cancel gemini free trial"
+  ],
+  "answer": "if google bills you, cancel your gemini subscription at [google one](https://one.google.com/). choose **Settings → Cancel membership → Cancel** and confirm.[^products.google-one.cancel_path][^4] if apple or a phone company bills you, cancel there.[^1][^6] then open **Storage** and compare your usage with the space you'll keep.[^6] over that limit, gmail stops sending and receiving mail.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "gemini",
+    "google one",
+    "subscriptions",
+    "storage"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/guides/turn-off-gemini",
+    "/guides/cancel-perplexity-subscription"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-mailbox"
+    ],
+    "bubble": "room for new mail?",
+    "label": "Gemini"
+  },
+  "og_line": "cancel the plan and keep gmail working.",
+  "sections": [
+    {
+      "h": "how much storage should i clear before cancelling?",
+      "md": "**leave room for the next email.** google counts gmail, drive and photos against the same storage allowance.[^6] once you reach the limit, gmail returns incoming messages to the sender.[^3]\n\nin **Storage**, click the down arrow next to **Family storage** to see each person's usage.[^products.google-one.family_storage_path]\n\neveryone in your family group loses the extra space and member benefits.[^1] each person keeps {{products.google-one.personal_storage}} of personal storage.[^products.google-one.personal_storage] workspace individual storage is separate.[^products.google-one.workspace_individual_storage]\n\nsuppose you use 400 gb yourself and will keep 15 gb.[^7][^3]\n\n```text\n  400 gb used\n-  15 gb after cancellation\n= 385 gb over the limit\n```\n\nclear more than 385 gb to get below 15 gb.[^3] before downgrading, get below the cheaper plan's limit.[^6][^3]\n\nat the limit, drive also stops uploads and syncing. nobody can edit or copy your files. google photos stops backing up pictures and videos.[^3]"
+    },
+    {
+      "h": "how do i cancel a gemini free trial or paid plan?",
+      "md": "**on a trial, cancel before it ends or you'll be charged.** google bills you automatically after the trial, and keeps billing until you cancel with whoever sold you the plan.[^8]\n\non a paid plan, you keep the benefits until the end of the current billing period.[^8] unused ai credits may be forfeited when the plan is cancelled, so use them first.[^8]\n\n**cancel the plan, don't delete google one.** deleting the google one service can end your access immediately.[^8]\n\n1. for web purchases, sign in at [gemini.google.com](https://gemini.google.com/) with the google account you used to subscribe.[^4][^6]\n2. at the bottom, click **Settings → Manage subscription**. gemini opens google one settings.[^products.gemini-billing.manage_path]\n3. click **Cancel membership → Cancel**.[^4] for google ai pro, finish with **Confirm → Cancel membership**.[^2]\n4. look for confirmation that google cancelled the subscription.[^1]\n\n**can't find the plan?** if your card shows a charge but your google account doesn't, look at which account you're signed into. google says the purchase may belong to a different account.[^6]"
+    },
+    {
+      "h": "can i drop google ai pro or ultra and keep extra storage?",
+      "md": "**downgrade if your files won't fit in the storage you get at no charge.** google one lets you choose a smaller storage plan.[^6]\n\nfor example, google ai plus starts at {{plans.gemini.plus.month}} a month in the us and has a 400 gb option.[^plans.gemini.plus.month][^7] [compare gemini plans](/ai-plans/gemini) if you still want higher chat limits.\n\nfor carrier plans, use your carrier's website or app.[^6] on iphone or ipad, use the google app where you bought the plan.[^6]\n\n1. for web purchases, open google one on your computer. click **Manage membership → Change membership plan**.[^6]\n2. choose a plan under **Downgrade options**. if you don't see that option, you're already on the lowest plan.[^6]\n3. click **See all benefits**. review the new price and storage, then click **Yes, continue**.[^6]\n4. choose your payment method and click **Subscribe**.[^6]\n\nyour downgrade takes effect {{products.google-one.downgrade_start}}.[^products.google-one.downgrade_start] the new storage amount replaces your current allowance. google already includes your personal storage in that total.[^6][^7]"
+    },
+    {
+      "h": "what happens to my gemini chats when i cancel?",
+      "md": "**save what you need from a pro conversation before the plan ends.** once it ends, {{products.gemini-billing.pro_chat_limit}}.[^products.gemini-billing.pro_chat_limit] google's cancellation instructions don't say whether you can still read those chats.[^4]\n\nto pick up a long project in a new chat, ask for a summary while you still have access. copy the reply somewhere you can find it later.\n\n```text\nsummarize this conversation for a new chat. include my goal, the decisions we made, any wording we agreed on and the questions still open. finish with the next step.\n```\n\ncancelling doesn't turn gemini off. you can still use it with standard limits without a paid plan.[^plans.gemini.free.usage] if you want it off your phone too, follow the [steps to turn off gemini](/guides/turn-off-gemini).\n\nwhen pro ends, you lose its extra gmail and docs features and google expert support.[^2]\n\nyou also lose bundled subscriptions such as google home premium, google health premium and youtube premium.[^1] where available, paid pro includes youtube premium lite for the plan manager.[^2] ultra includes youtube premium family in select countries.[^7] separate youtube subscriptions stay active.[^2]\n\nif google one backs up your phone, save what you need elsewhere. google says you may lose access to that backup some time after you cancel.[^8]"
+    },
+    {
+      "h": "can i get a refund for google ai pro or ultra?",
+      "md": "**cancelling stops future payments.** google generally doesn't refund storage plan purchases in most countries.[^1] for a play store purchase, google points to google play's refund rules.[^3]\n\nin the european economic area, uk and switzerland, google offers a refund if you withdraw your google one membership within {{products.google-one.withdrawal_window}} of purchase.[^products.google-one.withdrawal_window] withdrawal ends your benefits immediately.[^3]\n\nif you paid through google play, follow its withdrawal instructions. for an app store purchase, ask apple at [reportaproblem.apple.com](https://reportaproblem.apple.com/).[^11] apple decides whether you get it.[^11]\n\nin israel, you may be able to cancel immediately and request a partial refund for unused days.[^3]\n\nin south korea, contact google one support within {{products.google-one.south_korea_refund_window}} of purchase.[^3] you may qualify for a full refund if you haven't used any product or service.[^products.google-one.south_korea_refund_window]"
+    },
+    {
+      "h": "how do i cancel a gemini add-on at work or school?",
+      "md": "**your super administrator can cancel the add-on and keep google workspace.** cancellation ends all the organization's google workspace with gemini licenses.[^5]\n\ngoogle lists ai expanded access and google ai pro for education for this procedure. the administrator needs the billing management privilege.[^5]\n\n1. in the google admin console, open **Menu → Billing → Subscriptions**.[^5]\n2. choose **Google Workspace with Gemini → Cancel Subscription**.[^5]\n3. select a reason and click **Continue**. review the details and tick the confirmation box.[^5]\n4. enter the administrator email address and click **Cancel My Subscription**.[^5]\n\nif a reseller sold you the subscription, google directs you to the reseller's cancellation process.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does google still say my storage is full after i deleted files?",
+      "a": "after a large cleanup, google can take 48 to 72 hours to update the storage total.[^6] if it's still full after that, look at automatic photo and video backups. files waiting to upload can fill the space you cleared.[^6]"
+    },
+    {
+      "q": "can i cancel google one if someone else in my family pays?",
+      "a": "to end your own benefits, you can leave the family group.[^1] ask the manager to cancel only if everyone can give up the extra storage. turning off **Share Google One with your family** also affects everyone who shares the plan.[^1]"
+    },
+    {
+      "q": "can i cancel on android if i subscribed on an iphone?",
+      "a": "yes, on the web. if apple bills you, sign in at [account.apple.com](https://account.apple.com/) and follow the instructions there.[^10] google says you can't change that membership or its payment method in the android app.[^1]"
+    },
+    {
+      "q": "will google delete my files if i stay over the storage limit?",
+      "a": "not straight away. your existing files stay in place when you run out of space.[^6] if you stay over your quota for {{products.google-one.over_quota_period}} or longer, google may delete content from your account.[^products.google-one.over_quota_period]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google one help on cancelling a membership and family benefits",
+      "url": "https://support.google.com/googleone/answer/9056360?hl=en&co=GENIE.Platform%3DDesktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google ai pro membership, trials and cancellation steps",
+      "url": "https://support.google.com/googleone/answer/16476811?hl=en&co=GENIE.Platform%3DDesktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google one storage limits, cancellations and refund policies",
+      "url": "https://support.google.com/googleone/answer/2736362?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help on managing a google ai plan from the web",
+      "url": "https://support.google.com/gemini/answer/14517446?hl=en&co=GENIE.Platform%3DDesktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace admin instructions for cancelling a gemini add-on",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/cancel-a-gemini-add-on-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google one help on storage usage, downgrades and provider billing",
+      "url": "https://support.google.com/googleone/answer/6374282?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google ai plans and included storage",
+      "url": "https://one.google.com/about/google-ai-plans/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google one terms on trials, credits, cancellation and deletion",
+      "url": "https://one.google.com/terms-of-service?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play help on cancelling a subscription",
+      "url": "https://support.google.com/googleplay/answer/7018481?hl=en&co=GENIE.Platform%3DAndroid",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on cancelling a subscription apple bills",
+      "url": "https://support.apple.com/en-us/118428",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on requesting a refund",
+      "url": "https://support.apple.com/en-us/118223",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "where do i cancel my gemini subscription?",
+    "intro": "google sells personal gemini upgrades through google one as google ai plus, pro and ultra.[^4][^7] start with whoever took your payment, even if you've changed phones.[^1][^6]",
+    "cols": [
+      "where you paid",
+      "where to start",
+      "what to look for"
+    ],
+    "rows": [
+      {
+        "label": "google on the web",
+        "cells": [
+          "[gemini.google.com](https://gemini.google.com/)",
+          "Settings → Manage subscription"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "google play",
+        "cells": [
+          "[subscriptions in google play](https://play.google.com/store/account/subscriptions)",
+          "choose the plan → Cancel subscription. uninstalling the app doesn't cancel."
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "apple app store",
+        "cells": [
+          "App Store → your name",
+          "Subscriptions → Google One → Cancel Subscription"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "workspace add-on",
+        "cells": [
+          "super administrator's admin console",
+          "Menu → Billing → Subscriptions"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "pixel pass",
+        "cells": [
+          "your pixel pass subscription",
+          "you must cancel pixel pass too. you may not get a refund."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "phone company",
+        "cells": [
+          "carrier's website or app",
+          "check the end date first. us memberships sponsored by metro by t-mobile end immediately."
+        ],
+        "src": [
+          6,
+          1
+        ]
+      }
+    ]
+  }
+}

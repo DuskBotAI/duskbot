@@ -47,7 +47,18 @@ printf '%s\\n' ${busy.join(" ")} > "$answers"
 id() { echo 0; }
 get_package() { :; }
 as_link() { printf 'as_link %s\\n' "$*" >> "$log"; "$@"; }
-as_user() { [ "$1" = npm ] || { printf 'as_user %s\\n' "$1" >> "$log"; "$@"; return; }; printf 'as_user %s\\n' "$*" >> "$log"; eval "f=\\\${$#}"; v=$(sed -n 's/^v=//p' "$f" 2>/dev/null); [ -z "$v" ] || printf '{\\n  "version": "%s"\\n}\\n' "$v" > "$SVC_HOME/.local/lib/node_modules/duskbot/package.json"; }
+as_user() {
+  if [ "$1" != npm ]; then
+    printf 'as_user %s\\n' "$1" >> "$log"
+    "$@"
+    return
+  fi
+  printf 'onnxruntime install %s\\n' "\${ONNXRUNTIME_NODE_INSTALL:-}" >> "$log"
+  printf 'as_user %s\\n' "$*" >> "$log"
+  eval "f=\\\${$#}"
+  v=$(sed -n 's/^v=//p' "$f" 2>/dev/null)
+  [ -z "$v" ] || printf '{\\n  "version": "%s"\\n}\\n' "$v" > "$SVC_HOME/.local/lib/node_modules/duskbot/package.json"
+}
 retry() { "$@"; }
 chown() { printf 'root chown %s\\n' "$*" >> "$log"; }
 install() { printf 'root install %s\\n' "$*" >> "$log"; while [ $# -gt 1 ]; do shift; done; mkdir -p "$1"; }
@@ -79,6 +90,7 @@ describe.skipIf(process.platform === "win32")("root's server update (install.sh 
   it("installs a newer signed staged build while nothing runs, restarts, and settles once its self-test passes", async () => {
     const r = await updateRound();
     expect(r.npm).toHaveLength(1);
+    expect(r.log).toContain("onnxruntime install skip");
     expect(r.npm[0]).toContain(`duskbot-${shaOf("1.1.0")}.tgz`);
     expect(r.log).toContain("x systemctl restart duskbot.service");
     expect(r.out).toContain("Updated to 1.1.0");

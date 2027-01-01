@@ -22,6 +22,12 @@ describe("toolItemKey", () => {
     expect(toolItemKey("Bash", '{"command":"ls"}')).toBeNull();
     expect(toolItemKey(undefined, undefined)).toBeNull();
     expect(toolItemKey("MCP: tool", undefined)).toBeNull();
+    // a helper's steps say who worked and with what, not on what
+    expect(toolItemKey("Builder: zoom and HiDPI: read", undefined)).toBeNull();
+    expect(toolItemKey("Explore: read", undefined)).toBeNull();
+    expect(toolItemKey("Builder: zoom and HiDPI: read", '{"path":"src/app.rs"}')).not.toBeNull();
+    expect(toolItemKey("Fetch: example.com", undefined)).not.toBeNull();
+    expect(toolItemKey("curl http://127.0.0.1:9222/json", undefined)).not.toBeNull();
   });
 
   it("tells apart calls an adapter titles alike by their input", () => {

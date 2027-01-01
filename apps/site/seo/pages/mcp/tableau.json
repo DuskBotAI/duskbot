@@ -1,0 +1,436 @@
+{
+  "path": "/mcp/tableau",
+  "type": "mcp",
+  "server": "tableau",
+  "part": "data",
+  "title": "Tableau MCP server setup for Cloud and Server",
+  "nav": "tableau",
+  "h1": "how to connect tableau mcp to your ai app",
+  "description": "Connect Tableau MCP with Cloud OAuth or a local Server token. Limit tools to a workbook lookup, verify the site and fix 401 or 403 errors.",
+  "keyword": "tableau mcp",
+  "keywords": [
+    "tableau mcp server",
+    "tableau cloud mcp",
+    "tableau mcp server url",
+    "tableau mcp personal access token",
+    "tableau mcp claude",
+    "tableau mcp codex",
+    "tableau mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "tableau",
+    "analytics",
+    "dashboards"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/power-bi",
+    "/mcp/databricks",
+    "/mcp/grafana",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "label": "Tableau",
+    "props": [
+      "p-chart",
+      "s-key"
+    ],
+    "bubble": "which workbook?"
+  },
+  "og_line": "find one workbook before you query it.",
+  "answer": "tableau runs its official mcp server at `{{mcp.tableau.address}}` for every tableau cloud edition.[^mcp.tableau.address][^mcp.tableau.needs] sign in with your tableau cloud account through oauth 2.1, without a personal access token.[^mcp.tableau.sign_in]\n\neach connection uses your permissions on one site.[^1] for tableau server, use your company’s own mcp address or run tableau’s package locally.[^1][^21]",
+  "before": "your app can move or publish workbooks if your permissions allow it.[^3] claude’s **Research** can run connector tools without asking again.[^6]\n\nreview consent carefully. admin access can include deletions and user changes.[^15][^4] allowing only `list-workbooks` limits tool calls. oauth permissions can still be broader.[^6][^11]\n\nfor a site-wide limit, an admin can set `INCLUDE_TOOLS` to `list-workbooks` through the mcp site settings api.[^4][^5]\n\nat sign-in, choose **Switch site** or **Switch username** if either looks wrong.[^1]\n\nif your site filters ips, hosted mcp needs regional salesforce ranges on its allowlist. use your pod’s mcp address from [tableau’s pod table](https://tableau.github.io/tableau-mcp/docs/extras/ip-filtering).[^7]\n\nfor local setup, follow the token instructions below first. a token acts as you. keep it out of chat and git.[^mcp.tableau.token_access]",
+  "apps": {
+    "notes": {
+      "claude-code": "approve only `list-workbooks` and remove blanket tableau approvals in `/permissions`[^30]. claude code hides the [claude connector](/guides/claude-connectors) if you add the same url directly.[^8]",
+      "claude": "before your first question, open **Search and tools** and disable every tableau tool except `list-workbooks`[^6].",
+      "cursor": "grok build asks before running tools by default. if you later enable `move-workbook`, inspect the destination `projectId` before approving.[^12][^13]"
+    },
+    "steps": {
+      "claude": [
+        {
+          "text": "without ip filtering, open **Customize** → **Connectors** → **Add** → **Browse connectors**. search for `tableau`.[^2]"
+        },
+        {
+          "text": "select **Tableau Cloud** → **Connect to Claude**. sign in and start a new chat.[^2]"
+        },
+        {
+          "text": "with ip filtering, open **Connectors** → **+ Add** → **Add custom connector**. paste your pod’s mcp address. choose **Continue**, **OAuth** and **Claude's OAuth client (CIMD)**, then **Add**.[^6][^7]"
+        },
+        {
+          "text": "on team or enterprise, an owner adds it first under **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**. then choose **Connect** in your connectors list.[^6]"
+        },
+        {
+          "text": "**Auto-connect** skips individual sign-in. confirm whose tableau account each member uses before enabling it.[^6][^1]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "without ip filtering, open **Plugins** in chatgpt desktop or type `/plugins` in codex cli. install **Tableau**, connect your account and start a new session.[^9][^10]"
+        },
+        {
+          "text": "the plugin can edit and publish workbooks when your site enables `authoring-tools` and `mcp-apps` and your permissions allow it.[^9]"
+        },
+        {
+          "text": "for ip filtering or workbook listings only, skip the plugin. add this to `~/.codex/config.toml` before signing in. for ip filtering, replace the url with your pod’s mcp address.[^11][^7]"
+        },
+        {
+          "code": "[mcp_servers.tableau]\nurl = \"https://mcp.tableau.com\"\nenabled_tools = [\"list-workbooks\"]",
+          "label": "add to your codex config"
+        },
+        {
+          "text": "`enabled_tools` leaves the oauth request unchanged. `scopes` controls that request separately.[^11]"
+        },
+        {
+          "code": "codex mcp login tableau",
+          "label": "sign in to the direct connection"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "use the local token setup below for cloud or server. grok build describes automatic registration and fixed client ids. hosted tableau sign-in remains unverified here.[^12]"
+        },
+        {
+          "text": "merge the grok build example below into `~/.cursor/mcp.json` and set `TABLEAU_PAT` in your terminal.[^12][^21] run `grok` in that terminal to open the grok build terminal app.[^34]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "use the local token setup below. open **Connect apps** → **MCP servers** → **Add server** and paste this command.[^33][^21]"
+        },
+        {
+          "code": "npx -y @tableau/mcp-server@latest",
+          "label": "run tableau locally"
+        },
+        {
+          "text": "open **Edit details** → **Run a command**. add `SERVER`, `SITE_NAME`, `PAT_NAME` and `INCLUDE_TOOLS` with the value `list-workbooks` for the last one.[^33][^27]"
+        },
+        {
+          "text": "enter the token secret in the write-only `PAT_VALUE` environment field.[^33][^21]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "hosted tools depend on your site and permissions.[^1] locally, admin tools start off and flow changes start on. set `FLOW_WRITE_TOOLS_ENABLED=false` to disable flow changes.[^4][^27]",
+    "rows": [
+      {
+        "label": "workbooks",
+        "cells": [
+          "find workbooks, projects and views",
+          "move or publish. overwrite defaults to `false`"
+        ],
+        "src": [
+          3,
+          14
+        ]
+      },
+      {
+        "label": "data sources",
+        "cells": [
+          "inspect fields and query published data with vizql",
+          "publish a data source"
+        ],
+        "src": [
+          3,
+          19
+        ]
+      },
+      {
+        "label": "views",
+        "cells": [
+          "get dashboard images or filtered csv data",
+          "no"
+        ],
+        "src": [
+          3,
+          25
+        ]
+      },
+      {
+        "label": "prep flows",
+        "cells": [
+          "inspect steps and recent runs",
+          "run or cancel flows. runs can overwrite outputs"
+        ],
+        "src": [
+          3,
+          27
+        ]
+      },
+      {
+        "label": "extract refreshes",
+        "cells": [
+          "list scheduled tasks as an admin",
+          "change a cloud schedule or delete it permanently"
+        ],
+        "src": [
+          3,
+          15
+        ]
+      },
+      {
+        "label": "users",
+        "cells": [
+          "list users (admins)",
+          "change a user’s site role (admins)"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ],
+    "after": "flow changes require data management with prep conductor and **Run Now**.[^27]\n\nadmins with deletion tools can delete workbooks and published data sources. even a preview adds a pending-deletion tag.[^15]\n\n**Recycle Bin** offers temporary recovery when enabled. restored items inherit destination permissions. you lose custom views, tags, comments, subscriptions, alerts and schedules.[^16]"
+  },
+  "first": {
+    "ask": "in tableau, use only list-workbooks with limit 1. what’s the workbook’s name, project and link? don’t open any views or query the data.",
+    "why": "open **Explore** → **All Workbooks**. compare the title and project.[^17][^5]\n\nif it’s missing, compare the site in the link with yours.[^18]"
+  },
+  "sections": [
+    {
+      "h": "which tableau server version do i need?",
+      "md": "a personal token works on supported versions. tableau oauth needs 2025.3 or later.[^mcp.tableau.server_version]\n\n- 2025.1 adds published data source queries.[^mcp.tableau.data_queries]\n- 2026.2 adds mcp site settings.[^mcp.tableau.site_settings]\n- 2026.3 adds embedded data queries with admin approval.[^19]"
+    },
+    {
+      "h": "how do i connect locally with a personal access token?",
+      "md": "use a separate token per app.[^28] open your profile → **My Account Settings** → **Personal Access Tokens**. enter a **Token Name**, click **Create Token**, then **Copy Secret**.[^20]\n\nrevoke it there with **Revoke** on server or **Revoke Token** on cloud, then **Delete**.[^20]\n\nuse node.js 22.7.5 or later. `SERVER` is your cloud pod or tableau server url. `SITE_NAME` follows `/site/` in your browser. leave it empty for the default server site. replace the examples below.[^21][^22]\n\nfor claude code or codex, enter the secret privately in bash or zsh.[^31][^32] the add commands save it in your user configuration.[^8][^11]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs PAT_VALUE; printf '\\n'\n```\n\nrun one command in that terminal.\n\nclaude code, user scope.[^8]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && claude mcp add --scope user --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks --transport stdio tableau-local -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ncodex, user config.[^11]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && codex mcp add tableau-local --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ngrok build, merge into `~/.cursor/mcp.json` [^12][^21]\n\n```json\n{\n  \"mcpServers\": {\n    \"tableau-local\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@tableau/mcp-server@latest\"],\n      \"env\": {\n        \"SERVER\": \"https://tableau.example.com\",\n        \"SITE_NAME\": \"sales-example\",\n        \"AUTH\": \"pat\",\n        \"PAT_NAME\": \"my-mcp-example\",\n        \"PAT_VALUE\": \"${env:TABLEAU_PAT}\",\n        \"INCLUDE_TOOLS\": \"list-workbooks\"\n      }\n    }\n  }\n}\n```\n\nenter your secret in bash or zsh.[^31][^32]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs TABLEAU_PAT; printf '\\n'\n[ -n \"$TABLEAU_PAT\" ] && export TABLEAU_PAT\n```\n\nin that terminal, run `grok` to open the grok build terminal app. it reads `~/.cursor/mcp.json` [^12][^34]\n\nin claude desktop, skip node.js. open **Settings** → **Desktop app** → **Manage** beside **Extensions**. choose **Browse extensions**, install **Tableau** and enter your connection details.[^29][^2]\n\nreview tableau’s tools under **+** → **Connectors**. disable unwanted tools in **Search and tools**.[^29][^6]"
+    },
+    {
+      "h": "can i limit queries to one data source?",
+      "md": "set `INCLUDE_DATASOURCE_IDS` to one published source’s id. this also blocks embedded queries.[^23]\n\nrestrict workbook listings and view downloads separately with `INCLUDE_WORKBOOK_IDS` or `INCLUDE_VIEW_IDS`.[^23][^25]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the workbook list belongs to another site",
+      "why": "tableau remembers the approved site. reconnecting can skip oauth.",
+      "fix": "disconnect, sign out of tableau cloud and sign in to the right site. reconnect. clear cookies if necessary. in claude code, use `/mcp` → **Tableau** → **Re-authenticate**.",
+      "src": [
+        18,
+        1
+      ]
+    },
+    {
+      "see": "`401 Unauthorized` with a personal token",
+      "why": "tokens expire after 15 unused days. reusing one ends the earlier session.",
+      "fix": "verify `SERVER`, `SITE_NAME` and `PAT_NAME`. replace expired tokens. use one per app.",
+      "src": [
+        21,
+        28
+      ]
+    },
+    {
+      "see": "`403 Forbidden` when querying a data source",
+      "why": "you may lack **API Access** on that source.",
+      "fix": "ask the project owner or admin for **API Access** on that source.",
+      "src": [
+        21
+      ]
+    },
+    {
+      "see": "`Access FORBIDDEN for this IP address`",
+      "why": "your cloud site filters incoming addresses.",
+      "fix": "under **Settings** → **Security** → **IP Filtering**, have an admin add regional salesforce ranges. keep existing ranges and include the ip shown to avoid lockout. allow 15 minutes. use your pod’s mcp address.",
+      "src": [
+        7,
+        21
+      ]
+    }
+  ],
+  "simpler": "need one chart’s numbers? apply filters, then choose **Download** → **Crosstab**. select the dashboard sheet and `.csv` under **Select Format**. the export keeps your filters.[^24]",
+  "faq": [
+    {
+      "q": "can it use the filters in my saved custom view?",
+      "a": "yes. ask for `list-custom-views`, then `get-custom-view-data` using the custom view’s id. the published view has a different id.[^25][^3]"
+    },
+    {
+      "q": "why did my top ten results shrink after filtering by region?",
+      "a": "tableau can rank the full dataset first. ask for `context: true` on the region filter to rank within that region.[^19]"
+    },
+    {
+      "q": "can it edit the workbook open in tableau desktop?",
+      "a": "use tableau’s separate desktop authoring server. it needs a running tableau desktop instance with the external client api enabled. the npm package contains web tools only.[^26]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "tableau: hosted mcp, permissions and switching sites",
+      "url": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: claude connectors and desktop extension",
+      "url": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp/client-integrations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: web tools catalog",
+      "url": "https://tableau.github.io/tableau-mcp/docs/category/web-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: mcp configuration for site administrators",
+      "url": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/site-administrators",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: list workbooks and limit results",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/workbooks/list-workbooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connector permissions and research",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: cloud ip filtering and pod addresses",
+      "url": "https://tableau.github.io/tableau-mcp/docs/extras/ip-filtering",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code and claude.ai connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: tableau plugin for chatgpt and codex",
+      "url": "https://openai.com/business/plugins/tableau/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: installing plugins in codex",
+      "url": "https://developers.openai.com/codex/plugins.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp configuration, oauth scopes and tool limits",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approvals and environment variables",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: move workbook",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/workbooks/move-workbook",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: publish workbook and overwrite defaults",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/workbooks/publish-workbook",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: delete content and preview changes",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/content/delete-content",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: recycle bin and recovery limits",
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/recycle_bin.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: finding all workbooks in explore",
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/subscribe_user.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: oauth and multiple connections",
+      "url": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/authentication/oauth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: data source queries and filter order",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/data-qna/query-datasource",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: creating and revoking personal access tokens",
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/useracct.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: local setup and connection errors",
+      "url": "https://tableau.github.io/tableau-mcp/docs/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: finding the site content url",
+      "url": "https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_auth.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: restricting tools to selected content",
+      "url": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/tool-scoping",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: downloading a filtered crosstab",
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/export.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: get custom view data",
+      "url": "https://tableau.github.io/tableau-mcp/docs/web-tools/views/get-custom-view-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: desktop authoring server",
+      "url": "https://tableau.github.io/tableau-mcp/docs/getting-started/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: environment variables and tool defaults",
+      "url": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tableau: server token expiration and concurrent sessions",
+      "url": "https://help.tableau.com/current/server/en-us/security_personal_access_tokens.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers and desktop extensions",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code permission prompts and rules",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zsh: read options and hidden terminal input",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Shell-Builtin-Commands.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bash: read options and silent input",
+      "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers and write-only environment values",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: launching the terminal ui",
+      "url": "https://docs.grok.com/build/overview",
+      "checked": "2026-12-29"
+    }
+  ]
+}

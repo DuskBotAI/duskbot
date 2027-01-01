@@ -2138,6 +2138,15 @@ describe("ACP turns (fake CLI)", () => {
     expect(argv).not.toContain("--experimental-acp");
   });
 
+  it("trusts the bot's folder for Gemini CLI, which otherwise starts none of the turn's tool servers", async () => {
+    const dump = join(scratch, "gemini-trust.json");
+    process.env.FAKE_ACP_DUMP = dump;
+    await create(GeminiAgentDriver);
+    await instance.adapter.sendTurn({ threadId: "t-gemini-trust", text: "go" });
+    await recorder.until((e) => e.type === "turn.completed");
+    expect(JSON.parse(readFileSync(dump, "utf8")).env.GEMINI_CLI_TRUST_WORKSPACE).toBe("true");
+  });
+
   it("rejects a second turn while one is in flight", async () => {
     await create(GrokAgentDriver, "hang");
     await instance.adapter.sendTurn({ threadId: "t-busy", text: "one" });

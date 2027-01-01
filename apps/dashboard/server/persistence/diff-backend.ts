@@ -27,7 +27,9 @@ const CHANGED_DELAY_MS = 100;
 /** a store written only row by row is still diffed whole this often, so a change nobody named is never kept back long */
 const FULL_EVERY_MS = 60_000;
 
-type Taken = { store: OpenStore; seq: number; ops: Array<{ collection: string; upserts: Array<{ _id: string; doc: Doc }>; deletes: string[]; seen: Map<string, string> }>; rootJson: string; rootChanged: boolean };
+/** `seen`: each row's json as written by this op; `patch`: it holds only the rows named, applied over what was written */
+type Op = { collection: string; upserts: Array<{ _id: string; doc: Doc }>; deletes: string[]; seen: Map<string, string>; patch: boolean };
+type Taken = { store: OpenStore; seq: number; ops: Op[]; rootJson: string; rootChanged: boolean };
 interface Part { units: Map<string, number>; taken: Taken[]; appends: WriteBatch["appends"] }
 interface Waiter { need: Map<string, number>; changed: Set<string> | undefined; resolve: () => void }
 
@@ -90,30 +92,31 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
   /** what to write for a store: every row diffed, or with `hinted` only the rows named (a busy store of large rows,
    *  2000 workspaces' reports, cost a whole stringify of every row per report otherwise) */
   function snapshot(store: OpenStore, hinted: Map<string, Set<Doc>> | null) {
-    const ops: Array<{ collection: string; upserts: Array<{ _id: string; doc: Doc; json: string }>; deletes: string[]; seen: Map<string, string> }> = [];
+    const ops: Op[] = [];
     if (hinted) {
       for (const [field, touched] of hinted) {
-        const spec = store.layout[field]!, previous = store.rowJson.get(spec.collection)!, seen = new Map(previous);
-        const present = new Set((store.state[field] ?? []) as Doc[]), upserts: Array<{ _id: string; doc: Doc; json: string }> = [];
+        const spec = store.layout[field]!, previous = store.rowJson.get(spec.collection)!, seen = new Map<string, string>();
+        const rows = (store.state[field] ?? []) as Doc[], many = touched.size > 8 ? new Set(rows) : null;
+        const upserts: Array<{ _id: string; doc: Doc }> = [];
         for (const row of touched) {
           const id = spec.key(row);
           // a row removed since it was named goes with the next whole diff, which sees it gone
-          if (!present.has(row) || typeof id !== "string" || !id) continue;
+          if (!(many ? many.has(row) : rows.includes(row)) || typeof id !== "string" || !id) continue;
           const json = JSON.stringify(row);
           seen.set(id, json);
           if (previous.get(id) === json) continue;
           const slot = `${spec.collection}\u0000${id}`;
           if (!orderOf.has(slot)) orderOf.set(slot, order++);
-          upserts.push({ _id: id, doc: { ...JSON.parse(json) as Doc, _n: orderOf.get(slot) }, json });
+          upserts.push({ _id: id, doc: { ...JSON.parse(json) as Doc, _n: orderOf.get(slot) } });
         }
-        ops.push({ collection: spec.collection, upserts, deletes: [], seen });
+        ops.push({ collection: spec.collection, upserts, deletes: [], seen, patch: true });
       }
       return { ops, rootJson: store.rootJson, rootChanged: false };
     }
     for (const [field, spec] of Object.entries(store.layout)) {
       const rows = (store.state[field] ?? []) as Doc[];
       const seen = new Map<string, string>(), previous = store.rowJson.get(spec.collection)!;
-      const upserts: Array<{ _id: string; doc: Doc; json: string }> = [];
+      const upserts: Array<{ _id: string; doc: Doc }> = [];
       for (const row of rows) {
         const id = spec.key(row);
         if (typeof id !== "string" || !id) { log(`${store.name}.${field}: a row without a key was not written`); continue; }
@@ -123,11 +126,11 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
         if (previous.get(id) !== json) {
           const slot = `${spec.collection}\u0000${id}`;
           if (!orderOf.has(slot)) orderOf.set(slot, order++);
-          upserts.push({ _id: id, doc: { ...JSON.parse(json) as Doc, _n: orderOf.get(slot) }, json });
+          upserts.push({ _id: id, doc: { ...JSON.parse(json) as Doc, _n: orderOf.get(slot) } });
         }
       }
       const deletes = [...previous.keys()].filter(id => !seen.has(id));
-      ops.push({ collection: spec.collection, upserts: upserts.filter((item, index) => upserts.findLastIndex(other => other._id === item._id) === index), deletes, seen });
+      ops.push({ collection: spec.collection, upserts: upserts.filter((item, index) => upserts.findLastIndex(other => other._id === item._id) === index), deletes, seen, patch: false });
     }
     const root: Doc = {};
     for (const [field, value] of Object.entries(store.state)) if (!(field in store.layout)) root[field] = value;
@@ -145,7 +148,11 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
   }
   function landed(part: Part) {
     for (const { store, ops, rootJson } of part.taken) {
-      for (const op of ops) store.rowJson.set(op.collection, op.seen);
+      for (const op of ops) {
+        if (!op.patch) { store.rowJson.set(op.collection, op.seen); continue; }
+        const written = store.rowJson.get(op.collection)!;
+        for (const [id, json] of op.seen) written.set(id, json);
+      }
       store.rootJson = rootJson;
     }
     for (const [unit, at] of part.units) { if ((writtenAt.get(unit) ?? 0) < at) writtenAt.set(unit, at); broken.delete(unit); }

@@ -1,0 +1,240 @@
+{
+  "path": "/guides/claude-mcp",
+  "type": "guide",
+  "title": "Claude MCP setup for connectors and local servers",
+  "nav": "claude mcp",
+  "h1": "how do i add an mcp server to claude?",
+  "description": "Add an MCP server to Claude by name, URL or desktop extension. Copy a read-only config for Mac, Windows or Linux and test the connection.",
+  "keyword": "claude mcp",
+  "keywords": [
+    "claude mcp",
+    "claude desktop mcp",
+    "add mcp server to claude",
+    "claude custom connector"
+  ],
+  "tags": [
+    "claude",
+    "mcp",
+    "connectors",
+    "claude-desktop"
+  ],
+  "related": [
+    "/guides/what-is-mcp",
+    "/guides/claude-connectors",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-roblox-studio",
+    "/guides/claude-certification"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-plug",
+      "s-server"
+    ],
+    "bubble": "where does it run?"
+  },
+  "og_line": "a server address or a desktop extension.",
+  "answer": "**to add an mcp server to claude, look for your app under customize → connectors in claude on the web or desktop.**[^commands.claude-app-mcp.directory_menu] if it’s missing, add its remote mcp url as a custom connector or install a local server as a desktop extension.[^2] only remote connectors work on your phone.[^commands.claude-app-mcp.mobile_support]",
+  "table": {
+    "h": "do i need a connector, an extension or an mcp server?",
+    "intro": "a [connector](/guides/claude-connectors) is the link you see in claude. the mcp server provides the tools behind it.[^commands.claude-app-mcp.connector_definition][^6] a desktop extension packages a server to run on your computer.[^commands.claude-app-mcp.desktop_extension_definition]\n\n[mcp (model context protocol)](/guides/what-is-mcp) is the open standard that lets ai apps talk to tools and data sources.[^commands.claude-app-mcp.mcp_definition]\n\nhere’s what works as of 29 december 2026. if you’re working in the terminal, follow the [claude code mcp instructions](/guides/claude-code-mcp-servers).",
+    "cols": [
+      "what to add",
+      "claude plan",
+      "where it runs",
+      "on your phone?",
+      "who gets the data?"
+    ],
+    "rows": [
+      {
+        "label": "web connector from the directory",
+        "cells": [
+          "all plans[^commands.claude-app-mcp.directory_connector_availability]",
+          "online, with the connector provider",
+          "yes, ios and android[^commands.claude-app-mcp.directory_connector_availability]",
+          "the service processes requests under its own terms, possibly outside the us. claude gets the results.[^commands.claude-app-mcp.remote_data_processing][^7]"
+        ],
+        "src": [
+          1,
+          4,
+          7
+        ]
+      },
+      {
+        "label": "custom connector by url",
+        "cells": [
+          "free (one custom connector), pro, max, ultra, team and enterprise.[^commands.claude-app-mcp.custom_connector_plans] on team and enterprise, an owner or authorized enterprise member adds it before members connect.[^commands.claude-app-mcp.organization_custom_connector_roles]",
+          "on the remote host. anthropic’s cloud makes the connection.[^commands.claude-app-mcp.remote_connection_origin]",
+          "yes[^commands.claude-app-mcp.mobile_support]",
+          "the server receives tool requests, the connected app handles them and claude gets the results.[^3][^7]"
+        ],
+        "src": [
+          1,
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "label": "local server via extension or config file",
+        "cells": [
+          "extensions work on all plans in claude desktop.[^commands.claude-app-mcp.desktop_extension_availability] your organization can restrict extensions.[^2]",
+          "on your computer, using your local network[^commands.claude-app-mcp.manual_local_configuration]",
+          "no[^commands.claude-app-mcp.mobile_support]",
+          "the local server handles requests. claude gets the tool results.[^7] an extension can also send data elsewhere if built to do so.[^commands.claude-app-mcp.local_extension_permissions]"
+        ],
+        "src": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i know if an mcp server is safe to connect?",
+      "md": "**start with who runs it and what it wants permission to change.** a calendar search shouldn’t need permission to delete events.\n\n- match the developer and server address against the service’s own site. anthropic reviews **verified** connectors more closely than **community** ones. neither label guarantees a security audit. custom connectors get no review.[^commands.claude-app-mcp.connector_review_labels]\n- watch for [prompt injection](/glossary/prompt-injection). a document the server returns could contain instructions to send private information elsewhere.[^3] review unexpected requests, especially after a tool changes.[^commands.claude-app-mcp.server_trust_checks]\n- open **customize → connectors → your connector → permissions → tool permissions**. set unwanted write and delete tools to **blocked**. choose **always ask** where available for actions you want to approve yourself.[^9]\n\nif claude asks to use a tool, **allow once** approves that request. **always allow** skips future prompts for that tool.[^1]\n\nwhen chat and cowork share one message box, new conversations usually start in **auto** on pro, max, ultra and team. enterprise defaults to **manual**, except in the cowork side panel in chrome.[^9]\n\nin **auto** mode, even a tool marked **needs approval** can run without asking unless a safety check flags it. **always allow** skips both the prompt and the automated check. if the connector marks a tool as destructive, claude still checks it or asks you first.[^9]\n\nas of 29 december 2026, the free plan doesn’t include cowork or its **auto** and **manual** modes.[^9]\n\nchoose **manual** for the first run if it’s available. turn off write tools before using research, which can call connectors without further approval.[^9][^3]"
+    },
+    {
+      "h": "how do i connect an app from claude’s directory?",
+      "md": "**search by the app’s name first.** the service may require a separate account or paid plan.[^commands.claude-app-mcp.third_party_cost]\n\n1. on the web, open **+ → connectors → manage connectors**, then select **+** beside connectors.[^4]\n2. in claude desktop, use **customize → connectors** in the sidebar, or **plugins** if that appears instead.[^commands.claude-app-mcp.directory_menu]\n3. choose **discover** if shown. search for the service and read which actions it offers.[^1]\n4. select **connect** or **install**. some listings say **connect to claude** or **add**. sign in and review the permissions before approving.[^commands.claude-app-mcp.directory_connection_steps]\n\nif you see **request**, an owner needs to enable the connector for your team or enterprise organization first.[^1]"
+    },
+    {
+      "h": "where do i paste a remote mcp server url?",
+      "md": "use **add → add custom connector** in the connectors directory.[^commands.claude-app-mcp.custom_connector_menu] copy the full https address from the provider, including any path such as `/mcp`.[^3]\n\non team and enterprise, a shared api key gives everyone using the connector that key’s access. choose oauth if each person should use their own permissions.[^commands.claude-app-mcp.shared_credentials][^2]\n\n1. for a personal account, enter the url and a name if asked. select **continue**.[^commands.claude-app-mcp.custom_connector_menu]\n2. keep the sign-in method marked **detected** unless the provider requires something else. enter any required credentials.[^commands.claude-app-mcp.custom_connector_authentication]\n3. select **add**, then **connect** if shown. finish signing in.[^2]\n\nat work, owners and primary owners start at **organization settings → connectors → add → custom → web**.[^commands.claude-app-mcp.organization_custom_connector_menu] enterprise members with **manage access to libraries** can add one too.[^commands.claude-app-mcp.organization_custom_connector_roles] members then find the connector and sign in individually unless the organization has arranged shared access.[^3]"
+    },
+    {
+      "h": "how do i install a local mcp server in claude desktop?",
+      "md": "**use a desktop extension if the developer offers one.** it runs with your computer account’s permissions, so verify who made the package before installing it.[^commands.claude-app-mcp.local_extension_permissions]\n\nopen **settings → desktop app → manage** beside **extensions**. older layouts use **settings → extensions**.[^commands.claude-app-mcp.desktop_extension_menu]\n\n- **from the directory:** select **browse extensions**, pick the tool and click **install**. fill in any required settings.[^commands.claude-app-mcp.desktop_extension_directory_install]\n- **from a file:** drag the `.mcpb` file onto the extensions page. read the preview, select **install** and confirm.[^commands.claude-app-mcp.desktop_extension_file_install]\n\nif extensions is missing entirely, your organization may have disabled it.[^2]"
+    },
+    {
+      "h": "where is claude_desktop_config.json and what goes in it?",
+      "md": "in the older layout, use **settings → developer → edit config**.[^15]\n\nin the newer layout, open **settings → desktop app → manage** beside **extensions** and find **local mcp servers**.[^5] select **edit config** if shown, as in anthropic’s guide for third-party deployments.[^14]\n\nif you don’t see **edit config**, open the file directly in a text editor. here’s where claude keeps the file on each system.[^15]\n\n- mac: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux: `~/.config/Claude/claude_desktop_config.json`\n\nquit claude desktop completely before editing the file. anthropic warns that on third-party deployments, leaving the app open can cause it to overwrite your changes.[^14]\n\nthis example uses the mcp project’s filesystem server, version `2.6.0`.[^16] it needs node.js 24 or later.[^15][^17] claude desktop includes node.js for extensions. to run this server through npx from the config file, install node.js on your computer.[^5][^15]\n\ncheck your version in a terminal or command prompt.[^15]\n\n```sh\nnode --version\n```\n\nif the command fails or the version is below 24, install the current lts release from `nodejs.org` before continuing.[^15][^8]\n\nclaude starts the server when it opens. `-y` lets npx install the package without another prompt, so verify the package name before saving.[^15]\n\ncreate an empty folder called `mcp-test` in your home folder. `--read-only` removes the tools that change files. `--confine-roots` keeps the client from widening access beyond the folder you chose.[^17]\n\nreplace the example folder path with your folder’s full, absolute path.[^15] on linux, that might be `/home/username/mcp-test` instead of `/Users/username/mcp-test`.\n\n**mac and linux**[^15][^17]\n\n```json\n{\n  \"mcpServers\": {\n    \"test-folder\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"/Users/username/mcp-test\"\n      ]\n    }\n  }\n}\n```\n\n**windows** uses `cmd` to launch npx. keep the doubled backslashes in the json path.[^15][^17]\n\n```json\n{\n  \"mcpServers\": {\n    \"test-folder\": {\n      \"command\": \"cmd\",\n      \"args\": [\n        \"/c\",\n        \"npx\",\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"C:\\\\Users\\\\username\\\\mcp-test\"\n      ]\n    }\n  }\n}\n```\n\nif you already have an `mcpServers` object, add the `test-folder` entry inside it. keep your existing entries.\n\nsave the file and reopen claude desktop.[^15]"
+    },
+    {
+      "h": "how can i tell if claude is using my mcp server?",
+      "md": "**open + → connectors in the chat box.** look for the server and its tools, then turn it on for that conversation.[^commands.claude-app-mcp.connection_check][^1]\n\nfor the filesystem example, put an empty file in `mcp-test`. give it a distinctive name you haven’t mentioned in chat. the server has a tool that lists its allowed directories.[^17]\n\n```\nuse test-folder to list your allowed directories. then list the filenames in mcp-test without opening any files. if the tool fails, show me the error.\n```\n\ncompare the folder and filename with what’s on your computer. if claude asks, choose **allow once** for this lookup.[^1]\n\nfor a remote connector, ask for something you can verify in the app, such as the start time of tomorrow’s first calendar event."
+    },
+    {
+      "h": "why won’t my mcp server connect to claude?",
+      "md": "**if a url works in your browser but times out in claude, find out who can reach it.** even claude desktop connects to remote servers from anthropic’s cloud.[^commands.claude-app-mcp.remote_connection_origin]\n\n- **localhost or a private network:** use a local server for a tool on your computer. a remote server normally needs public https access on port 443. a url with another port, such as `:8443`, won’t connect.[^commands.claude-app-mcp.remote_network_requirements][^3] your network administrator can allowlist anthropic’s ip ranges in the firewall. eligible enterprise organizations can use an mcp tunnel.[^3]\n- **sign-in keeps failing:** disconnect, close other claude tabs and reconnect in a private browser window. if that fails, revoke claude’s access in the service and reconnect.[^4]\n- **extension installed, tools missing:** restart claude desktop and look for missing settings or an invalid key.[^commands.claude-app-mcp.missing_extension_tools_fix]\n- **config file saved, server missing:** look for a misplaced comma, a missing folder or a path that points to the wrong account. use valid, absolute paths in the config file.[^15] run the same `npx` command in a terminal to see any startup error.[^15]\n\nfor the read-only example, replace the path below with your folder’s full path. on windows, use single backslashes in the terminal.[^15][^17]\n\n```sh\nnpx -y @modelcontextprotocol/server-filesystem@2.6.0 --read-only --confine-roots \"/Users/username/mcp-test\"\n```\n\nopen **local mcp servers** on the extensions page for connection status and logs.[^5] `mcp.log` records connections.[^commands.claude-app-mcp.local_server_logs] `mcp-server-NAME.log` contains everything that server writes to `stderr`, including routine messages and errors.[^15]\n\nlook for the logs in these folders.\n\n- mac: `~/Library/Logs/Claude`[^5]\n- windows: `%LOCALAPPDATA%\\Claude\\logs`[^5] if that folder is empty, try `%APPDATA%\\Claude\\logs`, which the mcp project lists.[^15]\n- linux: `~/.config/Claude/logs`[^15]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does anthropic train claude on data from mcp servers?",
+      "a": "anthropic excludes raw local and remote connector content from consumer model training data. information copied directly into a chat can still be included.[^11]\n\nas of 29 december 2026, model training is opt-out on free, pro, max and ultra.[^10] on free, pro and max, turn off **settings → privacy → help improve our ai models** to opt out.[^13]\n\nteam and enterprise content stays out of training by default.[^10] if you submit thumbs up or thumbs down feedback, anthropic may use the related conversation for training. raw connector content stays excluded unless copied directly into the chat.[^12]"
+    },
+    {
+      "q": "does turning off a connector sign me out of the app?",
+      "a": "no. the chat toggle leaves the account connected. if you turn it off outside a project, it stays off in new chats until you turn it back on.[^1]\n\nto sign claude out, open the connector’s page and choose **disconnect**, either on the page or in its three-dot menu. your account with the service stays intact.[^1][^4]"
+    },
+    {
+      "q": "can i change a custom connector’s url or api key?",
+      "a": "you need to remove the connector and add it again with the new details. removing an organization’s connector affects everyone using it. members who signed in will need to reconnect.[^2]"
+    },
+    {
+      "q": "do desktop extensions update automatically?",
+      "a": "extensions from the official directory update automatically by default. if a developer sent you a private `.mcpb` file, you need to install the updated file yourself.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on connecting an app and managing tool permissions",
+      "url": "https://claude.com/docs/connectors/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on adding a connector by url or desktop extension",
+      "url": "https://claude.com/docs/connectors/custom/add-unlisted",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on remote mcp plans, authentication and network requirements",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on connector availability, data handling and sign-in errors",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on local mcp servers, extension updates and logs",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on how mcp servers provide tools to claude",
+      "url": "https://claude.com/docs/connectors/building/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the mcp project on how tool requests and results travel",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "node.js downloads and current lts releases",
+      "url": "https://nodejs.org/en/download",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on automatic approvals and when claude asks before using a tool",
+      "url": "https://claude.com/docs/cowork/safety",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy center on consumer chats and raw mcp data",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy center on commercial model training defaults",
+      "url": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy center on changing model improvement settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on avoiding config overwrites in third-party desktop deployments",
+      "url": "https://claude.com/docs/third-party/claude-desktop/move-to-new-device",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the mcp project’s claude desktop config paths and local server setup",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the mcp project’s release containing filesystem server 2.6.0",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.10.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "filesystem server configuration, read-only mode and windows launch instructions",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/v2.10.0/src/filesystem/README.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

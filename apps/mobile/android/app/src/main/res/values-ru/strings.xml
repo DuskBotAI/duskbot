@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">Сообщения</string>
+    <string name="notification_channel_messages_desc">Личные сообщения, упоминания и сводки от ботов</string>
+    <string name="notification_channel_approvals">Нужен ваш ответ</string>
+    <string name="notification_channel_approvals_desc">Подтверждения, вопросы, входы и учётные данные, которые ждут вас</string>
+    <string name="notification_channel_alerts">Процедуры и оповещения</string>
+    <string name="notification_channel_alerts_desc">Сбои процедур, ошибки, предупреждения о расходах и уведомления</string>
+    <string name="notification_action_reply">Ответить</string>
+    <string name="notification_action_reply_hint">Сообщение для %1$s</string>
+    <string name="notification_action_approve">Одобрить</string>
+    <string name="notification_action_deny">Отклонить</string>
+    <string name="notification_action_answer">Ответить на вопрос</string>
+</resources>

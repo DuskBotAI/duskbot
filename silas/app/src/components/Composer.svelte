@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { api, errorText } from "../lib/api";
-  import { providerLabel } from "../lib/format";
+  import { modelLabel } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { remote } from "../lib/remote";
   import { app } from "../lib/state.svelte";
@@ -44,12 +44,6 @@
   const files = $derived(app.draftFiles[draftKey] ?? []);
   const botExport = $derived(/"format"\s*:\s*"(?:silas|grok)-bot-export"/.test(draft));
   const canSend = $derived((!!draft.trim() || files.length > 0) && !sending && adding === 0);
-  const modelLabel = $derived.by(() => {
-    if (!bot) return "";
-    const c = bot.connection;
-    const model = c.model.trim() || (c.provider === "open_ai" ? app.workspace.openaiDefaultModel : "");
-    return model || providerLabel(c.provider);
-  });
   const needsKey = $derived.by(() => {
     if (!bot) return false;
     const status = app.providerStatus(bot.connection.provider);
@@ -279,7 +273,7 @@
         {#if menuOpen}
           <div class="menu" role="menu">
             <button role="menuitem" onclick={attach}><Icon name="paperclip" size={15} /> Attach file</button>
-            <button role="menuitem" onclick={library}><Icon name="book" size={15} /> Add from library</button>
+            <button role="menuitem" onclick={library}><Icon name="folder" size={15} /> Add from this bot’s files</button>
             {#if !remote.active}
               <button role="menuitem" onclick={browser} disabled={!chatId}>
                 <Icon name="globe" size={15} /> Open application browser
@@ -290,7 +284,7 @@
       </div>
       <button class="model" title="Change model" onclick={() => app.openPanel("model")}>
         <Icon name="cpu" size={14} />
-        <span>{modelLabel}</span>
+        <span>{modelLabel(bot.connection, app.workspace.openaiDefaultModel)}</span>
         <Icon name="chevron-down" size={13} />
       </button>
       {#if needsKey}

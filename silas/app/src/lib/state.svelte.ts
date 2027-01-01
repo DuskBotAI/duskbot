@@ -32,7 +32,8 @@ import type {
 } from "./types";
 
 export type Scope = "bots" | "all" | "groups";
-export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity" | "routines";
+export type PanelSection = "model" | "permissions" | "memory" | "skills" | "computer" | "library" | "routines";
+export type PanelTab = "home" | PanelSection;
 export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "sandbox" | "move" | "phones" | "voice" | "appearance" | "updates" | "phone";
 
 export interface ReplyState {
@@ -135,7 +136,7 @@ class AppStore {
   skills = $state<Record<string, Skill[]>>({});
 
   panelOpen = $state(true);
-  panelTab = $state<PanelTab>("model");
+  panelTab = $state<PanelTab>("home");
   newBotOpen = $state(false);
   browserDialog = $state<{ chatId: string; url: string } | null>(null);
   toasts = $state<Toast[]>([]);
@@ -572,6 +573,7 @@ class AppStore {
     }
     else if (this.view === "chats" && this.pageOpen) this.pageOpen = null;
     else if (this.view === "chats" && this.paneOpen) this.paneOpen = false;
+    else if (this.view === "chats" && this.panelOpen && this.panelTab !== "home") this.panelTab = "home";
     else if (this.view === "chats" && this.panelOpen) this.panelOpen = false;
     else if (this.view !== "chats") this.backToChats();
     else if (this.compact && !this.listOpen) this.listOpen = true;
@@ -599,7 +601,7 @@ class AppStore {
 
   togglePanel() {
     if (this.panelOpen) this.panelOpen = false;
-    else this.openPanel(this.panelTab);
+    else this.openPanel("home");
   }
 
   openPane() {
@@ -800,6 +802,18 @@ class AppStore {
 
   providerStatus(id: ProviderId): ProviderStatus | undefined {
     return this.providers.find((p) => p.provider === id);
+  }
+
+  /** False while a key, a subscription's program or a local server is missing. */
+  providerReady(id: ProviderId): boolean {
+    const status = this.providerStatus(id);
+    if (!status) return true;
+    return status.kind === "api" ? status.keySaved || status.sessionKey : status.available;
+  }
+
+  /** Whether the person has to act in Settings first. A compatible server may need no key, and a local one may only be closed. */
+  needsSetup(id: ProviderId): boolean {
+    return id !== "open_ai_compatible" && this.providerStatus(id)?.kind !== "local" && !this.providerReady(id);
   }
 
   /** Whether a bot on this connection can use tools; true until the provider's status is known. */

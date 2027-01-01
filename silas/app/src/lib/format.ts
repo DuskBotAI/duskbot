@@ -1,4 +1,4 @@
-import type { Bot, Chat, LocalModel, Message, ProviderId, ProviderKind } from "./types";
+import type { Bot, Chat, Connection, LocalModel, Message, ProviderId, ProviderKind } from "./types";
 
 export const PROVIDERS: { id: ProviderId; label: string; kind: ProviderKind; blurb: string }[] = [
   { id: "chat_gpt_plan", label: "ChatGPT plan", kind: "plan", blurb: "Your ChatGPT subscription via Codex CLI" },
@@ -49,6 +49,12 @@ export function providerLabel(id: ProviderId): string {
 
 export function providerKind(id: ProviderId): ProviderKind {
   return PROVIDERS.find((p) => p.id === id)?.kind ?? "api";
+}
+
+/** The model that answers, or the service when it picks the model itself. */
+export function modelLabel(connection: Connection, openaiDefaultModel: string): string {
+  const model = connection.model.trim() || (connection.provider === "open_ai" ? openaiDefaultModel : "");
+  return model || providerLabel(connection.provider);
 }
 
 export function previewLine(text: string, max: number): string {

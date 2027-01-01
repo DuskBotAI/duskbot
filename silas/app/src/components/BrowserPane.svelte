@@ -98,6 +98,7 @@
   const handBack = () => app.paneCommand(() => api.browserHandBack(bot.id));
 
   const attentionText: Record<string, string> = {
+    approval: "This site wants you to approve the sign-in in its app or on your phone. The bot waits for you for up to 5 minutes.",
     captcha: "This page shows a captcha. Take over, complete it, then hand the browser back.",
     sign_in: "This page asks you to sign in. Take over and sign in once, or use the sign-in card in the chat. Every bot stays signed in.",
   };

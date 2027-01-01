@@ -21,3 +21,4 @@ url = "2"
 
 [dev-dependencies]
 rquickjs = "0.8"
+tokio = { workspace = true, features = ["test-util"] }

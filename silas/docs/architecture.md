@@ -191,6 +191,8 @@ The phase 1 job-application flow is rebuilt on top. The external Chrome session 
   appears in any tool output, snapshot or event).
   Every result notes captchas / sign-in walls detected by the page script and tells the model to ask
   the user to take over.
+- When a sign-in waits for an approval outside the browser (LinkedIn's app challenge, Google's "tap Yes"), the tool
+  notifies the person and waits up to 5 minutes before the bot may go on, because leaving the page cancels the sign-in.
 - Page scripts live in `src/agent/*.js`, injected per call, with element refs stored on the page in a
   non-enumerable WeakRef map; refs are invalidated on navigation.
 - Tests: pure-Rust tests for tool dispatch with a fake driver, plus integration tests that run the

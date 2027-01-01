@@ -161,7 +161,7 @@ yes, in a running session. try `/loop 15m look for new test failures`. if claude
 
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**how much does it cost to host an ai agent and run its jobs?** what you pay while your agent waits.](https://dusk.bot/tools/always-on-cost)
 - [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**claude code exited with code 1. what went wrong?** find the error behind the number.](https://dusk.bot/guides/claude-code-exited-with-code-1)

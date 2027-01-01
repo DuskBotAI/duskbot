@@ -2,39 +2,166 @@
   "path": "/tools/always-on-cost",
   "type": "tool",
   "voice": 2,
-  "title": "Always-on AI agent cost calculator: laptop, server or cloud",
-  "nav": "always-on cost calculator",
-  "h1": "what does it really cost to keep an ai agent running?",
-  "description": "A free calculator: what a month of keeping AI bots running costs on a spare computer, a rented server or dusk cloud, once your own time counts.",
+  "title": "AI agent cost calculator | Hosting and Python sandboxes",
+  "nav": "ai agent cost calculator",
+  "h1": "how much does it cost to host an ai agent and run its jobs?",
+  "description": "Compare laptop, server and cloud costs, including upkeep. See worked estimates for 1,000 Python jobs and 200 concurrent browser sessions.",
   "keyword": "always on ai agent cost",
-  "keywords": ["cost to run ai agent 24/7", "ai agent hosting cost", "vps vs cloud for ai agents"],
-  "answer": "the server is rarely the expensive part. your time is. a spare computer costs a few dollars of power a month, a small server costs whatever your host charges, and both cost you every evening spent on updates and restarts. dusk cloud is a flat $20 or $50 a month and we do the upkeep. put your own numbers in below and see which one wins for you.",
-  "updated": "2026-11-12",
-  "review": { "status": "approved", "by": "lead agent, rewritten by hand in the new voice; arithmetic checked", "at": "2026-11-12" },
-  "tags": ["always-on", "cloud", "server", "cost", "calculator"],
+  "keywords": [
+    "cost to run ai agent 24/7",
+    "ai agent hosting cost",
+    "vps vs cloud for ai agents"
+  ],
+  "answer": "i'd pick modal starter for 1,000 two-minute python jobs a month, assuming one cpu core and 2 gib of memory. as of 1 january 2027, that's about $6.33 in compute, or $0 if your $30 monthly credit is still available.[^4] e2b hobby costs less before credits at $4.44, but its $100 credit comes only once.[^5] model calls cost extra. use the calculator for hosting and the examples below for sandbox and browser bills.",
+  "updated": "2027-01-01",
+  "review": {
+    "status": "approved",
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2027-01-01"
+  },
+  "tags": [
+    "always-on",
+    "cloud",
+    "server",
+    "cost",
+    "calculator"
+  ],
   "connectors": [],
-  "related": ["/agents-when-laptop-closed", "/run-claude-code-24-7", "/guides/how-much-does-an-ai-agent-cost"],
-  "art": { "props": ["s-coins", "p-chart"], "bubble": "about $3 of power" },
-  "og_line": "laptop, spare computer, server or cloud.",
+  "related": [
+    "/agents-when-laptop-closed",
+    "/glossary/ai-agent-sandbox",
+    "/glossary/browser-agent",
+    "/run-claude-code-24-7",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "art": {
+    "props": [
+      "s-coins",
+      "p-chart"
+    ],
+    "bubble": "about $3 of power"
+  },
+  "og_line": "what you pay while your agent waits.",
   "tool": "always-on-cost",
-  "method": "**electricity is cheap. it's almost never the deciding number.**\n\na spare computer idling all month:\n\n```text\nwatts / 1,000 = kilowatts\nx hours on per day\nx 30.4 days in an average month\nx your price per kwh\n= your monthly power bill for it\n\n20 w, 24 h, $0.20: 0.02 x 24 x 30.4 x 0.20 = about $2.92\n```\n\n**your time is the big one.** updates, a restart after a power cut, a backup you forgot to check. one hour a month at $40 an hour already costs more than the power and most small servers.\n\n**a rented server is its bill plus that same time.** dusk bot is free to run on [your own server](/docs/your-own-server). it needs ubuntu 22.04 or 24.04 and 2 gb of memory or more.\n\n**dusk cloud is flat.** plus is $20 a month or $200 a year. pro is $50 a month or $500 a year. we keep the machine running and back it up every day ([pricing](/pricing)).\n\nleft out on purpose:\n\n- buying the spare computer in the first place\n- your internet bill\n- your ai plan, which every option uses and your ai provider bills",
+  "method": "**the calculator prices the computer that stays available between jobs.** a spare computer drawing 20 watts costs about $2.92 a month in electricity at $0.20 per kwh.\n\n```text\n20 watts / 1,000 = 0.02 kilowatts\n0.02 kw x 24 hours x 30.4 days = 14.592 kwh\n14.592 kwh x $0.20 per kwh = about $2.92\n```\n\n**your time can change which row wins.** the calculator adds upkeep to the electricity bill or the server rent. take a $5 server that needs half an hour of your time each month.\n\n```text\n0.5 hours x $40 an hour = $20 of upkeep\n$5 rent + $20 of upkeep = $25 a month\n```\n\nleave your hourly rate at zero to see what you'll spend in cash. put it back to see what you give up in time.\n\nhardware purchases, internet service and any ai charges sit outside these totals.",
   "sections": [
-    { "h": "reading the result", "md": "**if you only use bots at your desk, the free row wins.** stay on your laptop. no shame in it.\n\n**the other rows only matter when you want things to happen without you.** the morning brief at 7, a reply from your phone at midnight, a long job that finishes while you sleep.\n\n**then compare with your time switched on.** a $5 server that eats an evening a month isn't a $5 server.\n\nwant the full picture of each option, not just the money? read [where ai agents run when your laptop is closed](/agents-when-laptop-closed)." }
+    {
+      "h": "what's the cheapest hosted sandbox for 1,000 two-minute python jobs?",
+      "md": "**modal starter's compute credit renews every month. e2b hobby's credit comes once.** both can cover these jobs while you have enough credit left.[^4][^5]\n\nas of 1 january 2027, here's the comparison for 120 billable seconds per job. modal counts a physical core as two virtual cpus. both examples use 2 gib of memory.[^4][^5]\n\n```text\n1,000 jobs x 120 seconds = 120,000 seconds\n120,000 seconds = 33 hours 20 minutes\n\nmodal starter, 1 core and 2 gib\ncpu     120,000 x $0.00003942 = about $4.73\nmemory  120,000 x 2 x $0.00000667 = about $1.60\ntotal   $4.73 + $1.60 = $6.33\n\ne2b hobby, 2 vcpus and 2 gib\ncpu     120,000 x $0.000028 = $3.36\nmemory  120,000 x $0.000009 = $1.08\ntotal   $3.36 + $1.08 = $4.44\n```\n\n| hosted sandbox | compute credit | jobs at once | cost after credits run out |\n| --- | --- | --- | --- |\n| modal starter [^4][^6] | $30 each month | 250 | $6.33 |\n| e2b hobby [^5] | $100 once | 10 | $4.44 |\n\n**if you've spent both credits, e2b costs less for this example.** modal bills whichever is higher for each resource, what you request or what you use. lighter jobs can change the comparison.[^4]\n\nstop the sandbox when python finishes. if you leave it open while the agent thinks, the reserved resources still cost money.[^4]"
+    },
+    {
+      "h": "how much do 200 concurrent browser sessions cost a month?",
+      "md": "**budget $924.10 on cloudflare browser run if 200 chromium browsers each run an hour a day for 30 days.** this example assumes they overlap every day and you have no other usage.\n\nas of 1 january 2027, workers paid starts at $5 a month. browser sessions include 10 browser hours and 10 concurrent browsers. cloudflare averages your daily peaks to calculate the concurrency charge.[^7][^8]\n\n```text\n200 browsers x 1 hour x 30 days = 6,000 browser hours\n(6,000 - 10) x $0.09 = $539.10 for time\n(200 - 10) x $2 = $380 for concurrency\n$5 + $539.10 + $380 = $924.10 a month\n```\n\nif 200 is a peak you hit once, use the actual hours each browser stayed open and the average of your daily peaks. a disconnected browser can still be running.[^7][^9]\n\nworkers paid allows 200 concurrent browsers by default, with three new browsers per second. stagger the starts.[^9]"
+    },
+    {
+      "h": "which lightweight browser would cut that bill most?",
+      "md": "**for short jobs that can start fresh, i'd try cloudflare kitesurf first.** as of 1 january 2027, its beta charges $0 for browser time, subject to account limits. each run gets an isolated environment. confirm capacity for your peak before counting on that price.[^10]\n\nskip kitesurf for long sessions that need to stay signed in, video or pixel-perfect screenshots.[^10]\n\n**if your chromium jobs can share a browser, try a tab per job.** cloudflare suggests opening multiple tabs in one browser to reduce concurrency. for separate cookies and caches, it recommends incognito browser contexts.[^9]\n\nhere's what the same hour a day would cost if 200 tasks fit in 20 browser sessions, with ten tabs open in each.[^7][^8][^9]\n\n```text\n200 tabs / 10 tabs per browser = 20 browsers\n20 browsers x 1 hour x 30 days = 600 browser hours\n(600 - 10) x $0.09 = $53.10 for time\n(20 - 10) x $2 = $20 for concurrency\n$5 + $53.10 + $20 = $78.10 a month\n```\n\nten tabs is an example. try your heaviest pages together before choosing a number. if you need 200 separate browser sessions, use the $924.10 estimate."
+    },
+    {
+      "h": "when is it worth paying for an agent to run with my laptop closed?",
+      "md": "**stay on your laptop if the morning brief can wait until you open it.** if you need it at 7 while your laptop sleeps, compare the cost of keeping another computer available.\n\nwe make dusk bot. it's free for personal use on your computer or [your own server](/docs/your-own-server). you pay the server rent and look after the machine. it needs ubuntu 22.04 or 24.04 and at least 2 gb of memory.[^3]\n\nas of 28 december 2026, these are the [dusk cloud prices](/pricing).[^1][^2]\n\n| plan | monthly | yearly | computer |\n| --- | --- | --- | --- |\n| plus | $20 | $200 | 2 vcpu, 4 gb ram, 20 gb disk |\n| pro | $50 | $500 | 4 vcpu, 8 gb ram, 60 gb disk |\n\non both plans, we look after the computer and back it up daily. it sleeps when idle and wakes in seconds. pro adds priority wake and a work license for one person. a work license on its own costs $12 a month.[^1][^2]\n\nif all you need is somewhere to run short python jobs, skip dusk bot. a hosted sandbox fits that job. for a morning brief or an overnight task, see [which agents keep working with your laptop closed](/agents-when-laptop-closed)."
+    }
   ],
-  "quick": { "steps": ["type your electricity price from your last bill", "guess the hours a month you'd spend on upkeep", "put a price on one of those hours", "look at the row that's cheapest with your time in"] },
+  "quick": {
+    "steps": [
+      "enter how many hours a day the computer needs to be awake",
+      "use your electricity bill and the computer's idle power draw",
+      "enter your server rent and monthly upkeep hours",
+      "compare the totals with your hourly rate at zero, then at its real value"
+    ]
+  },
   "mistakes": [
-    { "mistake": "leaving your time at zero", "fix": "even $20 an hour changes the answer. be honest with yourself." },
-    { "mistake": "using the watts on the power brick", "fix": "that's the maximum. idle draw is much lower: check the spec sheet or a plug-in meter." },
-    { "mistake": "forgetting the ai plan", "fix": "a bot working all night uses your ai plan all night. that bill doesn't change with where the bot lives." }
+    {
+      "mistake": "using the watts printed on the power adapter",
+      "fix": "measure what the computer draws at the wall while it waits for work. use a plug-in power meter if you have one."
+    },
+    {
+      "mistake": "timing only the python script",
+      "fix": "record when the sandbox starts and when it stops. include time spent installing packages and any retries."
+    },
+    {
+      "mistake": "counting browser tabs as separate browsers",
+      "fix": "count the browser sessions you open. cloudflare suggests using several tabs in one browser when tasks can share it.[^9]"
+    }
   ],
-  "tip": { "text": "a bot that runs around the clock uses your ai plan around the clock. for heavy use, a bigger plan or an api key is the cheaper route." },
+  "tip": {
+    "text": "an extra minute of sandbox time on every job adds 16 hours and 40 minutes to a month of 1,000 jobs."
+  },
   "faq": [
-    { "q": "where do the starting numbers come from?", "a": "they're examples, not measurements. your real watts are on the computer's spec sheet or a plug-in meter. your real power price is on your bill." },
-    { "q": "does the calculator send my numbers anywhere?", "a": "no. it runs in your browser and sends nothing." }
+    {
+      "q": "does the sandbox price include the ai model?",
+      "a": "no. the estimates cover cpu and memory. modal's monthly compute credit doesn't cover its model api calls.[^4] add your model charges separately."
+    },
+    {
+      "q": "can a hosted python sandbox reach the internet?",
+      "a": "yes. modal and e2b allow outbound internet access by default. for an offline job, create the sandbox with `block_network=True` on modal or `allow_internet_access=False` on e2b.[^11][^12]"
+    },
+    {
+      "q": "where do the calculator's starting numbers come from?",
+      "a": "they're examples. use your electricity bill for the price per kwh, a plug-in meter for idle watts and your hosting invoice for server rent."
+    },
+    {
+      "q": "does the calculator send my numbers anywhere?",
+      "a": "no. it runs in your browser and sends nothing."
+    }
   ],
   "sources": [
-    { "label": "dusk bot pricing", "url": "/pricing" },
-    { "label": "dusk bot docs: dusk cloud", "url": "/docs/dusk-cloud" },
-    { "label": "dusk bot docs: your own server", "url": "/docs/your-own-server" }
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot docs: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "modal sandbox rates and monthly compute credits",
+      "url": "https://modal.com/pricing",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "e2b sandbox pricing and hobby credits",
+      "url": "https://e2b.dev/pricing",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "modal sandbox concurrency and creation limits",
+      "url": "https://modal.com/docs/guide/sandbox-scale",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "cloudflare browser run pricing and daily peaks",
+      "url": "https://developers.cloudflare.com/browser-run/pricing/",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "cloudflare workers paid pricing",
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "cloudflare browser run limits and session cleanup",
+      "url": "https://developers.cloudflare.com/browser-run/limits/",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "cloudflare kitesurf beta and browser limitations",
+      "url": "https://developers.cloudflare.com/browser-run/kitesurf/",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "modal sandbox network access",
+      "url": "https://modal.com/docs/guide/sandbox-networking",
+      "checked": "2027-01-01"
+    },
+    {
+      "label": "e2b sandbox internet access",
+      "url": "https://docs.e2b.dev/network/internet-access",
+      "checked": "2027-01-01"
+    }
   ]
 }

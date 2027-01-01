@@ -709,7 +709,7 @@ Every page is also served as markdown at its address with .md on the end.
 ## free tools
 
 - [Free tools for planning AI bots / dusk bot](https://dusk.bot/tools): Small free calculators and helpers for planning AI bots: what keeping one running costs, and more. They run in your browser.
-- [Always-on AI agent cost calculator: laptop, server or cloud](https://dusk.bot/tools/always-on-cost): A free calculator: what a month of keeping AI bots running costs on a spare computer, a rented server or dusk cloud, once your own time counts.
+- [AI agent cost calculator | Hosting and Python sandboxes](https://dusk.bot/tools/always-on-cost): Compare laptop, server and cloud costs, including upkeep. See worked estimates for 1,000 Python jobs and 200 concurrent browser sessions.
 - [Token counter for GPT, Claude and Gemini, in your browser](https://dusk.bot/tools/token-counter): Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.
 - [Claude limit reset time, and Codex and ChatGPT usage too](https://dusk.bot/tools/usage-reset): Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.
 

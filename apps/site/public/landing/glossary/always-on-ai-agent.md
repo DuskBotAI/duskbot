@@ -42,8 +42,6 @@ before you wait a month, schedule a one-off digest for a few minutes from now. c
 
 if your team requires an open-source license, skip dusk bot. it's [self-hostable](https://dusk.bot/guides/self-hosted-ai-agent) under the polyform noncommercial license. personal use is free. work requires a license, starting at $12 a month as of 28 december 2026. [1] [15]
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
-
 ## which ai agent can run a report while my laptop is closed?
 
 **for scheduled research summaries with a delivery deadline, i'd pick gemini.** tell it when you want to read the report. gemini prepares it during the preceding hour and sends a notification to your phone. [4]
@@ -94,7 +92,7 @@ these sending rules don't cover pasted app tokens or buttons a bot clicks on a w
 
 for overnight research, ask the agent to leave a draft in chat. have it include the date of the newest figures it could read.
 
-see also: [background agent](https://dusk.bot/glossary/background-agent)
+see also: [background agent](https://dusk.bot/glossary/background-agent), [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 
@@ -144,7 +142,7 @@ use [hermes agent kanban](https://dusk.bot/guides/hermes-agent-kanban) for a que
 
 ## read next
 
-- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)

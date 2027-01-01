@@ -1,0 +1,79 @@
+name: Temporary update check
+on:
+  push:
+    branches: [hrithik/project-thread-wc1ixb]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: silas
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: silas/app/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: silas/pnpm-lock.yaml
+      - working-directory: silas
+        run: pnpm install --frozen-lockfile
+      - run: node silas/scripts/release-version.mjs stamp 0.20.99
+      - name: Make a throwaway signing key
+        shell: bash
+        working-directory: silas/app
+        run: |
+          echo "OPENSSL_SRC_PERL=C:/Strawberry/perl/bin/perl.exe" >> "$GITHUB_ENV"
+          pnpm tauri signer generate --ci -w "$RUNNER_TEMP/key" -p "" > /dev/null
+          echo "TAURI_SIGNING_PRIVATE_KEY=$(cat "$RUNNER_TEMP/key")" >> "$GITHUB_ENV"
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: silas/app
+          tauriScript: pnpm tauri
+      - name: Update the released Silas to this build, the way the app does it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $new = Get-ChildItem silas\target\release\bundle\nsis\*-setup.exe | Select-Object -First 1
+          Get-ChildItem silas\target\release\bundle\nsis | Format-Table Name, Length
+          if (-not (Test-Path "$($new.FullName).sig")) { throw "no update signature" }
+          gh release download silas-v0.20.23 -R $env:GITHUB_REPOSITORY -p "Silas_0.20.23_x64-setup.exe" -D $env:TEMP
+          Start-Process "$env:TEMP\Silas_0.20.23_x64-setup.exe" -ArgumentList "/S" -Wait
+          $exe = "$env:LOCALAPPDATA\Silas\silas.exe"
+          "installed " + (Get-Item $exe).VersionInfo.FileVersion + ", " + (Get-Item $exe).Length + " bytes"
+          $old = Start-Process $exe -PassThru; Start-Sleep 15
+          "old exited=$($old.HasExited)"
+          Get-ChildItem "$env:LOCALAPPDATA\Silas" -File | Format-Table Name, Length
+          $db = "$env:LOCALAPPDATA\Silas\silas.db"
+          $created = (Get-Item $db).CreationTimeUtc
+          $setup = Start-Process $new.FullName -ArgumentList "/S","/UPDATE","/R" -PassThru
+          $setup.WaitForExit(90000) | Out-Null
+          Start-Sleep 20
+          $now = Get-Process silas -ErrorAction SilentlyContinue | Where-Object Id -ne $old.Id
+          $version = (Get-Item $exe).VersionInfo.FileVersion
+          "installer exit $($setup.ExitCode), version $version, " + (Get-Item $exe).Length + " bytes, running again=$([bool]$now), window='$($now.MainWindowTitle)', database kept=$((Get-Item $db).CreationTimeUtc -eq $created)"
+          Get-ChildItem "$env:LOCALAPPDATA\Silas" -File | Format-Table Name, Length
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$env:RUNNER_TEMP\screen.png")
+          if (-not $now -or $version -notlike "0.20.99*" -or (Get-Item $db).CreationTimeUtc -ne $created) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screen
+          path: ${{ runner.temp }}/screen.png
+          retention-days: 1

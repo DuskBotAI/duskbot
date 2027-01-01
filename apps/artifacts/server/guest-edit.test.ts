@@ -66,6 +66,8 @@ function connect(f: Fixture, id: string, token: string, ip = "198.51.100.7", opt
   class ProxiedSocket extends WebSocket {
     constructor(url: string, protocols?: string | string[]) {
       super(url, protocols, { origin: PUBLIC_URL, headers: { "x-forwarded-for": ip, ...(opts.cookie ? { cookie: opts.cookie } : {}) } });
+      // cleanup can close a socket that is still reconnecting, after the provider dropped its own listeners
+      this.on("error", () => {});
     }
     // sends every Yjs sync step 2 and update framed as SyncReply (type 4) instead of Sync (type 0), as a hostile client may
     override send(data: unknown, ...rest: unknown[]) {

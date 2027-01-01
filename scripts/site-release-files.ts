@@ -1,5 +1,6 @@
 // brings the site's release files up to the newest signed release before a landing or preview deploy: latest.json,
-// that version's SHA256SUMS, update-policy.json and releases.json's version, date and sizes. a release writes these into
+// that version's SHA256SUMS, update-policy.json and releases.json's version, date and sizes, and models.json, the model
+// list every app reads. a release writes these into
 // the checkout that published it, so a deploy from any other checkout would otherwise ship an older release and the
 // apps would hear of no update. a file only ever moves forward, and only to one a pinned
 // release key signed.
@@ -9,6 +10,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PINNED_RELEASE_KEYS, parseReleaseKeys, verifyRelease, type ReleaseKey } from "../apps/cloud-service/src/release-signing.ts";
 import { verifyPolicy } from "../apps/cloud-service/src/update-policy.ts";
+import { skipped } from "../apps/dashboard/server/model-feed/overlay.ts";
+import { parseDuskModels } from "../server/model-catalog/dusk-models.ts";
 
 export const SOURCES = {
   site: "https://dusk.bot/releases",
@@ -44,9 +47,15 @@ function checkPolicy(text: string | null, keys: readonly ReleaseKey[]): number |
   try { return verifyPolicy(JSON.parse(text), keys).serial; } catch { return null; }
 }
 
+/** the model list as the apps read it, or null when they would not take it */
+function checkModels(text: string | null) {
+  if (!text) return null;
+  try { return parseDuskModels(JSON.parse(text)); } catch { return null; }
+}
+
 const readOr = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : null);
 
-/** returns what changed; throws when neither dusk.bot nor GitHub could say which release is the newest */
+/** returns what changed; throws, before it writes anything, when nothing says which release is the newest or a model would be lost */
 export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   const keys = o.keys ?? [...PINNED_RELEASE_KEYS, ...parseReleaseKeys(process.env.DUSK_RELEASE_PUBLIC_KEYS)];
   const src = o.sources ?? SOURCES, log = o.log ?? (line => console.log(line));
@@ -57,9 +66,29 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
 
   const localText = readOr(join(dir, "latest.json"));
   const local = checkManifest(localText, keys);
-  const [siteText, ghText, sitePolicyText] = await Promise.all([get(`${src.site}/latest.json`), get(`${src.downloads}/latest/download/latest.json`), get(`${src.site}/update-policy.json`)]);
+  // ?base is the site's own model list: with the models the account service added since (docs/model-feed.md) it would not say
+  // what an earlier deploy put there
+  const [siteText, ghText, sitePolicyText, listText] = await Promise.all([get(`${src.site}/latest.json`), get(`${src.downloads}/latest/download/latest.json`), get(`${src.site}/update-policy.json`), get(`${src.site}/models.json?base`)]);
   const remote = [checkManifest(siteText, keys), checkManifest(ghText, keys)].filter((m): m is Manifest => m !== null);
   if (!remote.length) throw new Error("neither dusk.bot nor GitHub answered with a signed latest.json, so this deploy cannot tell whether the checkout's release is the newest; retry, or set DUSK_RELEASE_SYNC=0 to deploy the checkout's files as they are");
+
+  const modelsFile = join(dir, "models.json"), hereText = readOr(modelsFile);
+  const here = checkModels(hereText), there = checkModels(listText);
+  if (!there) throw new Error("dusk.bot did not answer with its model list, so this deploy cannot tell whether it would take a model away from every app; retry, or set DUSK_RELEASE_SYNC=0 to deploy the checkout's files as they are");
+  // a date in the future would outrank every later edit
+  const ahead = (stamp: string) => Date.parse(stamp) > Date.now() + 86_400_000;
+  if (here && ahead(here.updatedAt)) throw new Error(`this checkout's models.json is dated ${here.updatedAt}, in the future; set updatedAt to now in both copies`);
+  const takeTheirs = !here || there.updatedAt > here.updatedAt && !ahead(there.updatedAt);
+  if (!takeTheirs) {
+    const said = skipped(hereText!);
+    const lost = Object.entries(there.engines).flatMap(([engine, { models }]) => models.filter(row => !here.engines[engine]?.models.some(own => own.id === row.id && (own.add || !row.add))).map(row => `${engine}:${row.id}`)).filter(key => !said.has(key));
+    if (lost.length) throw new Error(`this checkout's models.json is newer than the site's but lacks ${lost.join(", ")} or its "add", so every app would lose it; add the row back, or name it in "feed": {"skip": [...]} to take it away on purpose`);
+  }
+
+  if (takeTheirs && here) {
+    const only = Object.entries(here.engines).flatMap(([engine, { models }]) => models.filter(row => !there.engines[engine]?.models.some(own => own.id === row.id)).map(row => `${engine}:${row.id}`));
+    if (only.length) log(`warning: this checkout's models.json has ${only.join(", ")}, but the site's list is newer and is kept; set updatedAt to now in both copies to ship it`);
+  }
 
   let best = local;
   for (const m of remote) if (!best || compareVersions(m.version, best.version) > 0) best = m;
@@ -103,6 +132,11 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   if (liveSerial !== null && (localSerial === null || liveSerial > localSerial)) {
     writeFileSync(policyFile, sitePolicyText!.endsWith("\n") ? sitePolicyText! : `${sitePolicyText}\n`);
     changed.push(`update-policy.json serial ${localSerial ?? "(none)"} -> ${liveSerial}`);
+  }
+
+  if (takeTheirs) {
+    writeFileSync(modelsFile, listText!.endsWith("\n") ? listText! : `${listText}\n`);
+    changed.push(`models.json ${here?.updatedAt ?? "(none)"} -> ${there.updatedAt}`);
   }
   return changed;
 }

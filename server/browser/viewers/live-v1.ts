@@ -10,6 +10,7 @@ import type { Viewer, ViewerOutput } from "./core.ts";
 
 const MAX_FRAME = 3 * 1024 * 1024;
 const MAX_BUFFER = 4 * 1024 * 1024;
+const FRAME_WAIT_MS = 400;
 const HEARTBEAT_MS = 10_000;
 const VIEWERS_TOTAL = 8;
 const VIEWERS_PER_SESSION = 2;
@@ -51,6 +52,7 @@ interface V1Viewer {
   /** The newest frame waiting for the client to acknowledge the one it has. */
   pending: Extract<ViewerOutput, { type: "frame" }> | null;
   heartbeat?: ReturnType<typeof setInterval>;
+  frameTimer?: ReturnType<typeof setTimeout>;
   drainTimer?: ReturnType<typeof setTimeout>;
   pendingActions: number;
   restarting: boolean;
@@ -123,6 +125,7 @@ export class LiveV1 {
   /** One frame at the client at a time: a newer one waits, replacing (and releasing) any it supersedes. */
   #frame(viewer: V1Viewer, frame: Extract<ViewerOutput, { type: "frame" }>): void {
     if (!viewer.ready || frame.data.length * 4 / 3 > MAX_FRAME) { frame.ack(); return; }
+    clearTimeout(viewer.frameTimer);
     if (viewer.pending) viewer.pending.ack();
     viewer.pending = frame;
     this.#flushFrame(viewer);
@@ -247,6 +250,7 @@ export class LiveV1 {
     viewer.closed = true;
     if (viewer.id) this.#viewers.delete(viewer.id);
     clearInterval(viewer.heartbeat);
+    clearTimeout(viewer.frameTimer);
     clearTimeout(viewer.drainTimer);
     viewer.pending?.ack();
     viewer.sent?.ack();
@@ -315,6 +319,7 @@ export class LiveV1 {
     }
     if (!core.controlState().controlling) throw this.#refusal(viewer, "Browser control changed. Try again.");
     if (viewer.pendingActions >= 32) throw new BrowserLiveError("Too many browser actions are pending. Try again shortly.", 429);
+    const before = viewer.seq;
     viewer.pendingActions++;
     try {
       if (action.type === "command") await core.input(commandMessage(action.args));
@@ -322,6 +327,14 @@ export class LiveV1 {
       else if (action.type === "copy") await core.input({ type: "copy" });
       if (!core.controlState().controlling) throw this.#refusal(viewer, "Browser control changed. Try again.");
       core.pushTabs();
+      const needsPicture = (action.type === "command" && action.args[0] === "open")
+        || (action.type === "input" && action.message.eventType === "mouseReleased");
+      if (needsPicture && viewer.seq === before && !viewer.pending && this.#current(viewer)) {
+        clearTimeout(viewer.frameTimer);
+        viewer.frameTimer = setTimeout(() => {
+          if (this.#current(viewer) && core.controlState().controlling) void core.pushStill();
+        }, FRAME_WAIT_MS);
+      }
       return { ok: true };
     } finally {
       viewer.pendingActions--;

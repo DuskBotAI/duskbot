@@ -206,6 +206,8 @@ test("billing selects the newest non-ended subscription and maps invoices", () =
   assert.equal(result.ended, null, "a live plan has nothing to restart");
   assert.equal(subscriptionFromWire({ ...subscription, status: "payment_problem", fixBy: 77 }, plans).fixBy, 77);
   assert.equal(subscriptionFromWire({ ...subscription, status: "active", fixBy: 77 }, plans).fixBy, undefined);
+  assert.deepEqual(subscriptionFromWire({ ...subscription, status: "payment_problem", fixBy: 77, trialUnpaid: true, trialHold: { since: 5 } }, plans).trialHold, { since: 5 });
+  assert.equal("trialHold" in subscriptionFromWire({ ...subscription, status: "payment_problem", fixBy: 77, trialUnpaid: true }, plans), false);
   assert.equal(billingFromWire({ ...overview, subscriptions: [{ ...subscription, status: "pending", currentPeriodEnd: null }] }, plans).subscription, null, "unpaid is not a plan");
   assert.deepEqual(providersFromWire({ v: 1, signupOpen: true, providers: [{ id: "apple", enabled: false, comingSoon: true }] }), { providers: [{ id: "apple", enabled: false, comingSoon: true }] });
 });

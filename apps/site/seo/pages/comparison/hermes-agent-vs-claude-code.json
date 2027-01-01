@@ -1,0 +1,297 @@
+{
+  "path": "/vs/hermes-agent-vs-claude-code",
+  "type": "comparison",
+  "title": "Hermes Agent vs Claude Code and what Claude Pro covers",
+  "nav": "hermes vs claude code",
+  "h1": "hermes agent vs claude code",
+  "description": "Compare daily briefs, bug fixes and default approvals. See when Hermes spends extra Claude credits and how to tell which account each tool uses.",
+  "keyword": "hermes vs claude code",
+  "keywords": [
+    "hermes agent vs claude code",
+    "claude code vs hermes"
+  ],
+  "tags": [
+    "hermes",
+    "claude-code",
+    "automation",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/guides/claude-code-routines",
+    "/ai-plans/hermes-agent",
+    "/guides/hermes-agent-use-cases",
+    "/vs/grok-bot-vs-chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "hermes-agent",
+    "name": "Hermes Agent",
+    "url": "https://hermesagent.com/"
+  },
+  "art": {
+    "label": "Hermes Agent / Claude Code",
+    "props": [
+      "s-mailbox",
+      "p-folder"
+    ],
+    "bubble": "brief or bug fix?"
+  },
+  "og_line": "claude pro includes claude code.",
+  "answer": "pick hermes agent for an assistant that sends daily briefs to telegram while its gateway runs.[^1][^2] pick claude code to fix bugs and open pull requests on claude pro.[^agents.claude-code.git_and_pr][^plans.claude.pro.tool] hermes says its built-in claude sign-in requires max and spends purchased usage credits from the first request.[^commands.hermes-models.claude_oauth]",
+  "verdict": {
+    "them_title": "hermes agent",
+    "them": [
+      "you want to sort incoming mail and draft replies for review.[^4]",
+      "you want to run your scheduled reports on a local model.[^2][^commands.hermes-models.local]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want to run parallel coding sessions in anthropic's cloud.[^agents.claude-code.runs_where]",
+      "you already pay for claude pro and want the fix to count toward your plan.[^plans.claude.pro.tool][^plans.claude.facts.shared]"
+    ]
+  },
+  "compare": {
+    "h": "how do hermes agent and claude code compare?",
+    "cols": [
+      "Hermes Agent",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "recurring work",
+        "cells": [
+          "the gateway runs jobs and delivers results to chat or a local file",
+          "schedule work in anthropic's cloud, in the desktop app or in a session[^agents.claude-code.scheduled_runs]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "coding",
+        "cells": [
+          "split a change into kanban tasks and pass the results to a reviewer",
+          "read code, edit files and run commands in your project[^agents.claude-code.what_it_is]"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "parallel changes",
+        "cells": [
+          "give each task a git worktree",
+          "use local git worktrees[^agents.claude-code.parallel_work] or separate cloud sessions[^agents.claude-code.runs_where]"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "default approval",
+        "cells": [
+          "`smart` has a separate model call assess flagged commands",
+          "in the terminal, a model reviews actions in auto mode[^agents.claude-code.permission_default]"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "model choice",
+        "cells": [
+          "claude, other hosted models or a local model",
+          "claude models[^agents.claude-code.models]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "sign-in",
+        "cells": [
+          "a provider account or api key, or run a model locally",
+          "a paid claude plan, claude console, bedrock, google cloud or foundry[^agents.claude-code.sign_in]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "using a personal claude plan",
+        "cells": [
+          "max at {{plans.claude.max.month}} a month[^plans.claude.max.month] plus purchased usage credits for claude sign-in[^3]",
+          "pro includes claude code for {{plans.claude.pro.month}} a month[^plans.claude.pro.month]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "editors and phone",
+        "cells": [
+          "vs code, zed and jetbrains through `hermes acp` with the acp extra. hermes mobile connects to your gateway[^commands.hermes-mobile.app]",
+          "vs code and jetbrains. control a session from the claude phone app[^agents.claude-code.runs_on][^agents.claude-code.remote_or_phone]"
+        ],
+        "src": [
+          19
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can hermes hand a bug to claude code?",
+      "md": "**yes. the bundled `claude-code` skill lets hermes delegate work to the claude code command-line app.**[^commands.hermes-commands.claude_code_skill]\n\nsay password reset links expire the instant customers open them. ask hermes to group the reports in your connected inbox. pass along the steps to reproduce the bug. leave out customer names and live links.[^4]\n\nask claude code for a test that fails before the fix and passes afterward. review the change before asking it to open a pull request.[^agents.claude-code.what_it_is][^agents.claude-code.git_and_pr]\n\nin hermes, use `/help skills` to find the skill command.[^11] the similar-looking `--provider claude-code` flag is shorthand for `--provider anthropic` and selects a model provider.[^commands.hermes-models.claude_code_alias]"
+    },
+    {
+      "h": "what does it cost to sign in to hermes with claude?",
+      "md": "**with claude sign-in, hermes spends extra credits even if you haven't touched your included max allowance.**[^commands.hermes-models.claude_oauth]\n\n| what you have | what it covers |\n| --- | --- |\n| claude pro | use claude code directly. pro can't sign in to hermes through anthropic oauth.[^plans.claude.pro.tool][^commands.hermes-models.claude_pro] |\n| claude max | the plan includes claude code. hermes needs purchased usage credits on top.[^plans.claude.max.tool][^3] |\n| {{plans.claude.max.api_credit}} in monthly api credits with max | these can't cover claude code or count as purchased usage credits.[^plans.claude.max.api_credit][^plans.claude.facts.api_credits_not_code] |\n| an anthropic api key | anthropic bills the key's organization per token at standard api rates, separately from your subscription.[^commands.hermes-models.anthropic_key] |\n\nbefore buying max for hermes, check anthropic's current rules. as of 29 december 2026, “Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users.”[^plans.claude.facts.third]\n\nanthropic may enforce this rule “without prior notice.”[^plans.claude.facts.third]\n\n claude lists **Usage credits** under **Settings → Usage** for paid top-ups.[^10]\n\nfor hermes, run `hermes model` outside a chat. enter an api key, then start a new session.[^3] if you choose **Anthropic OAuth**, hermes prefers claude code's own credential store.[^commands.hermes-models.claude_store] the in-chat `/model` command only switches between providers you've set up.[^3]"
+    },
+    {
+      "h": "how do i tell which account i'm using?",
+      "md": "**run `hermes auth list` and look for the `←` beside the active credential.**[^commands.hermes-commands.active_credential]\n\nunder `anthropic` the labels tell you where each login came from.[^7]\n\n- `hermes_pkce` means you signed in through hermes.\n- `claude_code` means hermes borrowed your claude code login.\n- `ANTHROPIC_API_KEY` means the key came from your environment.\n\nby default, hermes can borrow claude code's login if it lacks a usable one. when either app refreshes it, the other copy can stop working.[^commands.hermes-models.borrow_login][^6]\n\nfor separate logins, run `hermes auth add anthropic` and choose **API key**. hermes stores manual entries in `~/.hermes/auth.json` so keep that file private.[^6][^7] in `~/.hermes/config.yaml` add this setting to the `auth` section.[^6]\n\n```yaml\nauth:\n  adopt_external_logins: false\n```\n\nrun `hermes auth list` again. the `claude_code` row should disappear. this also stops automatic borrowing from codex.[^6]\n\nfor claude code, run `claude auth status` in your terminal.[^10] if you expected plan usage and see api billing, look for an api key taking priority over your subscription.[^plans.claude.facts.key_wins]"
+    },
+    {
+      "h": "which one runs while my laptop sleeps?",
+      "md": "**both can. [schedule claude code](/guides/claude-code-routines) in anthropic's cloud or keep the hermes gateway on a machine that stays awake.**[^agents.claude-code.scheduled_runs][^1]\n\nfor a morning brief, run the gateway on a server or use hermes web.[^1][^8] nous portal plus includes cloud hosting for {{plans.hermes.plus.month}} a month.[^8][^plans.hermes.plus.month]\n\non your own hermes desktop setup, open **Messaging → Telegram** and select **Create with QR**. scan the code in telegram. hermes links your account and restarts the gateway.[^9]\n\nwith inbox access set up, send this request in your private chat. each run starts fresh, so name the inbox and the task.[^commands.hermes-use-cases.fresh_session][^4]\n\n```text\nevery morning at 9am, review new mail in my support inbox.\ngroup password reset reports by error and send the brief here.\nleave out names and reset links. don't reply to customers.\n```\n\nreview the approval card for access to your apps before saving the job.[^2]"
+    },
+    {
+      "h": "why didn't the hermes brief arrive?",
+      "md": "**look at the schedule and the delivery separately. a job can finish and still fail to send.**[^2]\n\n| what you see | what to do |\n| --- | --- |\n| `hermes cron status` shows the scheduler stopped ticking | use `hermes gateway restart` for the installed service. look for the last successful tick and the next run.[^commands.hermes-use-cases.cron_status][^2] |\n| `hermes cron list` shows `delivery_failed` | read the reason beside it. look for the finished brief under `~/.hermes/cron/output/` before running the job again.[^2] |\n| you created the job in your terminal | the default is a local file. ask hermes to change delivery. jobs created in chat reply there by default.[^2] |\n\na manual retry before the due time can send a real message. the scheduled run still happens.[^commands.hermes-use-cases.manual_run]"
+    },
+    {
+      "h": "how do i keep parallel fixes from overwriting each other?",
+      "md": "**give each fix a git worktree so it has its own folder and branch.**[^18][^agents.claude-code.parallel_work]\n\nrun `claude --worktree feature-auth` in your git repository to start claude code in a new worktree. use a different name for each fix.[^agents.claude-code.parallel_work] an untracked `.env` stays behind unless you list it in `.worktreeinclude`.[^agents.claude-code.parallel_work]\n\nwhen you exit, claude code doesn't count gitignored files like `.env` as work to keep.[^agents.claude-code.parallel_work] copy any you need outside the worktree first. removing the worktree deletes its folder, branch and everything in them.[^agents.claude-code.parallel_work]\n\nyou can also use separate cloud sessions.[^agents.claude-code.runs_where] for the reset bug, have one session trace link expiry while another works on the error message.\n\nopen **Settings** on a hermes kanban board and set the project directory to your git repository. new tasks inherit a worktree that survives completion.[^5][^commands.hermes-kanban.kept_worktree]\n\nwithout a project or workspace setting, the default is `scratch` and hermes deletes that folder when the task finishes. it saves declared deliverables as attachments. don't count on getting other scratch files back.[^5]"
+    },
+    {
+      "h": "will either tool ask me before it pushes code?",
+      "md": "**don't rely on a confirmation prompt. both tools use a model to review actions by default.**[^agents.claude-code.permission_default][^commands.hermes-permissions.default_mode]\n\nclaude code starts in auto mode in the terminal. choose manual mode if you want it to ask first.[^agents.claude-code.permission_default]\n\nhermes can approve low-risk commands and reject dangerous ones. it asks about risks like losing uncommitted edits. a task you requested can push or merge without a second prompt.[^6][^commands.hermes-permissions.repo_writes]\n\nby default, a local hermes cron job blocks pushes to `main` or `master` and blocks `gh pr merge` too. it can still push a feature branch.[^6][^commands.hermes-permissions.cron_push]\n\nfor a say on every hermes shell command, set `terminal: ask` under `approvals.tools` in your configuration. unattended jobs block those calls because nobody can answer.[^6]"
+    }
+  ],
+  "method": "we compared hermes setup and security guides with anthropic's published plan and claude code details on 29 december 2026. the requirements for claude sign-in through hermes come from nous research. we didn't run either tool or measure coding performance.",
+  "faq": [
+    {
+      "q": "can i continue a claude code conversation in hermes?",
+      "a": "yes. run `hermes --resume @claude` to choose a local conversation. hermes opens a copy and leaves the original alone. tool calls become short notes, so bring along any test output you still need.[^12]"
+    },
+    {
+      "q": "will hermes read my project's claude instructions?",
+      "a": "yes, if `CLAUDE.md` is the first matching type of project file. hermes gives `AGENTS.md` priority when both exist.[^13] scheduled jobs start outside the project by default. use `--workdir` with an existing absolute directory to load project instructions.[^2]"
+    },
+    {
+      "q": "does running hermes locally keep my code private?",
+      "a": "hermes keeps chats and memory under `~/.hermes/` on the host. a hosted model still receives requests.[^14] some providers may train on your prompts and replies. hermes blocks models ending in `-contributor` for unattended jobs by default.[^16]\n\nsharing usage metrics with nous is separate and off by default. choose **No thanks** during setup.[^15] claude code keeps local session logs under `~/.claude/projects/` by default.[^12] confirm your claude plan's storage and training terms before sending private code."
+    },
+    {
+      "q": "can i move my claude code permissions into hermes?",
+      "a": "partly. with the official `agent-importers` plugin installed, use `hermes import-agent claude-code --dry-run` for a preview. hermes maps shell rules from `Bash(...)` and reports rules such as `Read(...)` and `WebFetch` as unmapped. review the gaps before importing.[^17]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes messaging gateway and background services",
+      "url": "https://hermesagent.com/docs/user-guide/messaging",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes scheduled tasks, approvals and delivery failures",
+      "url": "https://hermesagent.com/docs/user-guide/features/cron",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes model providers and claude subscription billing",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes bundled skills for claude code and inbox triage",
+      "url": "https://hermesagent.com/docs/reference/skills-catalog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes kanban tasks, workspaces and review",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes command approvals, repository writes and borrowed logins",
+      "url": "https://hermesagent.com/docs/user-guide/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how hermes selects and stores credentials",
+      "url": "https://hermesagent.com/docs/user-guide/features/credential-pools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes web hosting and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes telegram setup and cloud account linking",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/telegram",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw's guide to claude account status and usage credits",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes slash commands and installed skills",
+      "url": "https://hermesagent.com/docs/reference/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "importing local claude code sessions into hermes",
+      "url": "https://hermesagent.com/docs/user-guide/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how hermes chooses project instruction files",
+      "url": "https://hermesagent.com/docs/user-guide/features/context-files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes local data storage and model providers",
+      "url": "https://hermesagent.com/docs/reference/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes shared metrics and consent settings",
+      "url": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes model selection and data training warnings",
+      "url": "https://hermesagent.com/docs/user-guide/configuring-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "importing claude code instructions, skills and permissions",
+      "url": "https://hermesagent.com/docs/user-guide/import-from-other-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes git worktrees and parallel coding sessions",
+      "url": "https://hermesagent.com/docs/user-guide/git-worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes acp setup for vs code, zed and jetbrains",
+      "url": "https://hermesagent.com/docs/user-guide/features/acp",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

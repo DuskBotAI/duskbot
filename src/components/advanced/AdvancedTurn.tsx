@@ -65,7 +65,7 @@ export function AdvancedTurn({ turnId, messages, label, startedAt, unended = fal
   const Mark = live ? LoaderCircle : tally.failed ? CircleAlert : CircleCheck;
   return (
     <section ref={section} className="adv-turn" data-live={live ? "" : undefined} data-quiet={quiet ? "" : undefined} data-advanced-turn="" data-turn-id={turnId}>
-      <div className="adv-turn-bar">
+      <div className="adv-turn-bar" data-row={`turn:${turnId}`}>
         <button type="button" className="adv-turn-head" aria-expanded={open} aria-controls={id} onClick={() => setPicked(!open)}>
           <Mark size={14} aria-hidden="true" className={cn("adv-icon", live && "adv-spin", !live && tally.failed > 0 && "adv-failed-text")} />
           <span className={cn("adv-turn-title", live && "adv-shimmer")}>{title}</span>

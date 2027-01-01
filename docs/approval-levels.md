@@ -31,6 +31,16 @@ as before, and every app call in a guest's turn asks. The tools are learned from
 each server's own tool list when a turn mounts it (`server/mcp-tool-hints.ts`).
 The chip in the chat says "reads only" for each one.
 
+**On Claude and Pi, looking at the bot's own screens never asks** below Full
+access: its browser, its own computer (a Local VM or a cloud computer) and an
+Android phone over USB. Opening and moving between pages, reading, screenshots, scrolling
+and waiting go ahead. What acts goes through the level: a click, a tap, typing, a
+key press, a choice, an upload, a dialog answer, page JavaScript, starting a
+program and a batch of steps. Ask and Auto-accept edits show a card, and Approve
+for me leaves it to Claude's reviewer (Pi has none, so it asks). The split is in
+`server/look-tools.ts`, and a tool it does not name asks. On This Mac every call
+asks, reads included.
+
 Every bot and conversation starts at **Full access**, the default T3 Code uses
 too: each engine runs in its own most permissive mode, and a real question or
 a missing credential still reaches you. That covers a bot made in New bot,
@@ -81,7 +91,7 @@ that reaches depends on who runs the tools:
   moving between Ask, Auto-accept edits and Approve for me, applies from the
   next turn.
 - **Agents whose requests dusk bot answers** (OpenCode, Cline, Kimi, Hermes, custom
-  ACP agents, Pi's computer-control confirms): every request reaches dusk bot, so
+  ACP agents, Pi's confirms): every request reaches dusk bot, so
   the change applies from the next request, up or down.
 
 A request already on screen stays for you to answer, and an action already
@@ -290,7 +300,7 @@ multi-question card renders its structured form on current apps instead.
 | Cline | `--auto-approve false`, you review | not offered | Ask (no reviewer) | Approve individual ACP permission requests, never task questions |
 | Droid | Session mode `normal` (reads only) | not offered | Ask (no reviewer) | Session mode `auto-high`, plus automatic approval of remaining ACP permission requests |
 | Kimi, Hermes, custom ACP agents | The agent's own default | not offered | Ask (no reviewer) | Approve individual ACP permission requests, never task questions |
-| Pi | Pi's own tools run; computer control and custom MCP tools ask | not offered | Ask (no reviewer) | Custom MCP tools run without asking; computer-control confirms are approved |
+| Pi | Pi's own tools run; computer control, custom MCP tools and acting in its browser, computer or phone ask | not offered | Ask (no reviewer) | Custom MCP tools and its browser, computer and phone run without asking; computer-control confirms are approved |
 | API engines (OpenAI-compatible, Grok API, MiniMax, Mistral, Cerebras, Groq, Greenference, Meta) | dusk bot's tool gate asks | not offered | Ask (no reviewer) | dusk bot's tool gate approves each call |
 
 These settings apply on each turn, including resumed conversations. Switching

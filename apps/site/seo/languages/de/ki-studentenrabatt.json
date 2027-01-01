@@ -1,0 +1,115 @@
+{
+ "path": "/de/ki-studentenrabatt",
+ "title": "Studentenrabatt für Claude und ChatGPT in Deutschland",
+ "nav": "KI mit Studentenrabatt",
+ "h1": "Welche KI-Abos gibt es mit Studentenrabatt?",
+ "description": "Was für Claude und ChatGPT in Deutschland gilt, wie du Googles Studentenangebote prüfst und wie du GitHub Copilot kostenlos freischaltest.",
+ "keywords": [
+  "Claude Studentenrabatt",
+  "ChatGPT Studentenrabatt",
+  "ChatGPT für Studenten",
+  "Gemini Studentenangebot",
+  "Google AI Pro Studenten",
+  "GitHub Copilot Studenten",
+  "Perplexity Education Pro"
+ ],
+ "answer": "Für Claude Pro gibt es keinen individuellen Studentenrabatt.[^stu-claude-edu][^stu-claude] Frag beim Rechenzentrum deiner Uni nach einem Zugang über die Hochschule. Die vier Gratismonate für ChatGPT Plus galten nur an teilnahmeberechtigten US-Hochschulen. Anmeldeschluss war der 31. Oktober 2026.[^stu-gpt] GitHub Copilot bekommst du nach Bestätigung deines Studierendenstatus kostenlos.[^gh-stu]",
+ "sections": [
+  {
+   "h": "Studentenrabatte für KI im Vergleich",
+   "md": "**Bei GitHub, Perplexity und dem Google-One-Studierendenpaket kannst du den Rabatt selbst beantragen.**\n\n| Anbieter | Angebot für Studierende |\n| --- | --- |\n| Claude | Kein Einzelrabatt, Zugang über die Hochschule.[^stu-claude-edu][^stu-claude] |\n| ChatGPT Plus | Nur USA, Anmeldeschluss am 31. Oktober 2026.[^stu-gpt] |\n| Google Gemini | Frühere Aktion in Deutschland am 3. November 2025 abgelaufen.[^stu-gem-de] |\n| Google One | AI Pro mit YouTube Premium für Studierende in Deutschland gelistet. Nachweis über SheerID.[^stu-g1] |\n| GitHub Copilot | Kostenlos nach Prüfung durch GitHub Education.[^gh-stu] |\n| Perplexity | Education Pro für {{perplexity.facts.edu}} $ im Monat, Nachweis über SheerID.[^perplexity-plans] |\n\nSei vorsichtig bei Rabattcodes, die du erst kaufen sollst, und bei Angeboten für gemeinsam genutzte Konten. Gib deine Zugangsdaten niemandem weiter. Prüfe direkt beim Anbieter, welcher Tarif in deinem eigenen Konto steht, bevor du zahlst."
+  },
+  {
+   "h": "So kommst du über die Uni an Claude",
+   "md": "**Frag gezielt nach einer Campuslizenz für Claude.**\n\nAnthropic bietet Hochschulen einen Vertrag an, der Studierende, Lehrende und Beschäftigte einschließt.[^stu-claude-edu] Auf der Kontaktseite findest du als Student zwei weitere Möglichkeiten. Du kannst dich als „Claude Campus Ambassador“ bewerben oder als „Student Builder“ anmelden. Einen vergünstigten Pro-Tarif nennt Anthropic dort für keines der beiden Programme.[^stu-claude]\n\nSchau zuerst im Softwareportal deiner Hochschule nach. Findest du dort nichts, frag beim Rechenzentrum, ob es einen Claude-Zugang für deinen Studiengang gibt und wo du dich anmelden musst. Wenn du für ein Seminar programmierst, frag gleich nach Claude Code. Anthropic führt das Werkzeug auf seiner Hochschulseite ausdrücklich auf.[^stu-claude-edu]\n\nHat deine Uni keinen Vertrag, probiere zunächst die kostenlose Version aus.[^claude-pricing] Bevor du privat ein Abo abschließt, lohnt sich ein Blick auf die [Nutzungslimits von Claude](/de/claude-limit)."
+  },
+  {
+   "h": "Für wen die ChatGPT-Aktion noch gilt",
+   "md": "**Nur wenn dein Status bis zum Stichtag bestätigt wurde, kannst du die Aktivierung noch abschließen.**[^stu-gpt]\n\nFür die Aktion „Back to School“ 2026 musste man an einer teilnahmeberechtigten US-Hochschule in Vollzeit oder Teilzeit eingeschrieben sein.[^stu-gpt] Eine Immatrikulationsbescheinigung einer deutschen Hochschule allein reichte dafür also nicht.\n\nHat SheerID deinen Status bis zum 31. Oktober 2026 bestätigt, melde dich mit demselben ChatGPT-Konto wie damals an. Öffne die Angebotsseite und wähle „Claim free offer“. Für die Aktivierung brauchst du eine gültige Zahlungsmethode. Kündigst du nicht, verlängert sich das Abo nach den vier Gratismonaten zum regulären Plus-Preis. Abos, die über den Apple App Store oder Google Play abgerechnet werden, unterstützt die Aktion nicht. Bei einer Fehlermeldung braucht der OpenAI-Support den Zeitpunkt des Versuchs und den Wortlaut der Meldung.[^stu-gpt]\n\nWenn du nur gelegentlich Verständnisfragen zu einer Vorlesung stellst, fang mit der Gratisversion an. Welche Grenzen dabei gelten, liest du unter [ChatGPT kostenlos nutzen](/de/chatgpt-kostenlos)."
+  },
+  {
+   "h": "Welches Gemini-Angebot in Deutschland gilt",
+   "md": "**Schau in deinem Google-Konto nach, ob dir AI Plus oder AI Pro angeboten wird.**\n\nAm 29. Dezember 2026 stand auf der deutschen Gemini-Seite für Studierende, dass das frühere Angebot für Studierende und Auszubildende am 3. November 2025 abgelaufen und hierzulande nicht mehr verfügbar sei.[^stu-gem-de]\n\nDie englische Google-One-Hilfe führt weiterhin Angebote für Studierende auf. Beim Paket aus Google AI Pro und YouTube Premium für Studierende nennt sie Deutschland ausdrücklich. Das kostenlose Probejahr für Google AI Pro beschränkt sie auf die USA.[^stu-g1]\n\nSo prüfst du, was für dich gilt.\n\n1. Öffne `one.google.com/ai-student` mit deinem privaten Gmail-Konto. Ein Hochschulkonto ist dafür nicht zugelassen.[^stu-g1]\n2. Wähle ein angezeigtes Angebot aus und lass deinen Studierendenstatus über SheerID bestätigen. Du musst mindestens 18 Jahre alt sein. Schick das Formular nicht mehrfach ab, denn die Zahl der Prüfversuche ist begrenzt.[^stu-g1]\n3. Prüfe vor dem Abschluss Laufzeit und Folgepreis. Google verlangt eine gültige Zahlungsmethode und stellt nach Angebotsende in der Regel auf ein reguläres Bezahlabo um.[^stu-g1]\n\nZum Vergleich findest du hier die [regulären Gemini-Preise](/de/gemini-kosten). Achte auch auf den Zusatz „Lite“. Beim regulären deutschen AI-Pro-Abo nennt Google YouTube Premium Lite, beim Studierendenpaket dagegen YouTube Premium für Studierende.[^google-plans-de][^stu-g1]"
+  },
+  {
+   "h": "GitHub Copilot kostenlos freischalten",
+   "md": "**Nach der Bestätigung durch GitHub Education musst du Copilot noch aktivieren.**[^gh-stu]\n\n1. Öffne `github.com/settings/education/benefits` und klicke auf „Start an application“, falls du deinen Studierendenstatus noch nachweisen musst.[^gh-stu]\n2. Wähle unter „Free GitHub developer resources for students and teachers“ den Eintrag „Learn more“.[^gh-stu]\n3. Folge den Schritten zur Aktivierung von Copilot Student und lege fest, wie du Copilot nutzen möchtest.[^gh-stu]\n\nSiehst du trotz erfolgreicher Prüfung nur kostenpflichtige Abos, schließe keinen Kauf ab. Die Freischaltung kann einige Tage dauern. Versuche es danach erneut in den Copilot-Einstellungen. Bleibt das Problem bestehen, wende dich an den GitHub-Support.[^gh-stu]"
+  },
+  {
+   "h": "Wann du dir ein KI-Abo sparen kannst",
+   "md": "**Für eine Übungsklausur oder die erste Literaturrecherche reicht oft die Gratisversion.**\n\nBei Gemini sind Deep Research und Gemini Notebook schon kostenlos enthalten.[^google-plans-de] Lade zum Lernen deine Vorlesungsfolien hoch und lass dir daraus Prüfungsfragen erstellen.[^stu-gem-de] Ein nützlicher Prompt dafür ist `Stell mir zu jedem Abschnitt eine Frage. Warte auf meine Antwort und zeig mir danach, welche Stelle in den Folien ich noch einmal lesen sollte.`\n\nPerplexity erlaubt im kostenlosen Tarif praktisch unbegrenzt viele einfache Suchanfragen, dazu drei Pro-Suchen am Tag und eine ausführliche Recherche im Monat.[^perplexity-plans] Kommst du damit aus, spar dir Education Pro.\n\nWenn du für deine Abschlussarbeit regelmäßig viele Dateien auswertest, bietet Education Pro höhere Grenzen für das Hochladen und Analysieren von Dokumenten.[^perplexity-plans] Für drei Monate zahlst du insgesamt {{times perplexity.facts.edu 3}}.[^perplexity-plans] Auch Education Pro hat Wochenlimits. Wie viele Pro-Suchen genau dazugehören, lässt Perplexity in der Tarifübersicht offen.[^perplexity-plans] Mehr dazu im [Vergleich der Perplexity-Tarife](/de/perplexity-kosten)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Reicht mein Studentenausweis für SheerID?",
+   "a": "Für die Google-Angebote muss der Nachweis deinen vollständigen Namen, deine Hochschule und ein Datum enthalten, das die aktuelle Einschreibung belegt. Fehlt auf dem Ausweis das Gültigkeitsdatum, lade ein Dokument für das laufende Studienjahr hoch, etwa einen Stundenplan, eine Gebührenquittung oder einen Screenshot aus deinem Studierendenportal.[^stu-g1]"
+  },
+  {
+   "q": "Warum erkennt Google meine SheerID-Bestätigung nicht?",
+   "a": "Prüfe, ob du mit demselben privaten Google-Konto angemeldet bist, mit dem du die Prüfung begonnen hast. Die Bestätigung lässt sich nicht auf ein anderes Konto übertragen. Auch das Geburtsdatum bei SheerID und im Google-Konto muss übereinstimmen.[^stu-g1]"
+  },
+  {
+   "q": "Muss ich meinen Studentenstatus jedes Semester neu nachweisen?",
+   "a": "GitHub prüft die Berechtigung jeden Monat.[^gh-stu] Beim Studierendenangebot für Google AI Pro und beim Paket mit YouTube Premium verlangt Google normalerweise alle zwölf Monate eine erneute Bestätigung über SheerID, bis zu vier Jahre in Folge. Google erinnert dich per E-Mail daran. Bestätigst du nicht erneut, verlierst du das Angebot und zahlst unter Umständen den regulären Preis.[^stu-g1]"
+  },
+  {
+   "q": "Was passiert, wenn ich ChatGPT Plus während der Gratismonate kündige?",
+   "a": "Bei der US-Aktion von 2026 behältst du Plus bis zum Ende des laufenden Abrechnungsmonats. Die übrigen Gratismonate verfallen dann. Ohne Kündigung verlängert sich das Abo nach der Aktion kostenpflichtig.[^stu-gpt]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "stu-claude-edu": {
+   "label": "Anthropic über Claude für Hochschulen und Studierende (Englisch)",
+   "url": "https://claude.com/solutions/education",
+   "checked": "2026-12-29"
+  },
+  "stu-claude": {
+   "label": "Anthropic über den Hochschulvertrag und Programme für Studierende (Englisch)",
+   "url": "https://claude.com/contact-sales/education-plan",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Anthropic über die kostenlosen und kostenpflichtigen Claude-Tarife (Englisch)",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  },
+  "stu-gpt": {
+   "label": "OpenAI über die ChatGPT-Studentenaktion 2026 und ihre Teilnahmebedingungen (Englisch)",
+   "url": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
+   "checked": "2026-12-29"
+  },
+  "stu-gem-de": {
+   "label": "Google Gemini für Studierende in Deutschland und Ende der früheren Aktion",
+   "url": "https://gemini.google/de/students/?hl=de",
+   "checked": "2026-12-29"
+  },
+  "stu-g1": {
+   "label": "Google-One-Hilfe zu Studentenangeboten, Länderliste und SheerID-Prüfung (Englisch)",
+   "url": "https://support.google.com/googleone/answer/17422238?hl=en",
+   "checked": "2026-12-29"
+  },
+  "google-plans-de": {
+   "label": "Google Gemini im deutschen Tarifvergleich",
+   "url": "https://gemini.google/de/subscriptions/?hl=de",
+   "checked": "2026-12-29"
+  },
+  "gh-stu": {
+   "label": "GitHub zur kostenlosen Freischaltung von Copilot für Studierende (Englisch)",
+   "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+   "checked": "2026-12-29"
+  },
+  "perplexity-plans": {
+   "label": "Perplexity über Education Pro, Preise und Nutzungslimits der einzelnen Tarife (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

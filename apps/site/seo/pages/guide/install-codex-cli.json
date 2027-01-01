@@ -1,0 +1,241 @@
+{
+  "path": "/guides/install-codex-cli",
+  "type": "guide",
+  "title": "Install Codex CLI on Mac, Linux or Windows and sign in",
+  "nav": "install codex cli",
+  "h1": "how to install codex cli on mac, linux or windows",
+  "description": "Get the Codex CLI install command for your system, sign in with ChatGPT and find out if your terminal still opens an older npm copy.",
+  "keyword": "codex cli install",
+  "keywords": [
+    "install codex cli",
+    "codex install",
+    "npm install codex",
+    "codex cli windows"
+  ],
+  "tags": [
+    "codex",
+    "install",
+    "chatgpt",
+    "windows"
+  ],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/api-or-plan",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-laptop",
+      "p-magnifier"
+    ],
+    "bubble": "which copy opened?"
+  },
+  "og_line": "find the copy your terminal opens.",
+  "answer": "codex cli is openai's coding agent for your terminal. run `npm install -g @openai/codex` if you have npm, or use openai's installer for macos, linux or windows.[^commands.codex-install.npm] in your project folder, run `codex` and choose **sign in with chatgpt** to use your plan.[^commands.codex-install.first_run][^commands.codex-sign-in.methods] openai bills api key usage separately.[^commands.codex-sign-in.api_billing]",
+  "table": {
+    "h": "which codex cli install command do i need?",
+    "intro": "if you don't have npm, use openai's standalone installer. both commands below run a downloaded script immediately. to read the script first, open its address in your browser.\n\ninstall commands from the docs, read 28 december 2026.[^commands.codex-install.unix_script]\n\non **macos or linux**, run this in your terminal. on **wsl2**, run it inside the linux shell.[^commands.codex-install.wsl]\n\n```sh\n{{agents.codex.install_command}}\n```\n\non **windows**, open a new powershell window. this command bypasses powershell's execution policy for this run, so the script can run without warning.[^1] if you already have npm, you can use the npm command below instead.[^commands.codex-install.windows_script]\n\n```powershell\npowershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"\n```\n\nafter installation, open a new terminal to see which copy of codex starts.[^3][^4]",
+    "cols": [
+      "where or when",
+      "what to use",
+      "how to tell"
+    ],
+    "rows": [
+      {
+        "label": "macos, linux or wsl2",
+        "cells": [
+          "openai's `install.sh` in the terminal.[^commands.codex-install.wsl]",
+          "`command -v codex` should point into `~/.local/bin` by default"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "windows",
+        "cells": [
+          "openai's `install.ps1` in powershell",
+          "`Get-Command codex` shows the path under **source**. the default folder is `%LOCALAPPDATA%\\Programs\\OpenAI\\Codex\\bin`"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "npm on any system",
+        "cells": [
+          "`npm install -g @openai/codex`[^commands.codex-install.npm]",
+          "`npm prefix -g` gives the command folder on windows. add `/bin` on macos or linux"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "old npm copy",
+        "cells": [
+          "`npm outdated --global`",
+          "look for `@openai/codex` and compare **current** with **latest**"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "active version",
+        "cells": [
+          "`codex --version`",
+          "an npm path and a match with **current** point to the npm copy. update it if **latest** is newer"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "first sign-in",
+        "cells": [
+          "`codex` in your project folder",
+          "choose **sign in with chatgpt** for plus, pro, business, edu or enterprise.[^commands.codex-install.first_run]"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "billing",
+        "cells": [
+          "`codex login status` in your terminal",
+          "chatgpt uses your plan. an api key means a separate api bill.[^commands.codex-sign-in.status]"
+        ],
+        "src": [
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install codex cli with npm or homebrew?",
+      "md": "install `@openai/codex` with npm or the `codex` cask with homebrew.[^commands.codex-install.npm] pick one. with two copies, you can update one and keep running the other.[^4]\n\nfor **npm**, the `@openai/` prefix belongs in the package name. openai lists node.js 16 or newer for this package.[^8] the `-g` flag lets you run codex across projects.[^9]\n\n```sh\nnpm install -g @openai/codex\n```\n\nfor **homebrew on mac**, use the cask flag.[^commands.codex-install.brew]\n\n```sh\nbrew install --cask codex\n```"
+    },
+    {
+      "h": "how do i know if i'm still running an old npm copy of codex?",
+      "md": "compare the path your terminal uses with npm's command folder. the version number alone can't tell you which copy started.[^4][^9]\n\non macos, linux or wsl2, get the path and version in the shell where you use codex.[^3][^commands.codex-install.wsl]\n\n```sh\ncommand -v codex\ncodex --version\n```\n\nin powershell, look for the path under **source** in the first command's output.[^4]\n\n```powershell\nGet-Command codex\ncodex --version\n```\n\nif you have npm, run both lines in that same terminal. the first finds npm's global folder. the second lists packages with updates.[^10][^5]\n\n```sh\nnpm prefix -g\nnpm outdated --global\n```\n\non macos and linux, look in the `bin` folder under the path npm printed. on windows, use the printed folder itself.[^9] compare that location with the folder containing the codex command.\n\n- **the folders match.** find `@openai/codex` in the outdated list. if **current** matches your version and **latest** is newer, repeat the npm install command.[^5][^commands.codex-update.npm]\n- **the path leads to the standalone folder.** even if npm lists an older copy, updating it won't change the one you opened.[^2][^5]\n- **you installed the standalone copy but still get the npm version.** put the standalone folder ahead of npm's in `PATH` so your shell searches it first.[^11][^12] reopen your terminal and compare the paths again.\n\nif npm lists no updates, you still need the path to tell which copy started.[^5]"
+    },
+    {
+      "h": "how do i sign in with my chatgpt plan?",
+      "md": "choose **sign in with chatgpt** the first time you start codex in your project folder.[^commands.codex-install.first_run]\n\n```sh\ncodex\n```\n\nwhen the browser opens, use the account that has your plan. on a work account, your workspace admin controls access.[^commands.codex-sign-in.methods]\n\nas of 28 december 2026, openai lists [codex cli access](/ai-plans/codex) for chatgpt plus, pro, business, edu and enterprise.[^6] openai's pages differ on free and go. its help page says codex is included and names the cli as one way to sign in.[^14] its pricing page lists only the desktop app for both, subject to rollout.[^7]\n\ninside codex, see how much of your [chatgpt allowance](/ai-plans/chatgpt-limits) remains before you start a task.[^7]\n\n```text\n/status\n```\n\non plus and pro, eligible requests can automatically spend credits you already have once you reach the included limit.[^7]"
+    },
+    {
+      "h": "why didn't codex ask me to sign in?",
+      "md": "codex cli and the editor extension share a saved login. if you signed in through your editor, the terminal can pick up that account.[^commands.codex-sign-in.credential_store]\n\nin a separate terminal window, see which [billing method](/ai-plans/api-or-plan) is active.[^commands.codex-sign-in.status]\n\n```sh\ncodex login status\n```\n\nif the result says api key, openai charges standard api rates even if you have chatgpt plus.[^commands.codex-sign-in.api_billing]\n\nto switch to chatgpt, sign out first. that clears the saved login for both the cli and the editor extension.[^commands.codex-sign-in.logout] the second command opens your browser for sign-in.[^commands.codex-sign-in.cli_login]\n\n```sh\ncodex logout\ncodex login\n```\n\ncodex saves credentials in your operating system's credential store or in a local file. if you see `~/.codex/auth.json` on your machine, keep it out of support messages. the file holds tokens in plain text.[^commands.codex-sign-in.credential_store]"
+    },
+    {
+      "h": "can codex change files on the first run?",
+      "md": "yes. in a git project, codex recommends **auto**. once you trust the folder, auto lets codex edit files and run commands there without asking each time. outside version control, codex recommends **read-only**.[^agents.codex.permission_default]\n\nfor a first look, open the permissions menu inside codex and select **read-only**. ask codex which file starts your app.[^agents.codex.permission_default]\n\n```text\n/permissions\n```\n\nthe default sandbox blocks network access for commands.[^agents.codex.sandbox] codex itself sends anonymous usage and health data to openai by default. to turn off built-in analytics, add this section to your `~/.codex/config.toml` file. if the section exists, edit the setting there.[^13]\n\n```toml\n[analytics]\nenabled = false\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need wsl to install codex cli on windows?",
+      "a": "no. codex cli runs in powershell on windows.[^commands.codex-install.windows_script] use wsl2 if your project and tools already live in linux. {{commands.codex-install.wsl1}}.[^commands.codex-install.wsl1]"
+    },
+    {
+      "q": "why does my terminal say codex is not found after installation?",
+      "a": "your terminal may still have the old list of command folders. open a new terminal under the same account that installed codex. if the command is still missing, make sure the install folder appears in your `PATH` variable.[^2][^4] if vs code is connected to wsl2, install codex in that linux terminal.[^commands.codex-install.wsl]"
+    },
+    {
+      "q": "how do i update codex cli without installing another copy?",
+      "a": "use the same method you used to install codex cli. for npm or a standalone install, repeat the original install command.[^commands.codex-update.npm] on mac, homebrew has a separate upgrade command.[^commands.codex-update.brew]\n\n```sh\nbrew upgrade --cask codex\n```"
+    },
+    {
+      "q": "how do i sign in to codex cli on a server without a browser?",
+      "a": "choose **sign in with device code** in codex cli. this beta option needs device code login enabled in your chatgpt security settings or by a workspace admin. open the link on a computer with a browser, sign in and enter the one-time code from your terminal.[^commands.codex-sign-in.device_code]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft on powershell execution policies and bypass",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's default codex command folders",
+      "url": "https://learn.chatgpt.com/docs/config-file/environment-variables",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's shell commands to verify the codex install",
+      "url": "https://learn.chatgpt.com/docs/environments/dev-box",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on finding competing windows installs",
+      "url": "https://learn.chatgpt.com/docs/enterprise/windows-deployment",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "npm on current, wanted and latest versions",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-outdated/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's codex cli readme and eligible chatgpt plans",
+      "url": "https://github.com/openai/codex/blob/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on codex access by plan, credits and api billing",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's npm package name and node.js requirement",
+      "url": "https://raw.githubusercontent.com/openai/codex/main/codex-cli/package.json",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where npm links global commands on unix and windows",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/folders/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "npm on finding the global prefix",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-prefix/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how zsh searches for commands",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Command-Execution.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on the windows command search path",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on codex usage data and turning off analytics",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help on codex across chatgpt plans",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

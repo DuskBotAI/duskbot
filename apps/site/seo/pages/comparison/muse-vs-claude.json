@@ -1,0 +1,268 @@
+{
+  "path": "/vs/muse-vs-claude",
+  "type": "comparison",
+  "title": "Muse vs Claude for everyday tasks and follow-ups",
+  "nav": "muse vs claude",
+  "h1": "muse vs claude for everyday tasks",
+  "description": "Meta Muse can flag an email you missed. Claude can turn your files into a report. See when Claude Duet can follow up on its own and what needs your approval.",
+  "keyword": "muse vs claude",
+  "keywords": [
+    "claude vs muse",
+    "meta muse vs claude"
+  ],
+  "tags": [
+    "muse",
+    "claude",
+    "claude duet",
+    "personal ai agent",
+    "comparison"
+  ],
+  "related": [
+    "/guides/claude-scheduled-tasks",
+    "/ai-plans/claude",
+    "/ai-plans/muse",
+    "/guides/claude-connectors"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "muse",
+    "name": "Muse",
+    "url": "https://muse.ai/"
+  },
+  "art": {
+    "label": "Muse / Claude",
+    "props": [
+      "s-mailbox",
+      "s-clock"
+    ],
+    "bubble": "who messages first?"
+  },
+  "og_line": "muse and claude duet can message you first.",
+  "answer": "pick meta muse if you want a personal agent that flags important emails on its own.[^1] pick claude for work you can hand off, like turning a spreadsheet into a report you can edit.[^3] on eligible paid plans, claude duet can spot an unanswered email and draft a reply before you ask.[^2] if you already have duet, start there.",
+  "verdict": {
+    "them_title": "muse",
+    "them": [
+      "you'd like to book a table from whatsapp.[^products.muse.agent_actions]",
+      "you want a reminder when you get near a place, whatever time you arrive.[^products.muse.scheduled_tasks]",
+      "you want to turn an idea into a video with sound.[^products.muse.video_generation]"
+    ],
+    "dusk_title": "claude",
+    "dusk": [
+      "you need an excel file with working formulas or a powerpoint deck you can change.[^3]",
+      "each project needs its own files and writing instructions.[^products.claude.projects_or_workspaces]",
+      "you want a morning brief with replies ready to review in duet.[^2]"
+    ]
+  },
+  "compare": {
+    "h": "what's the difference between muse and claude?",
+    "cols": [
+      "Meta Muse",
+      "Claude"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "personal errands that need follow-up, like chasing a refund",
+          "turning notes and data into a presentation you can edit"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "who starts the work?",
+        "cells": [
+          "you set a goal. muse can take the next step when something changes",
+          "you assign the job in chat. claude duet can also start work on its own"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "when will i hear from it?",
+        "cells": [
+          "when muse decides an update matters or needs your input",
+          "duet sends a morning brief and looks through connected apps every few hours"
+        ],
+        "src": [
+          4,
+          2
+        ]
+      },
+      {
+        "label": "what can i use for free?",
+        "cells": [
+          "muse up to a usage limit. wait for a refresh or pay for more",
+          "chat and file creation. duet needs a paid plan in a supported country"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "fact": "products.scheduled_tasks",
+        "of": [
+          "muse",
+          "claude"
+        ],
+        "label": "can it repeat a task?"
+      },
+      {
+        "fact": "products.connected_apps",
+        "of": [
+          "muse",
+          "claude"
+        ],
+        "label": "can it use my apps?"
+      },
+      {
+        "label": "before sending email",
+        "cells": [
+          "you can give muse permission to read mail without letting it send",
+          "duet can save a draft on its own. it normally asks before sending"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "fact": "products.sources_shown",
+        "of": [
+          "muse",
+          "claude"
+        ],
+        "label": "can i see the sources?"
+      },
+      {
+        "label": "what visuals can it make?",
+        "cells": [
+          "photos, illustrations and video with sound",
+          "charts and interactive diagrams. no photos or illustrations"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "fact": "products.known_limit",
+        "of": [
+          "muse",
+          "claude"
+        ],
+        "label": "what can go wrong?"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can claude follow up on its own like muse?",
+      "md": "yes. claude duet can follow up on a quiet email thread even if you never set a reminder.[^2]\n\nsay a store promises a refund, then stops replying. in a regular chat, claude can write the follow-up email when you ask.[^products.claude.strongest_at] muse or duet can remind you the store still owes you an answer.[^1][^2]\n\nfor an urgent email, don't rely on either assistant to alert you right away. duet checks your apps every few hours.[^2] muse decides which changes are worth interrupting you for. you can ask muse to message you more or less often.[^4]"
+    },
+    {
+      "h": "do i need duet if i already use claude cowork?",
+      "md": "cowork is enough if you know what needs doing and when. a [scheduled task in claude](/guides/claude-scheduled-tasks) can pull together a weekly report from google drive while your laptop sleeps. for a folder on your laptop, the computer has to be awake with claude desktop open.[^products.claude.scheduled_tasks]\n\nduet makes more sense when you want help deciding what needs attention. duet draws on what claude remembers and the [apps you've already connected](/guides/claude-connectors). you can choose which claude projects duet sees.[^2]"
+    },
+    {
+      "h": "is claude duet included in my plan?",
+      "md": "in the us, pro, max and ultra include duet. duet is already on for most team plans, though an owner can turn it off, and enterprise customers can request the private beta.[^2] anthropic goes by billing country. plans billed in the uk, switzerland or the european economic area don't qualify yet.[^2]\n\nmuse is open to adults in the uk and the eu.[^10][^11]\n\nduet's morning brief and background check-ins count toward your [weekly claude limit](/ai-plans/claude), even on days you never open claude. hit that limit on an individual plan and they pause until it resets.[^2]\n\nif duet is the only reason you'd pay for claude, start with [muse's free allowance](/ai-plans/muse).[^products.muse.free_use]"
+    },
+    {
+      "h": "what can they do without my approval?",
+      "md": "muse can flag mail with read-only access. duet can save a draft without asking.[^1][^2]\n\nif you want the last word on every change, muse gives you that choice for each connected app. the activity log shows what muse did and which permissions you gave it.[^products.muse.known_limit]\n\nduet can put an event on your calendar without asking if there are no guests. routines can also run without stopping for every decision.[^2] meta and anthropic both say their agents ask before each purchase.[^1][^2]"
+    },
+    {
+      "h": "what can muse create that claude can't?",
+      "md": "muse can generate photos and illustrations from a description.[^products.muse.image_generation][^products.claude.image_generation] muse can also make a video with dialogue and let you change the look of a particular frame.[^products.muse.video_generation]\n\nclaude can analyze a photo you upload. for data, claude can draw an interactive chart and revise it as you ask follow-up questions.[^products.claude.image_generation]"
+    }
+  ],
+  "method": "we read meta's muse design notes and help articles alongside anthropic's guides to claude, cowork and duet on 28 december 2026. we compared who starts each task, what access it needs and where you get a say. the refund is an example.",
+  "faq": [
+    {
+      "q": "does muse remember things across chats like claude?",
+      "a": "yes. muse can draw on your main chat while you're in a side chat.[^products.muse.projects_or_workspaces] you can edit what muse remembers about you.[^products.muse.memory] claude's free plan includes memory. asking claude to search through old chats takes a paid plan.[^products.claude.memory]"
+    },
+    {
+      "q": "can i use claude duet on my phone?",
+      "a": "yes. if you have access, duet works on iphone and android. you can also use duet on the web or on a mac. cloud tasks can keep running after you close the app.[^2]"
+    },
+    {
+      "q": "is muse spark the same thing as muse?",
+      "a": "no. muse is meta's personal agent. muse spark is a model meta uses inside the app.[^products.muse.default_model] meta publishes a context window for developers using the spark api. that figure doesn't tell you how much of a chat the muse app can read at once.[^models.muse-spark-1.3.context_window]"
+    },
+    {
+      "q": "is muse code the same as the muse app?",
+      "a": "no. meta makes a separate terminal tool called muse code, currently in beta.[^products.muse.coding_tool] its counterpart is claude code, which anthropic includes in paid claude plans.[^products.claude.coding_tool]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "meta on inbox access, errands and purchase approvals",
+      "url": "https://about.fb.com/news/2026/11/muse-is-rolling-out-to-more-people-around-the-world-muse-does-the-work-you-stay-in-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude duet, availability and background work",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on creating and editing files",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how meta designed muse to follow up",
+      "url": "https://muse.ai/blog/how-we-designed-muse",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on handing work to claude",
+      "url": "https://claude.com/product/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta help on starting with muse and its free allowance",
+      "url": "https://www.meta.com/help/superintelligence/1331373868832401/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and duet eligibility",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on image and video creation in muse",
+      "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on images and charts in claude",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta newsroom: muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta newsroom: muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

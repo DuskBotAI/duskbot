@@ -122,7 +122,7 @@ The model list, with each model's context window, price, tool support and
 vision, comes from [models.dev](https://models.dev). That catalog is MIT
 licensed and is the same one OpenCode uses.
 
-- **It updates itself.** The server downloads models.dev at most once a day,
+- **It updates itself.** The server downloads models.dev at most once an hour,
   when Settings > Models or the search is opened. It asks with the last ETag,
   so an unchanged catalog costs almost nothing. The copy is kept in
   `<data dir>/providers/model-providers/models-dev.json`. Setting
@@ -147,8 +147,16 @@ names and order on top, so a new model shows up without an app release.
 - **Live first.** Codex's list is what the installed Codex CLI answers to
   `model/list` (ChatGPT's own catalog for the signed-in account). The Grok API
   engine reads xAI's `GET /models` with the saved key. Connected API-key
-  providers read their own `GET /models`. Claude Code has no list command, so
-  its list is ours.
+  providers read their own `GET /models`. Claude Code names the current model of
+  each line in its answer to the stream-json `initialize` request (no prompt is
+  sent and no model runs). It is asked signed out, in an empty home of its own, once a day or
+  when the installed copy changes; those join our list, which also keeps the older
+  models Claude Code still runs but no longer names.
+- **dusk.bot's list for the rest.** Gemini CLI, Droid, MiniMax and Grok Build
+  cannot say which models they run, so new ones come from
+  `https://dusk.bot/releases/models.json`, read about every 5 minutes. That file
+  keeps itself current: [model-feed.md](model-feed.md). Kimi Code writes its
+  plan's models into its own `config.toml` when you sign in.
 - **Read again every few minutes.** Each list is saved per engine. A list
   older than 10 minutes is read again at start. While the server runs, a list
   that is one HTTP request (a provider's `GET /models`, xAI's) is read again
@@ -160,7 +168,23 @@ names and order on top, so a new model shows up without an app release.
   the front and coming back online read HTTP lists over a minute old and CLI
   lists over two minutes old again (at most once per 30 seconds); the picker
   shows the list it has at once and updates in place. A read that fails keeps
-  the list there was. Claude Code has no list to read.
+  the list there was. Claude Code's list is also read again as soon as its
+  version changes, after **Update Claude** or an update made outside dusk bot.
+- **A model newer than the installed engine** stays in the list with an "Update
+  Claude Code" notice when the list names the version it needs. If Claude
+  refuses a model or is overloaded, that turn runs on the next older model of
+  the same line that costs no more (Opus 5.6 to 5.5, not 5.5 to 5) and the chat
+  says so; with none, the turn says the model is not available.
+- **Update Claude** updates the copy the bots run, in the folder it lives in, and
+  says it worked only when that copy answers with a newer version or was current
+  already. An npm copy is fetched into a folder beside it and moved in once it
+  answers `--version`; if it then fails in its place, the one before comes back.
+  Bots on that copy wait meanwhile. On Windows a program that runs cannot be
+  replaced: the move is refused, nothing changes, and the app shows the command.
+  A copy that belongs to another account (a root-owned npm folder) is left alone
+  and dusk bot's own copy takes its place, for plain `claude` only, never for
+  another command name or path. When neither works, the app shows the command to run and
+  the server log has the cause (`[engines] Claude Code update failed`).
 - **Codex itself is kept current.** ChatGPT offers a new model to Codex only
   from a Codex version on (GPT-6.3 Astra needs codex-cli 0.177.1). Where Codex
   is set up in dusk bot (an engine on the default `codex` command) and signed

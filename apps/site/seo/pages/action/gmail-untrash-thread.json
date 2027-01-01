@@ -28,7 +28,7 @@
   "related": [
     "/integrations/gmail",
     "/integrations/gmail/trash-thread",
-    "/integrations/gmail/untrash-message"
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",

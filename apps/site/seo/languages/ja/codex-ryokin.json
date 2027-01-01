@@ -1,0 +1,87 @@
+{
+ "path": "/ja/codex-ryokin",
+ "en": "/ai-plans/codex",
+ "title": "Codexの料金と無料枠｜プラン別の月額と5時間の制限",
+ "nav": "Codexの料金",
+ "h1": "Codexの料金はいくら？無料版からProまでの利用上限",
+ "description": "CodexはChatGPT無料版でも使えます。Go・Plus・Proの日本円での月額、Plusで5時間に送れるメッセージ数の目安、上限に達したときの対処法とAPIキー利用時の料金を解説します。",
+ "keywords": [
+  "Codex 料金",
+  "Codex 無料",
+  "Codex 制限",
+  "Codex Plus 利用上限",
+  "Codex Pro 料金",
+  "Codex クレジット",
+  "Codex API 料金"
+ ],
+ "answer": "CodexはChatGPTの無料版から使え、単体の月額料金はかかりません。[^codex-page-jp]短いスクリプトの修正なら、まずは無料版で試しましょう。週に数回、まとめてコードを書くならPlus（{{local.jp.chatgpt.plus.month}}）が目安です。[^codex-page-jp]APIキーでの利用は別途、従量課金です。[^codex-pricing]",
+ "sections": [
+  {
+   "h": "無料版・Go・Plus・Proの料金早見表",
+   "md": "**Codexの利用枠を増やす目的なら、最初に検討したいのはPlusです。**\n\n日本向けの個人プランの料金と、各プランで使えるCodexの機能をまとめました。Proは3段階のうち最低料金を掲載しています。[^chatgpt-pricing-jp][^codex-page-jp][^codex-pricing]\n\n| プラン | 月額 | Codexの利用範囲 |\n| --- | --- | --- |\n| 無料版 | 無料 | デスクトップで試用 |\n| Go | {{local.jp.chatgpt.go.month}} | 制限付きで試用 |\n| Plus | {{local.jp.chatgpt.plus.month}} | 利用枠拡大、CLI対応 |\n| Pro | {{local.jp.chatgpt.pro_100.month}}〜 | 週間の利用枠が拡大 |\n\nGoにすると、ChatGPTでファイルをアップロードできる回数などが増えます。一方、Codexの日本語版料金表では、無料版もGoも「制限付きで試用可能」とあり、両者の利用枠の差は明記されていません。[^chatgpt-pricing-jp][^codex-page-jp]\n\nPlusなら、ターミナルで使うCodex CLIや開発環境の拡張機能に加え、GitHubでの自動コードレビューも使えます。[^codex-pricing]普段のチャットやファイルの利用も含めて選ぶなら、[ChatGPT GoとPlusの違い](/ja/chatgpt-go-plus)も参考にしてください。"
+  },
+  {
+   "h": "Plusでは5時間に何回使える？",
+   "md": "**同じPlusでも、モデルと作業内容によって送れる回数は大きく変わります。**\n\nOpenAIが英語版の料金表で公表している、Plusのローカルメッセージ数の目安です。手元のPCで作業する場合の推定値で、毎回この回数まで送れる保証はありません。[^codex-pricing]\n\n| モデル | 5時間あたりの送信数 |\n| --- | --- |\n| GPT-6.3 Astra | {{chatgpt.facts.astra_low}}〜{{chatgpt.facts.astra_high}}回 |\n| GPT-6.2 Sol | {{chatgpt.facts.sol_low}}〜{{chatgpt.facts.sol_high}}回 |\n| GPT-6 Luna | {{chatgpt.facts.luna_low}}〜{{chatgpt.facts.luna_high}}回 |\n\n日本語版の料金表にはGPT-6 AstraやGPT-6.1 Solが載っています。上の表とはモデルのバージョンが違うため、数字を見比べるときはモデル名のバージョン番号まで確認してください。[^codex-page-jp][^codex-pricing]\n\nたとえば、関数を1つ直す作業と、その関数を呼び出す箇所をすべて調べて直す作業では、指示が同じくらい短くても、Codexが読み込むコードの量が違います。推論やツールの使用も消費量に影響します。[^codex-pricing]\n\nローカルとクラウドの作業は同じ利用枠を使います。クラウドのほうが多く消費する場合があり、5時間の上限とは別に週間上限が適用されることもあります。[^codex-pricing]"
+  },
+  {
+   "h": "利用上限に近づいたときの対処法",
+   "md": "**枠が残っていればモデルを切り替え、使い切ったらリセット時刻を確認しましょう。**\n\n1. **残りの利用枠を確認します。** Codex CLIで作業中なら`/status`と入力します。ChatGPTの英語表示では「Settings」→「Usage」で残量とリセット時刻を確認できます。[^codex-pricing]\n2. **軽い作業はLunaに切り替えます。** CLIでは`/model`で利用可能なモデルを確認できます。修正に必要なファイルだけを指定し、不要な資料を読み込ませないのも有効です。[^codex-pricing]\n3. **使い切ったら、待つかクレジットを使います。** 追加の支出を避けたい場合はリセットを待ちます。PlusとProでは、作業を続けると対象のリクエストに手持ちのクレジットが自動で使われる場合があります。[^codex-pricing]\n\nクレジットを購入できるアカウントなら、Codexの英語表示で「Usage & Billing」を開くと、残高の確認と追加購入ができます。[^chatgpt-pro]GPT-6.2 Solで一般的な作業を1件頼むと、消費量の目安は{{chatgpt.facts.task_low}}〜{{chatgpt.facts.task_high}}クレジットです。[^codex-pricing]"
+  },
+  {
+   "h": "PlusからProに上げる目安",
+   "md": "**毎日の開発が5時間の上限で何度も止まるなら、Proを検討する価値があります。**\n\n2026年12月時点では、Pro 100、Pro 200、Pro 500のいずれにも5時間ごとの上限はありません。ただし、ChatGPTとCodexで共有する週間の利用枠があり、上位プランほど枠が大きくなります。[^chatgpt-pro]\n\nPlusからPro 100に変更すると、毎月の差額は{{diff local.jp.chatgpt.pro_100.month local.jp.chatgpt.plus.month}}です。[^chatgpt-pricing-jp]締め切り前だけ枠が足りなくなる程度なら、Plusのまま追加クレジットに払う金額と、この差額を比べてみてください。\n\n週に数回の開発がPlusの枠に収まるなら、CodexのためにProへ上げる必要はありません。ほかの機能も使う場合は[ChatGPTの料金プラン](/ja/chatgpt-ryokin)で比較できます。"
+  },
+  {
+   "h": "APIキーで使う場合の料金",
+   "md": "**同じCodex CLIでも、APIキーで実行した分にはAPI料金が適用されます。**\n\nChatGPTのプランに含まれる利用枠とは別に、APIの使用量に応じて料金が決まります。Plusを契約していても、APIキーで実行した処理をPlusの利用枠から差し引くことはできません。[^codex-pricing]\n\nAPIキーは、コードの変更に合わせて自動で処理を走らせるCIなどに向いています。CLI、SDK、開発環境の拡張機能で使えますが、GitHubでのコードレビューやSlack連携などのクラウド機能は対象外です。[^codex-pricing]\n\nProには月間APIクレジットの特典もあります。利用には有効化などの条件があり、初回は日割りで付与されます。使い残した分は請求期間の終了時に失効します。付与額や更新時の扱いを含め、この特典は変更または終了される場合があります。[^chatgpt-pricing-jp]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Codexの無料版は1日何回まで使えますか？",
+   "a": "OpenAIの料金表には、無料版の1日あたりの回数は明記されていません。英語版ではデスクトップアプリで標準速度のGPT-6 Lunaを順次提供すると案内しています。Plusの5時間あたりの回数は無料版には当てはまりません。[^codex-page-jp][^codex-pricing]"
+  },
+  {
+   "q": "ChatGPTで普通に会話してもCodexの枠は減りますか？",
+   "a": "Plus・Pro・BusinessでChatGPTとCodexの利用枠を共有している場合でも、Instantのテキスト回答は枠を消費しません。ただし、途中で高度な推論に切り替わったり、画像を生成したりすると、その処理は利用枠に計上されます。[^codex-pricing]"
+  },
+  {
+   "q": "CodexのFastを使うと上限に早く達しますか？",
+   "a": "はい。Plusの利用枠では、GPT-6.3 AstraとGPT-6.2 SolのFastは標準速度の2倍、GPT-6 LunaのFastは2.5倍のペースで枠を消費します。速度を優先しない作業では標準速度に戻すと枠が長持ちします。[^codex-pricing]"
+  },
+  {
+   "q": "Codexの利用上限をサポートにリセットしてもらえますか？",
+   "a": "OpenAIのサポートでは、ChatGPTやCodexの利用上限をリセットできません。新しいチャットを始めても利用枠は回復せず、中断した作業も再開されません。[^chatgpt-pro]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "codex-page-jp": {
+   "label": "OpenAI公式：Codexの日本向け料金と利用上限",
+   "url": "https://chatgpt.com/ja-JP/codex/pricing/",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pricing-jp": {
+   "label": "OpenAI公式：ChatGPTの日本向け料金とプラン比較",
+   "url": "https://chatgpt.com/ja-JP/pricing/",
+   "checked": "2026-12-29"
+  },
+  "codex-pricing": {
+   "label": "OpenAI公式：Codexのモデル別利用上限、クレジットとAPI課金（英語）",
+   "url": "https://learn.chatgpt.com/docs/pricing.md",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pro": {
+   "label": "OpenAIヘルプ：ChatGPT Proの3段階のプランと週間利用枠（英語）",
+   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

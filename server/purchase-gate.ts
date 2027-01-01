@@ -65,10 +65,15 @@ function selectorWords(selector: string): string {
   return selector.replace(/([a-z])([A-Z])/gu, "$1 $2").replace(/[#.\-_[\]=>:"']+/gu, " ");
 }
 
+/** Who a confirmation was given to: the bot, in the conversation that asked. */
+export interface PassHolder { botId: string; threadId: string }
+
+const passKey = (session: string, holder: PassHolder) => JSON.stringify([session, holder.botId, holder.threadId]);
+
 export class PurchaseGate {
   readonly #pages = new Map<string, Page>();
   readonly #passes = new Map<string, number>();
-  /** A pass a call is using: given back when that call fails, since nothing was bought. */
+  /** A pass a call is using, until that call settles. */
   readonly #using = new Map<string, number>();
   readonly #now: () => number;
 
@@ -76,29 +81,37 @@ export class PurchaseGate {
     this.#now = now;
   }
 
-  /** The person confirmed a purchase for this browser session: its next purchase step goes ahead, once. */
-  grant(session: string, ms = PURCHASE_PASS_MS): void {
-    this.#passes.set(session, this.#now() + ms);
+  /** Security: the person confirmed a purchase in one conversation, so this bot's next purchase step there, in this
+   * browser session, goes ahead once. Another conversation or bot on the same session never uses it. */
+  grant(session: string, holder: PassHolder, ms = PURCHASE_PASS_MS): void {
+    this.#passes.set(passKey(session, holder), this.#now() + ms);
   }
 
-  /** The refusal for a call that would finish a purchase without a confirmation; a pass it uses is spent. */
-  check(session: string, name: string | undefined, args: unknown): string | null {
+  /** The refusal for a call that would finish a purchase without its holder's confirmation; a pass it uses is held
+   * until settle. */
+  check(session: string, name: string | undefined, args: unknown, holder?: PassHolder): string | null {
     if (!this.#finishes(session, name, record(args))) return null;
-    const until = this.#passes.get(session);
-    if (until !== undefined && until > this.#now()) {
-      this.#passes.delete(session);
-      this.#using.set(session, until);
-      return null;
-    }
-    this.#passes.delete(session);
-    return PURCHASE_REFUSAL;
+    if (!holder) return PURCHASE_REFUSAL;
+    const key = passKey(session, holder);
+    const until = this.#passes.get(key);
+    this.#passes.delete(key);
+    if (until === undefined || until <= this.#now()) return PURCHASE_REFUSAL;
+    this.#using.set(key, until);
+    return null;
+  }
+
+  /** The call that used a pass ended: `unsent` gives the pass back, only for a call refused before its step reached
+   * the browser, so nothing can have been clicked. */
+  settle(session: string, holder: PassHolder | undefined, unsent: boolean): void {
+    if (!holder) return;
+    const key = passKey(session, holder);
+    const until = this.#using.get(key);
+    this.#using.delete(key);
+    if (until !== undefined && unsent) this.#passes.set(key, until);
   }
 
   /** Keeps the page the bot last saw: its address and title, and each ref's name. */
   observe(session: string, result: unknown): void {
-    const using = this.#using.get(session);
-    this.#using.delete(session);
-    if (using !== undefined && record(result).isError === true) this.#passes.set(session, using);
     const text = resultText(result);
     if (!text) return;
     const address = PAGE_LINE.exec(text)?.[0];
@@ -113,8 +126,9 @@ export class PurchaseGate {
 
   forget(session: string): void {
     this.#pages.delete(session);
-    this.#passes.delete(session);
-    this.#using.delete(session);
+    for (const passes of [this.#passes, this.#using]) {
+      for (const key of passes.keys()) if ((JSON.parse(key) as string[])[0] === session) passes.delete(key);
+    }
   }
 
   #finishes(session: string, name: string | undefined, args: Args): boolean {
@@ -142,5 +156,5 @@ export class PurchaseGate {
   }
 }
 
-/** One per server: a browser session belongs to one bot profile, and confirm_purchase grants by that session. */
+/** One per server: confirm_purchase grants by browser session and holder. */
 export const purchaseGate = new PurchaseGate();

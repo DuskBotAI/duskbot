@@ -1,0 +1,161 @@
+{
+  "path": "/guides/codex-chrome-extension",
+  "type": "guide",
+  "title": "Codex Chrome extension setup and connection fixes",
+  "nav": "codex chrome extension",
+  "h1": "how to use the codex chrome extension with an open tab",
+  "description": "Connect Codex to a browser where you're already signed in, choose which sites it can use and fix a missing Chrome connection.",
+  "keyword": "codex chrome extension",
+  "keywords": [
+    "codex chrome extension",
+    "codex chrome plugin",
+    "codex chrome plugin not working",
+    "codex browser extension"
+  ],
+  "tags": [
+    "codex",
+    "chrome",
+    "browser agents",
+    "computer use"
+  ],
+  "related": [
+    "/glossary/browser-agent",
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/guides/codex-app-mac-linux"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-magnifier",
+      "s-plug"
+    ],
+    "bubble": "use my open tab"
+  },
+  "og_line": "use the tab you're already signed in to.",
+  "answer": "for the codex chrome extension, open **settings > computer use** in the chatgpt desktop app (macos and windows in supported regions).[^1][^3] click **install** beside chrome to get the **chatgpt** extension.[^1] use the chrome profile where you installed it and signed in to the site.[^commands.codex-chrome-extension.profile] select `@Chrome` in a codex chat with access to your computer.[^1][^commands.codex-chrome-extension.chrome_mention]",
+  "table": {
+    "h": "which browser should i ask codex to use?",
+    "cols": [
+      "tool",
+      "what it can use",
+      "when to pick it"
+    ],
+    "rows": [
+      {
+        "label": "built-in browser",
+        "cells": [
+          "`@Browser` opens a separate browser profile inside chatgpt. you can sign in there",
+          "preview a site you're building or keep a task separate from your usual browsing"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "browser extension",
+        "cells": [
+          "`@Chrome` uses your regular chrome profile, including open tabs and existing sign-ins",
+          "read a gmail thread or work in a company dashboard you already have open"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "computer use",
+        "cells": [
+          "`@Computer` can see and operate approved desktop apps on macos and windows in supported regions",
+          "work across app windows or reproduce a problem that needs clicks outside the browser"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install the codex chrome extension?",
+      "md": "**start in the [chatgpt desktop app](/guides/codex-app-mac-linux). it takes you to the extension store listing for your browser.**[^commands.codex-chrome-extension.setup_path]\n\ncomputer use is available on macos and windows in supported regions.[^3] {{commands.codex-linux-app.computer_use}}.[^commands.codex-linux-app.computer_use]\n\nbefore you install, chrome may ask to let the extension read and change **all your data on all websites** and **your browsing history on all your signed-in devices**. it may also ask for access to the page debugger.[^1]\n\nchatgpt still asks before using each new website by default. it asks separately for access to your browser history.[^1]\n\n1. update the desktop app. open **settings > computer use** and find google chrome. expand **more browsers** if it's missing.[^1]\n2. select chrome and follow any prompt to install the required plugin.[^1]\n3. choose **install** beside chrome. review the permissions in the store and add the chatgpt extension.[^1]\n4. return to **computer use**. look for **manage** beside chrome to confirm the connection.[^commands.codex-chrome-extension.connected]\n\nif you keep work and personal accounts in separate chrome profiles, open the work profile before installing. that's the one you want for a company dashboard.[^commands.codex-chrome-extension.profile]"
+    },
+    {
+      "h": "how do i tell codex which tab to use?",
+      "md": "**choose `@Chrome` to pick the browser. mention an open tab to give codex the exact page.**[^commands.codex-chrome-extension.chrome_mention][^1]\n\nstart a new codex chat with access to your computer. type `@` in the message box and select **chrome**.[^1] for a first task, ask for something you can verify without changing the site.\n\n```text\n@Chrome summarize the open gmail thread. list the questions i still need to answer. don't send a reply or change anything.\n```\n\nif you have several gmail tabs open, mention the tab with the thread you want. you can also bring selected text into a side chat when one passage is enough.[^1]\n\nif you're looking at a fresh sign-in screen, see whether you chose `@Browser`. the built-in browser doesn't automatically share your chrome session.[^commands.codex-chrome-extension.separate_profile]"
+    },
+    {
+      "h": "which browsers work with codex?",
+      "md": "**chrome, edge, brave, opera and vivaldi all support browser control and tab mentions from the desktop app.**[^commands.codex-chrome-extension.desktop_browsers]\n\nchrome, edge, brave and vivaldi also have side chat. select chatgpt from the toolbar or **extensions** menu to open a conversation beside the page. the panel stays with that tab.[^1]\n\nopera has no side chat. start its tasks in the desktop app and pick **opera** from the `@` menu.[^1]\n\nif your browser is missing after an update, availability can depend on the rollout and your workspace settings.[^1]"
+    },
+    {
+      "h": "what can the extension see and change?",
+      "md": "**a website can treat a click or form submission from codex as yours.**[^commands.codex-chrome-extension.signed_in_actions]\n\na page can carry malicious instructions for a [browser agent](/glossary/browser-agent). if you allow history access, those instructions could trick chatgpt into copying internal urls or search terms somewhere you didn't intend. review the destination before allowing the action.[^1][^3]\n\nchrome's installation prompt may ask to read and change all your data on all websites, your browsing history on all your signed-in devices and your bookmarks.[^1]\n\nit may also ask to manage downloads, view and manage tab groups, access the page debugger, display notifications and communicate with cooperating native applications.[^1]\n\nchatgpt asks separately before using browser history. permission lasts for that request. there's no always-allow option for history.[^commands.codex-chrome-extension.history]\n\nopenai stores browser activity that becomes part of the chat, such as page text, screenshots and summaries. it doesn't keep a separate complete record of extension activity. your chatgpt data controls apply.[^1]"
+    },
+    {
+      "h": "which website permissions should i allow?",
+      "md": "**start with allow once for a site you only need today.** by default, chatgpt asks before using each new website. it uses the host name, such as `example.com`, to decide when to ask.[^commands.codex-chrome-extension.site_prompt]\n\n- **allow once** lets chatgpt use the website for this occasion.[^1]\n- **allow for this site** lets it return to that site without asking again.[^1]\n- **decline** prevents it from using the website.[^1]\n\n**allow for all sites** carries elevated risk because chatgpt stops asking before using websites. openai says to choose it only if you trust chatgpt to use any site open in your browser.[^1]\n\nthe supported browsers share these decisions. a site you allow in chrome can also be available without another prompt in edge.[^commands.codex-chrome-extension.shared_permissions]\n\nfor a task involving payments or account settings, stay present and [review what the agent can do on your computer](/guides/is-it-safe-to-let-ai-control-your-computer).[^3]"
+    },
+    {
+      "h": "codex chrome plugin not working?",
+      "md": "**look for the website on the blocklist before reinstalling anything.** work through these steps in order.[^commands.codex-chrome-extension.blocklist_first]\n\n1. open **settings > computer use > manage** beside chrome. if the site is blocked, remove it from the blocklist only if you want chatgpt to ask again.[^1]\n2. in a managed workspace, your administrator can disable computer use or restrict it to certain apps. if chrome or computer use controls are missing or disabled, ask whether your workspace allows computer use for chrome. chrome can still have separate controls if **any app** is missing.[^3]\n3. update the chatgpt desktop app. if you have several copies of chatgpt or codex installed, update each one or remove unused copies.[^1]\n4. restart chrome. open chatgpt from the toolbar or **extensions** menu and see if side chat loads. for opera, verify the connection in the desktop app instead.[^1]\n5. return to **computer use**. if chrome still shows **install**, repeat setup. if chrome is missing from the `@` menu, turn on its switch.[^1]\n6. open the chrome profile you're using for the task. make sure the extension is installed and enabled there.[^commands.codex-chrome-extension.profile]\n7. start a new chat with access to your computer. retry the same request to clear a connection problem specific to the old chat.[^1]\n8. restart the desktop app and retry. if that fails, reinstall the extension through **settings > computer use**.[^1]\n9. still disconnected? run `/feedback` in the app and include the chat id when you contact support.[^1]\n\nif you share logs with support, read them first and remove sensitive information.[^4]"
+    },
+    {
+      "h": "how do i turn it off or remove it?",
+      "md": "**the chrome switch in computer use controls whether chrome appears in the `@` menu.** use **manage** to change website access.[^commands.codex-chrome-extension.toggle]\n\n- **ask again next time.** remove the domain from the allowlist, the list of sites chatgpt can use without asking. add it to the blocklist to prevent access instead.[^1]\n- **turn off or remove the browser extension.** in the chrome profile where you installed it, open the toolbar's **extensions** menu, choose **manage extensions** and find the chatgpt card.[^1]\n- **remove the desktop plugin.** open **plugins > installed**, select the plugin and choose **uninstall plugin** if available. your workspace administrator may control that option.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does codex ask me to sign in when i'm already signed in to chrome?",
+      "a": "the built-in browser has its own profile. select `@Chrome` and use the chrome profile where you installed the chatgpt extension and signed in to the website.[^1][^2]"
+    },
+    {
+      "q": "can i use the codex chrome extension without the desktop app?",
+      "a": "openai's setup requires the chatgpt desktop app.[^1] opening a [codex cloud chat](/guides/codex-cloud) there doesn't give the cloud task access to desktop tools installed on your computer.[^5] its browser runs in the cloud.[^2]"
+    },
+    {
+      "q": "why can codex open chrome but not upload a file?",
+      "a": "for a chrome task that needs a local file, open **extensions > manage extensions** in chrome. select **details** on the chatgpt card and turn on **allow access to file urls**. restart the task. the built-in browser can't automate file uploads.[^1][^2]"
+    },
+    {
+      "q": "do i need to give codex access to every desktop app to use chrome?",
+      "a": "no. the desktop app can offer separate controls for a browser even when **any app** is missing. approving a browser through those controls doesn't grant access to other desktop apps.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on browser extension setup and website permissions",
+      "url": "https://learn.chatgpt.com/docs/chrome-extension",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the built-in browser and chrome",
+      "url": "https://learn.chatgpt.com/docs/browser",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on computer use and signed-in actions",
+      "url": "https://learn.chatgpt.com/docs/computer-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on troubleshooting and sharing logs",
+      "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on installing and removing plugins",
+      "url": "https://learn.chatgpt.com/docs/plugins",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

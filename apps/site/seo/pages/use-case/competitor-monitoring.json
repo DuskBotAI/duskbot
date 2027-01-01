@@ -1,20 +1,20 @@
 {
   "path": "/use-cases/competitor-monitoring",
   "type": "use-case",
-  "title": "Monitor competitors with AI: hear only about changes",
+  "title": "How to monitor competitors with AI and avoid false alerts",
   "nav": "competitor monitoring",
-  "h1": "hear about the competitor changes worth your monday",
-  "description": "Copy a routine that compares competitors’ pricing pages and changelogs against a dated baseline, with evidence of what changed.",
+  "h1": "how do i monitor competitors with ai?",
+  "description": "Copy a weekly prompt for pricing pages and changelogs. See why Lindy’s starting price rose while the cost of 5,000 credits stayed the same.",
   "keyword": "monitor competitors with ai",
   "keywords": [
     "ai competitor monitoring"
   ],
-  "answer": "**find the price change before your next sales call.** give a bot exact pricing pages and changelogs to compare with dated notes each week. get old wording, new wording and the source in a short report. unchanged pages stay quiet. failed loads get their own note, so you can tell a real change from a page the bot couldn't read.",
-  "updated": "2026-11-12",
+  "answer": "ask ai to compare each competitor’s pricing page and changelog with dated copies. dusk bot can do this weekly on your computer with a $12 monthly work license.[^5] for a price or plan change, ask for the old and new wording, both dates and a link. list new releases separately. flag any page that failed to load.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "competitors",
@@ -35,46 +35,49 @@
     ],
     "bubble": "only if something changed"
   },
-  "og_line": "old wording, new wording, a source.",
+  "og_line": "compare the bill for the same usage.",
   "routine": {
-    "intro": "**save the first baseline and every later comparison has a starting point.** give the bot exact pricing and changelog links. compare the first note with those pages, then keep it in your project folder.",
-    "message": "every monday at 4pm, read the competitor page list in our project folder using your own browser. compare with the dated baseline there. on the first run, save visible wording, source link, date, currency, billing interval and region where shown. tell me the baseline is ready to review.\n\non later runs, report only changed prices, included limits, availability or new changelog entries. show old and new wording, source and reading date. keep interpretation separate. ignore navigation, footer and displayed-date changes. save dated records of successful reads.\n\nif a page is blocked or unreadable, say 'read incomplete' and name it. never count missing content as removal or replace the last good baseline. never sign up, buy a plan or contact a competitor.",
-    "when": "mondays at 16:00, after you review the first baseline",
-    "needs": "a bot with its own browser, a page list file and a project folder for dated notes; no connector",
-    "output": "fictional competitor: orinth desk\nprevious: 'team plan includes 3 workspaces', read 5 november 2026.\ncurrent: 'team plan includes 5 workspaces', read 12 november 2026.\nsource: orinth desk pricing page.\nthe displayed allowance changed. existing customers may have older terms.\nread incomplete: the studio changelog wouldn't load. last good baseline kept.\nthe other pages read successfully had no reportable changes."
+    "intro": "**start with two links per competitor.** save the public pricing and changelog links in `competitors.txt` with one address per line. if you know how much a customer uses each month, add that beside the price link. give the bot the folder that holds the file.[^2]\n\nsend the message below in dusk bot, a desktop app for running ai bots. review the schedule card. open the routine in the bot’s side panel and choose **Run now**.[^1] compare the first notes with the pages before you confirm them in chat.",
+    "message": "every monday at 4 pm, use your own browser to visit the public links in competitors.txt in our project folder. never sign in, sign up, submit forms, buy anything or contact a competitor.\n\non the first visit to each page, save the link, date and exact wording in a note. save each plan’s price, currency, region and billing period where shown. note whether it’s per seat or per team. ask me to confirm the notes.\n\non later visits, compare each page with its last confirmed note. match the plan and billing terms. if i listed monthly usage, work out the bill for that usage on both dates.\n\nreport changes to prices, limits or availability in this chat. quote both versions with dates and a link. include links to new changelog entries. if a release note says who gets the change, quote that line. keep your conclusions separate.\n\nignore navigation, footers and date-only edits. save each successful visit as a new dated note. stay quiet on unchanged pages.\n\nif a page won’t load or you can’t match the offer, report “read incomplete” with the link and reason. keep the last good note. don’t assume a missing plan has ended.",
+    "when": "mondays at 4 pm",
+    "needs": "the bot’s own browser and a project folder for links and notes. no connected app.[^3]",
+    "output": "orinth desk · team plan · monthly billing\norinthdesk.example/pricing\n21 dec 2026 · “team plan includes 3 workspaces”\n28 dec 2026 · “team plan includes 5 workspaces”\n\norinthdesk.example/changelog\n28 dec 2026 · “new team accounts now include 5 workspaces”\n\nthe increase applies to new accounts. neither page says what existing customers get.\n\nread incomplete · orinthdesk.example/studio/changelog\nthe page wouldn’t load. kept the 21 dec note."
   },
   "sections": [
     {
-      "h": "save the qualifications with the price",
-      "md": "**save the terms that make the price mean something.** monthly and annual billing can show different amounts. region and currency can change the display too. save those details alongside the wording.\n\nkeep the original baseline and later dated notes in the project folder.[^2] compare the first note with the source yourself, then let unchanged pages stay quiet."
+      "h": "how do i tell if a competitor’s price increase matters?",
+      "md": "**compare the bill for the same usage on both dates.** lindy raised its starting price and included more credits per active user.[^6]\n\n| lindy, per active user | 12 nov 2026 | 28 dec 2026 |\n| --- | --- | --- |\n| starting price per month | $29.99 | $49.99 |\n| credits included | 3,000 | 5,000 |\n| each extra 1,000 credits | $10 | $10 |\n\nsay you need 5,000 credits for one month. the november offer would have left you 2,000 credits short. the december offer covered all 5,000.\n\n```text\n12 nov   $29.99 + 2 × $10 = $49.99\n28 dec   $49.99 + $0      = $49.99\n```\n\nat 3,000 credits, you’d pay more. at 5,000, your bill would stay the same."
     },
     {
-      "h": "decide what earns an interruption",
-      "md": "**a moved footer isn't a business event.** name the changes you care about: prices, included limits, availability or release notes. require old and new wording before drawing conclusions.\n\nuse [market research](/use-cases/market-research) for a broader question. use [web scraping](/use-cases/web-scraping) for repeated fields. a [newsletter](/use-cases/newsletter) can draw on reviewed notes later, once you've checked the change."
+      "h": "how do i avoid false price alerts?",
+      "md": "**match the billing period before you compare prices.** a lower monthly figure can mean the site switched to annual billing. look for “billed annually” beside the price, then switch back to the terms you saved.\n\n- match the plan, region and currency. look for “per seat” beside the amount before treating it as the price for a team.\n- keep first-month discounts separate from renewal prices.\n- if a plan name disappears, record that. don’t substitute the next cheapest plan."
     },
     {
-      "h": "keep failed reads in the report",
-      "md": "**know which pages the bot actually read.** private discounts, sales calls and changes between weekly visits sit outside the report. a page that wouldn't load belongs in a separate failure note.\n\nmissing monday's run? open the routine in the bot's side panel and look at its recent runs. local routines need the computer awake and dusk open. [dusk cloud](/docs/dusk-cloud) runs them on time, though a blocked competitor page can still fail to load."
+      "h": "why didn’t i get a report on monday?",
+      "md": "**a quiet chat can mean the pages matched or the routine never ran.** open the routine in the bot’s side panel to see recent runs.[^1] look for “read incomplete” in chat if a site blocked the visit.\n\non your computer, routines run while dusk bot is open and the computer is awake. dusk bot catches up once if you return less than 12 hours late.[^1]\n\nreopen at 9 pm on monday and the 4 pm routine runs. come back at 8 am tuesday and dusk bot skips it. choose **Run now** if you still need the report."
     }
   ],
   "safeguards": [
-    "**approve the first baseline.** keep dated notes so you can retrace the comparison.",
-    "**match the terms.** compare the same currency, region and billing interval.",
-    "**name failed reads.** preserve the last usable wording when a page won't load.",
-    "**read without engaging.** exclude sign-ups, purchases and contact with the companies."
+    "use the bot’s own browser and keep it signed out. a bot can click send on a website without asking you.[^3]",
+    "verify the wording before quoting it on a sales call or in a [newsletter](/use-cases/newsletter). the date you first saw a change may differ from the day it took effect.",
+    "once you confirm a change, ask the bot to compare against the new note next week. otherwise you’ll get the same alert again. keep the original for reference."
   ],
   "faq": [
     {
-      "q": "can i have an agent only tell me if something changed?",
-      "a": "**yes. name the changes you want to hear about.** the routine also reports failed reads so a blocked page never looks unchanged."
+      "q": "can i monitor competitors with chatgpt?",
+      "a": "yes. start with chatgpt free if a daily update at a flexible time is enough. as of 28 december 2026, you can have 3 active tasks. each can run at most once a day.[^7]"
     },
     {
-      "q": "will it catch every competitor price change?",
-      "a": "**it covers the named public pages at the scheduled time.** short-lived changes, private quotes and unreadable pages can escape it."
+      "q": "will a weekly routine catch every price change?",
+      "a": "no. a discount that starts on tuesday and ends on friday never appears in a monday comparison. public pages also miss private discounts and offers made on sales calls. use your quote or contract for a negotiated price."
     },
     {
-      "q": "where does the bot run when my laptop is closed?",
-      "a": "**use dusk cloud or your own server to keep the weekly read going.** on your laptop, it needs dusk open and the computer awake."
+      "q": "can the routine run with my laptop closed?",
+      "a": "yes. run the bot on your own server or [dusk cloud](/docs/dusk-cloud). dusk cloud wakes up for the scheduled run, though the site can still block the visit.[^4] dusk cloud pro includes a work license for one person at $50 a month. your ai provider bills you separately.[^5]"
+    },
+    {
+      "q": "how do i compare several competitors at once?",
+      "a": "put each company’s links in the same file and ask for one section per company. use [web scraping](/use-cases/web-scraping) for a table of the same fields across sites. for a broader question, such as which plans suit a small team, try [market research](/use-cases/market-research)."
     }
   ],
   "sources": [
@@ -93,55 +96,27 @@
     {
       "label": "dusk bot docs: dusk cloud",
       "url": "/docs/dusk-cloud"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "put two competitor links in a project file",
-      "ask the bot to save a dated baseline",
-      "match currency and billing interval against the sources",
-      "schedule comparisons only after that record looks right"
-    ]
-  },
-  "worked": {
-    "intro": "a fictional allowance change, with dates beside both versions.",
-    "before": "orinth desk: team plan includes 3 workspaces.\nbaseline read 5 november 2026.",
-    "after": "orinth desk: team plan includes 5 workspaces.\nread 12 november 2026.\nreport the allowance change. don't assume existing customer terms changed."
-  },
-  "mistakes": [
-    {
-      "mistake": "calling annual pricing a monthly price cut",
-      "fix": "compare the same billing interval, currency and region."
     },
     {
-      "mistake": "replacing the baseline after a failed load",
-      "fix": "keep the last good baseline. mark this read incomplete."
+      "label": "dusk bot plans, work licenses and billing",
+      "url": "/docs/account-and-billing"
     },
     {
-      "mistake": "asking for a report even when nothing changed",
-      "fix": "name the changes that matter, then let unchanged pages stay quiet."
+      "label": "lindy’s prices and credits on 12 november and 28 december 2026",
+      "url": "https://www.lindy.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on scheduled tasks and plan limits in chatgpt",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
     }
   ],
-  "checklist": {
-    "h": "is this a real change?",
-    "items": [
-      "old and new wording are visible",
-      "currency, region and billing interval match",
-      "the source loaded successfully",
-      "interpretation stays separate from the wording"
-    ]
-  },
-  "saves": {
-    "estimate": "roughly 20 minutes a week under these assumptions",
-    "formula": "5 pages x 5 minutes checking by hand = 25 minutes\n25 minutes - 5 minutes reviewing the change note\n= 20 minutes a week",
-    "assumptions": [
-      "you review five pages weekly and each takes about five minutes",
-      "the bot's complete change note takes five minutes to review",
-      "this is a rough estimate, not a measured result; failed reads and initial setup take extra time"
-    ]
-  },
-  "tip": {
-    "text": "'read incomplete' tells you where to look. keep that line in the report."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "routines",
+    "at": "why didn’t i get a report on monday?",
+    "caption": "the routines panel sits beside the bot’s chat. the demo shows an inbox sweep and a routine for support email.",
+    "alt": "Dusk bot’s Routines panel beside a chat with Echo, showing an inbox sweep and a routine for new support email."
+  }
 }

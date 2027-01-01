@@ -1,0 +1,243 @@
+{
+  "path": "/guides/can-chatgpt-edit-photos",
+  "type": "guide",
+  "title": "Can ChatGPT edit photos? How to change one detail",
+  "nav": "editing photos in chatgpt",
+  "h1": "can chatgpt edit photos?",
+  "description": "Edit a photo in ChatGPT on your phone or computer. Remove a person, get a transparent background and learn which details can change by mistake.",
+  "keyword": "can chatgpt edit photos",
+  "keywords": [
+    "can chatgpt edit photos",
+    "chatgpt photo editor",
+    "how to edit photos with chatgpt",
+    "can chatgpt edit pictures",
+    "chatgpt remove background"
+  ],
+  "answer": "**yes. in supported countries, every chatgpt plan lets you upload a photo and say what to change.**[^1] even a background edit can change faces or small text.[^2] keep the original and save the edit separately. on enterprise and edu, access depends on your workspace permissions.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "images",
+    "photo-editing",
+    "prompts"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-image-limit",
+    "/guides/chatgpt-watermark",
+    "/guides/chatgpt-flyer",
+    "/guides/can-chatgpt-make-videos",
+    "/guides/can-chatgpt-analyze-videos"
+  ],
+  "art": {
+    "props": [
+      "s-palette",
+      "p-magnifier"
+    ],
+    "bubble": "keep the freckles"
+  },
+  "og_line": "change the background. keep the freckles.",
+  "table": {
+    "h": "which photo edits are worth trying in chatgpt?",
+    "intro": "**a passerby in front of a wall is a good candidate. a passerby covering someone’s face is a poor one.** chatgpt has to invent what the camera couldn’t see.[^3]",
+    "cols": [
+      "job",
+      "our verdict",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "remove a person",
+        "cells": [
+          "good against a simple background",
+          "look for a leftover shadow or reflection. inspect the ground where they stood."
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "replace or remove a background",
+        "cells": [
+          "good for a portrait or cutout",
+          "look closely at loose hair, clothing edges and any lettering."
+        ],
+        "src": [
+          2,
+          10
+        ]
+      },
+      {
+        "label": "change a colour",
+        "cells": [
+          "good for trying a new look",
+          "name the object and the shade. compare the surrounding colours with the original."
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "repair an old photo",
+        "cells": [
+          "try light repairs",
+          "reduce scratches and fading. treat a rebuilt face or added colour as a guess."
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "us passport photo",
+        "cells": [
+          "do not use it",
+          "the state department requires an unedited photo. fix the lighting or background and take it again."
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "evidence of damage or an event",
+        "cells": [
+          "do not use it",
+          "keep the camera original. a convincing repair can show something that was never there."
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "show a product’s exact condition",
+        "cells": [
+          "do not use it",
+          "use the original when a buyer needs to see the actual finish, label or scratches."
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i edit a photo with chatgpt on my computer or phone?",
+      "md": "**start in a regular chat with a copy of your photo.** keep the original on your device. if someone else appears in it, get their permission before uploading and editing it.[^5][^9]\n\n1. on the web, desktop, iphone or android, select **+** → **Add photos & files** in the message box. choose your photo. on a computer, you can also drag it into the box.[^1][^8]\n2. describe the edit and where it belongs. send the message. a complicated edit can take a few minutes.[^1]\n3. open the result. choose **Download** on the web or **Save** (the down arrow) on your phone. give the edited copy a different name.[^1]\n\nhere’s our example for a beach photo.\n\n```\nchange only the red stripes on the beach umbrella to yellow. keep the white stripes, the people, the shadows and the framing exactly as they are.\n```\n\nif you’d like to compare colours, ask for separate versions. you can then pick one and continue editing it in the same chat.[^4]"
+    },
+    {
+      "h": "how do i point to one spot, erase something or resize the photo?",
+      "md": "**use Comment on the web or Edit on your phone to point out the detail.** the phone app also has a brush for removing things without writing a prompt.[^1]\n\n**on the web**\n\n1. open the image in your chat or under **Images**. if the toolbar is missing, choose **Enter full view**.[^1]\n2. select **Comment**, click the spot and describe the change.[^1]\n3. choose **Add comment** or press **Enter**. add any other comments, then select **Send**.[^1]\n\n**on iphone or android**\n\nif you uploaded your own photo, ask chatgpt for one edit in the chat first. use **Edit** and **Remove** on the version it creates.[^1]\n\n1. open an image chatgpt created and tap **Edit**.[^1]\n2. tap the spot, describe the change and tap the checkmark to save your comment. tap **Send** when you’re ready.[^1]\n3. to erase something instead, tap **Remove**. adjust the brush size with the slider and paint over the object. undo any stray strokes before tapping **Send**.[^1]\n\nfor a square or wider picture, choose **Resize** on the web or phone. it changes the aspect ratio. openai doesn’t say you can enter exact pixel dimensions there.[^1]"
+    },
+    {
+      "h": "how do i stop chatgpt from changing my face?",
+      "md": "**name the features you want to keep, then compare the result with the original.** even a comment on the background can lead to changes outside the spot you picked.[^1][^2]\n\nuse this pattern for each edit. replace the words in brackets.[^9]\n\n```\nchange only [what and where] to [the result you want]. keep [the details that matter] exactly as they are in the original photo.\n```\n\nfor a portrait, try our version.\n\n```\nchange only the wall behind me to pale grey. keep my face, expression, freckles, hairline, glasses and shirt exactly as they are. keep the original light and crop.\n```\n\nif the smile changes, go back to the original and ask for the wall edit alone. zoom in on the eyes and mouth. read any lettering on clothing or signs, too.[^2][^9]\n\nfor an old family photo, ask for scratches to be softened and the original grain to stay. if part of a face is missing, ask chatgpt to leave that area alone. a reconstruction can’t tell you exactly what the person looked like.[^5]"
+    },
+    {
+      "h": "can chatgpt remove the background and make it transparent?",
+      "md": "**yes. ask for a transparent png and name everything that should stay in the cutout.** transparent output depends on the image tool available to you.[^1][^10]\n\nour example keeps the hole in a mug handle clear.\n\n```\nremove the background and return a png with a transparent background. keep the mug and its handle exactly as they are. make the space inside the handle transparent too. remove the shadow on the table.\n```\n\nplace the downloaded png over a bright colour in your design. you should see that colour around the mug and through the handle. if you still see white or a fixed pattern of squares, the background isn’t transparent.[^10]\n\nkeep the png when you add it to a [flyer](/guides/chatgpt-flyer). saving it as a jpeg loses the transparency.[^10]"
+    },
+    {
+      "h": "how many photos can i edit on my chatgpt plan?",
+      "md": "**openai doesn’t give a fixed daily photo edit count for each plan.** as of 29 december 2026, free has limited image creation and go includes more.[^1][^11]\n\n- **plus** has shared usage with codex rolling out. once it applies to your account, generating an image uses that allowance.[^1]\n- **pro** and eligible self-serve **business** workspaces share usage with codex. this covers standard and premium business seats, even when you start on **Instant**.[^1]\n- **enterprise and edu** access depends on your workspace. ask your admin if you can’t create images.[^1]\n\non a shared allowance, open **Settings** → **Usage** for the percentage left and reset times. that percentage won’t tell you how many edits you have left.[^1]\n\nif you reach a limit, wait until the time chatgpt shows. if there’s no time, try again later. see [chatgpt image limits by plan](/guides/chatgpt-image-limit) for more detail.[^1]"
+    },
+    {
+      "h": "does chatgpt leave a watermark on edited photos?",
+      "md": "**images chatgpt generates carry two invisible signs of where they came from.** openai says coverage can vary by model, file type and how you export the image.[^12]\n\n- **c2pa content credentials** are information in the file. they can record which tool processed it and when.[^12]\n- **synthid** is an invisible watermark inside the picture itself.[^12]\n\nopenai’s verification tool at `openai.com/verify` can look for both. a match means an openai tool likely processed the picture. it can’t tell you whether someone changed the wall or generated the whole room.[^12]\n\nuse the original download for verification. a screenshot or a copy converted to jpeg can lose the content credentials, even if the synthid watermark remains.[^12]\n\nthe signals don’t include your name or prompt. a result with no match doesn’t prove the photo is untouched, either. read more about [chatgpt watermarks](/guides/chatgpt-watermark).[^12]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why won’t chatgpt upload my photo?",
+      "a": "use a png, jpeg or non-animated gif of up to 20 mb per image. if several photos won’t upload together, try a single smaller file. openai says the number you can attach depends partly on file size and the length of your message.[^8]"
+    },
+    {
+      "q": "will openai use my photos to train chatgpt?",
+      "a": "on personal free, plus and pro workspaces, sharing for training is on by default. before uploading, open **Settings** → **Data controls** and turn off **Improve the model for everyone**. openai doesn’t name go’s default in that guide. business, enterprise and edu content stays out of training by default.[^8][^13]"
+    },
+    {
+      "q": "where can i find a photo i edited earlier?",
+      "a": "open **Images** on the web or phone. look under **Explore** if it’s missing from the sidebar. on iphone, scroll down to **My images** if you see **Trending** and **Templates**. deleting the original chat also removes its generated pictures from **Images**. separate copies in **Library** or **Space** stay there.[^1]"
+    },
+    {
+      "q": "can i use the same reference photo in another chat?",
+      "a": "yes, if your account offers saved reference photos and memory is on. in a regular chat, upload the photo and ask chatgpt to save it as a reference. in another chat, type `@` followed by the start of its name and select it. you can’t save references in **Temporary Chat**.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on creating, editing and saving images in chatgpt",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on background edits and changes to faces and lettering",
+      "url": "https://chatgpt.com/ask/images/change-an-image-background/937636170257/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on removing objects and reconstructing hidden areas",
+      "url": "https://chatgpt.com/ask/images/remove-an-object-from-a-photo/439156832781/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on editing photo colours, lighting and individual details",
+      "url": "https://chatgpt.com/ask/images/edit-a-photo/292877613501/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on restoring old photographs and preserving originals",
+      "url": "https://chatgpt.com/ask/images/restore-an-old-photo/104874858103/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us state department passport photo requirements",
+      "url": "https://travel.state.gov/en/passports/apply/help/photos.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us state department photo requirements for online passport renewal",
+      "url": "https://travel.state.gov/en/passports/renew-replace/online/upload-digital-photo.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on photo uploads, file types and size limits",
+      "url": "https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on image editing prompts and permission to use a likeness",
+      "url": "https://learn.chatgpt.com/docs/image-generation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on creating and inspecting transparent png cutouts",
+      "url": "https://chatgpt.com/ask/images/extract-png-from-an-image/110341444462/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s comparison of image creation across chatgpt plans",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on c2pa credentials, synthid and verification results",
+      "url": "https://help.openai.com/en/articles/8912793-provenance-signals-in-content-processed-by-openai-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on training preferences and chatgpt data controls",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

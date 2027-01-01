@@ -347,11 +347,12 @@ if (argv[0] === "--version") {
 }
 
 if (argv[0] === "--help") {
+  // FAKE_CLAUDE_MODEL_FALLBACK=1 lists --fallback-model.
   // FAKE_CLAUDE_AUTOCOMPACT=0, or a version below 2.1.122, leaves --autocompact out of --help.
   const [maj = 0, min = 0, pat = 0] = (process.env.FAKE_CLAUDE_VERSION ?? "2.1.232").split(".").map(Number);
   const has = process.env.FAKE_CLAUDE_AUTOCOMPACT !== "0" && (maj > 2 || (maj === 2 && (min > 1 || (min === 1 && pat >= 122))));
   process.stdout.write(
-    `Usage: claude [options]\n\nOptions:\n  --model <model>  Model\n${has ? "  --autocompact <tokens>  Compaction window\n" : ""}  -h, --help  Display help\n`,
+    `Usage: claude [options]\n\nOptions:\n  --model <model>  Model\n${has ? "  --autocompact <tokens>  Compaction window\n" : ""}${process.env.FAKE_CLAUDE_MODEL_FALLBACK === "1" ? "  --fallback-model <model>  Fallback\n" : ""}  -h, --help  Display help\n`,
   );
   process.exit(0);
 }
@@ -1447,6 +1448,11 @@ process.stdin.on("data", (c) => {
       continue;
     }
     if ((prompt as { type?: unknown } | null)?.type === "control_request") {
+      const asked = prompt as { request_id?: string; request?: { subtype?: unknown } };
+      if (asked.request?.subtype === "initialize") {
+        out({ type: "control_response", response: { subtype: "success", request_id: asked.request_id, response: { models: [{ value: "opus", resolvedModel: "claude-opus-5-6" }] } } });
+        continue;
+      }
       const request = prompt as { request_id?: unknown };
       if (process.env.FAKE_CLAUDE_CONTROL_LOG) appendFileSync(process.env.FAKE_CLAUDE_CONTROL_LOG, `${line}\n`);
       out({ type: "control_response", response: { subtype: "success", request_id: request.request_id } });

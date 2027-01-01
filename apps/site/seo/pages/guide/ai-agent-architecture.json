@@ -1,0 +1,279 @@
+{
+  "path": "/guides/ai-agent-architecture",
+  "type": "guide",
+  "title": "AI agent architecture diagram and a step-by-step example",
+  "nav": "ai agent architecture",
+  "h1": "what does ai agent architecture look like?",
+  "description": "Follow a draft email through an AI agent loop. Find the code behind each part in OpenClaw and Hermes Agent, and see where to block a send.",
+  "keyword": "ai agent architecture",
+  "keywords": [
+    "ai agent architecture diagram",
+    "agentic ai architecture",
+    "agent architecture",
+    "components of an ai agent",
+    "ai agent architecture patterns"
+  ],
+  "tags": [
+    "ai agents",
+    "agent architecture",
+    "agent memory",
+    "tool use",
+    "guardrails"
+  ],
+  "related": [
+    "/guides/how-to-build-an-ai-agent",
+    "/guides/ai-agent-orchestration",
+    "/guides/openclaw-architecture",
+    "/glossary/agent-memory",
+    "/glossary/human-in-the-loop"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-plug",
+      "p-shield"
+    ],
+    "bubble": "who can hit send?"
+  },
+  "og_line": "the model asks. the runtime decides.",
+  "answer": "ai agent architecture connects a model to tools, working state and optional long-term memory in a loop.[^1][^3] the runtime applies guardrails to each proposed action, calls permitted tools and returns their results until the model answers or a limit stops the run.[^2][^6]",
+  "table": {
+    "h": "where do the parts of an ai agent live?",
+    "intro": "as of 29 december 2026, these files and folders show how openclaw’s built-in runtime and hermes agent divide the work.[^4][^5] the last column gives examples of what could go wrong in your own app.",
+    "cols": [
+      "part",
+      "openclaw",
+      "hermes agent",
+      "what could go wrong?"
+    ],
+    "rows": [
+      {
+        "label": "runtime setup",
+        "cells": [
+          "`src/agents/runtime/`",
+          "`agent/agent_init.py`",
+          "the draft tool never loads"
+        ],
+        "src": [
+          4,
+          6
+        ]
+      },
+      {
+        "label": "instructions",
+        "cells": [
+          "workspace `AGENTS.md`",
+          "`agent/prompt_builder.py`",
+          "the model treats newest as approved"
+        ],
+        "src": [
+          7,
+          6
+        ]
+      },
+      {
+        "label": "model connection",
+        "cells": [
+          "`src/llm/`",
+          "`hermes_cli/runtime_provider.py`",
+          "the wrong provider gets the prompt"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "agent loop",
+        "cells": [
+          "`packages/agent-core/`",
+          "`agent/conversation_loop.py`",
+          "the same search runs again and again"
+        ],
+        "src": [
+          4,
+          6
+        ]
+      },
+      {
+        "label": "tools",
+        "cells": [
+          "`src/agents/agent-tools*.ts`",
+          "`tools/registry.py`",
+          "the file tool omits revision ids"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "session state",
+        "cells": [
+          "`src/agents/sessions/`",
+          "`persistence/sqlite/`",
+          "a restart loses the draft id"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "long-term memory",
+        "cells": [
+          "workspace `USER.md`",
+          "`~/.hermes/memories/USER.md`",
+          "the next job forgets your preferences"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "guardrails",
+        "cells": [
+          "`tools.deny` in `openclaw.json`",
+          "`approval/gate.py` for risky commands",
+          "a draft job can send mail"
+        ],
+        "src": [
+          9,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i draw an ai agent architecture diagram?",
+      "md": "**draw the arrow from the tool back to the loop.** that result tells the model what to do next.[^1][^6]\n\n```text\n          request + instructions\n                    |\n+-- runtime loop ---v--------------------+\n| memory ------> run state <-----------+ |\n|                   |                  | |\n| stop <--- no -- budget left?         | |\n|                   | yes              | |\n| reply <------- model call            | |\n|                   | proposed action  | |\n| deny or ask <- guardrails            | |\n|                   | allow            | |\n|                tool call             | |\n|                   |                  | |\n|                   +-- result/error --+ |\n+----------------------------------------+\n```\n\nthe runtime is the code that runs the loop. it builds the model’s input from the instructions, current state and relevant memory. the model can reply or request a tool call.[^5][^6]\n\nlabel the return arrow with what the tool can prove. for an email draft, that might be a draft id. wait for that id before reporting success.[^10]"
+    },
+    {
+      "h": "what happens when i ask an agent to draft an email?",
+      "md": "**in this example, the agent has to find the approved cover, even if a newer filename says `final`.**\n\n**example request**\n\n```text\ndraft a reply to the printer about the spring catalogue.\nattach the latest approved cover. leave it unsent.\n```\n\n1. **the runtime** records the printer’s thread id. it gives the run access to the files, approval records and a draft tool. the tool has no permission to send.\n2. **memory** holds your preference for putting the job name in the subject line.\n3. **the model** asks the file tool to list covers. the newest is `cover-final.pdf`.\n4. **the loop** returns the list to the model. it lacks approval dates, so the model requests the approval log. the latest approval names an older file, `cover-blue.pdf`.\n5. **a guardrail** compares the proposed attachment’s revision id with the approved id. a mismatch stops the write.\n6. **the runtime** records a request key before calling `save_draft`. the mail service returns a draft id. the runtime saves it in the run state and shows you the draft with `cover-blue.pdf` attached."
+    },
+    {
+      "h": "which ai agent architecture pattern should i use?",
+      "md": "**start with a single loop when the next step depends on the last tool result.** the missing approval date tells the model what to look up next.[^1] if it keeps choosing the wrong tool, clarify the tool names and inputs before splitting the job.[^2]\n\n- add a **router** when you can reliably tell requests apart up front. a print quote needs pricing tools. a proof correction needs artwork tools.[^1]\n- use a **planner and workers** when you discover the subtasks as you go. the planner can read a print order, assign each language edition to a worker and combine their findings.[^1][^2]\n- add a **reviewer loop** when specific feedback can improve another draft. ask which of the printer’s questions the reply missed, then revise it. use code for an exact file id match.[^1]\n\nsee [agent orchestration](/guides/ai-agent-orchestration) for how to pass work between roles."
+    },
+    {
+      "h": "what belongs in state and what belongs in memory?",
+      "md": "**keep progress with the request. save a preference only if it should carry over to another job.**[^3]\n\n- **for a read you can repeat**, start with an object in ram. keep the thread id, candidate files and latest tool result. a restart loses that state.[^3]\n- **to resume after a crash**, save a checkpoint on disk before the write. record the request key and mark the draft `pending`. add the draft id when the mail service confirms it.[^3][^11]\n- **for future jobs**, an editable note can hold your subject line format. both openclaw and hermes agent use `USER.md` for preferences.[^7][^8]\n\nkeep the subject format in [long-term memory](/glossary/agent-memory). fetch the latest approval each time."
+    },
+    {
+      "h": "where should i put guardrails and limits?",
+      "md": "**enforce limits in the runtime and permissions in the tool itself.** instructions alone leave the decision to the model.[^2][^10]\n\nbefore each step, compare elapsed time and tool calls with the run budget. count retries too. give each call its own timeout.[^2][^10]\n\nat the tool, validate the arguments and the caller’s right to use that mailbox. give the draft tool credentials that cannot send. if sending becomes part of the job, show the recipient and attachment for approval first.[^2][^10]\n\nin openclaw, the tools section of `AGENTS.md` gives guidance.[^7] `tools.deny` blocks tools by name. if you block the file editor alone, shell commands can still change files.[^9]"
+    },
+    {
+      "h": "what if the tool times out after saving the draft?",
+      "md": "**treat the save as unconfirmed.** a lost reply can leave a real draft in the mailbox. repeating the write could create a duplicate.[^10]\n\nif the service supports idempotency keys, reuse the original key with the same request within its retry window. that tells the service to treat it as the same save.[^11]\n\notherwise, look for the draft in the original thread. if you can’t tell which draft belongs to the request, stop and ask before retrying.[^11]\n\nin [openclaw’s agent loop](/guides/openclaw-architecture), an `agent.wait` timeout ends the wait. the run continues. wait again with the same `runId` to learn how it ended.[^12]"
+    }
+  ],
+  "checklist": {
+    "h": "what should i ask at an agent design review?",
+    "items": [
+      "which decision needs a model, and which rule can code enforce?",
+      "what tool result proves the job finished?",
+      "what happens if the newest file lacks approval?",
+      "can a different tool still send the message?",
+      "which limit stops repeated calls, including retries?",
+      "after a crash, can we tell a pending save from a confirmed one?",
+      "what can the next request read, and whose memory is it?"
+    ]
+  },
+  "faq": [
+    {
+      "q": "when is a fixed workflow enough?",
+      "a": "use a fixed workflow if you know the steps in advance. if every print order includes an approved file id and a template, code can fill the draft directly. an agent earns its place when the evidence changes what to do next.[^1]"
+    },
+    {
+      "q": "where does rag fit in an ai agent diagram?",
+      "a": "draw retrieval as a tool if the model decides when to search. for retrieval-augmented generation (rag) that always starts with a search, put retrieval before the model call. either way, the matching passages go into the model’s input.[^13]"
+    },
+    {
+      "q": "do i need a framework to build an ai agent?",
+      "a": "no. you can call the model directly and write the loop yourself. a framework can handle tool calls, though it can also make the underlying prompts harder to inspect.[^1] the [first agent guide](/guides/how-to-build-an-ai-agent) walks through a build."
+    },
+    {
+      "q": "how do i tell whether the model or the tool picked the wrong file?",
+      "a": "compare the approved revision id with the id in the tool call and the one on the draft. if the call had the right id and the draft has another, inspect the attachment tool. log those ids so you can follow the request later.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on building effective agents, routing, workers and reviewer loops",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s practical guide to building agents, stopping rules and guardrails",
+      "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langgraph on saving thread state and memory across conversations",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw’s source guide to the built-in agent runtime and its folders",
+      "url": "https://github.com/openclaw/openclaw/blob/main/contributing/agent-runtime-architecture.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes agent’s architecture and source directory map",
+      "url": "https://hermesagent.com/docs/developer-guide/architecture",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes agent on the conversation loop, tool execution and command approvals",
+      "url": "https://hermesagent.com/docs/developer-guide/agent-loop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on workspace instructions, preferences and configuration files",
+      "url": "https://docs.openclaw.ai/concepts/agent-workspace",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes agent on persistent memory files and user preferences",
+      "url": "https://hermesagent.com/docs/user-guide/features/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on tool policy and what blocking a file editor leaves open",
+      "url": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol on tool calls, lost replies, permissions and timeouts",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "amazon on preventing duplicate writes with idempotent requests",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on the agent loop and what happens when a wait times out",
+      "url": "https://docs.openclaw.ai/concepts/agent-loop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langchain on retrieval before generation and retrieval as an agent tool",
+      "url": "https://docs.langchain.com/oss/python/deepagents/retrieval",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

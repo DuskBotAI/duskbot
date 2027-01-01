@@ -27,8 +27,7 @@
   ],
   "related": [
     "/integrations/google-sheets",
-    "/integrations/google-sheets/get-spreadsheet-info",
-    "/integrations/google-sheets/copy-sheet-to-another-spreadsheet"
+    "/integrations/google-sheets/get-spreadsheet-info"
   ],
   "art": {
     "logo": "sheets",

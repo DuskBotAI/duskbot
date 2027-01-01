@@ -1,0 +1,224 @@
+{
+  "path": "/guides/claude-code-tui",
+  "type": "guide",
+  "title": "Claude Code TUI: fullscreen vs classic and how to switch",
+  "nav": "claude code tui",
+  "h1": "how do i switch the claude code tui to fullscreen?",
+  "description": "Use /tui to stop Claude Code flickering or switch back to classic. Get terminal search and copying back, adjust scrolling and save a transcript.",
+  "keyword": "claude code tui",
+  "keywords": [
+    "claude code /tui",
+    "claude code fullscreen",
+    "claude code flickering",
+    "claude code no flicker"
+  ],
+  "tags": [
+    "claude code",
+    "terminal",
+    "tmux"
+  ],
+  "related": [
+    "/guides/best-terminal-for-claude-code",
+    "/guides/claude-code-tmux",
+    "/guides/claude-code-slow",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-computer",
+      "p-magnifier"
+    ],
+    "bubble": "where did search go?"
+  },
+  "og_line": "stop the flicker. keep terminal search.",
+  "answer": "the claude code tui is the text interface you already use in your terminal.[^2] at the claude code prompt, type `/tui fullscreen` to reduce flicker or `/tui default` to return to classic.[^commands.claude-code-tui.fullscreen][^commands.claude-code-tui.classic] type `/tui` alone to see which one you’re using.[^commands.claude-code-tui.active_renderer] classic keeps your terminal’s usual search and copy controls.[^1]",
+  "table": {
+    "h": "should i use classic or fullscreen in claude code?",
+    "intro": "pick fullscreen if the screen flashes or jumps while claude works. pick classic if you regularly search old output with your terminal.[^5] fullscreen uses a separate screen inside the same terminal window. anthropic still calls it a research preview.[^1]\n\nthe differences below apply to interactive terminal sessions, as of 29 december 2026.",
+    "cols": [
+      "what you need",
+      "classic",
+      "fullscreen"
+    ],
+    "rows": [
+      {
+        "label": "switch to it",
+        "cells": [
+          "`/tui default`",
+          "`/tui fullscreen`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "keep the prompt in place",
+        "cells": [
+          "the prompt moves as output arrives",
+          "the prompt stays at the bottom"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "read earlier messages",
+        "cells": [
+          "scroll through your terminal’s history",
+          "use the wheel or [[PgUp]] and [[PgDn]] inside claude code"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "find an error message",
+        "cells": [
+          "use terminal search, such as [[Cmd+F]] on mac",
+          "press [[Ctrl+O]] then [[/]]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "copy a line",
+        "cells": [
+          "select it with your terminal’s usual controls",
+          "drag to select it. claude code copies on release by default"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "use tmux copy mode",
+        "cells": [
+          "the conversation already sits in terminal history",
+          "press [[Ctrl+O]] then [[Left Bracket]] to put it there temporarily"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "show only the latest request and result",
+        "cells": [
+          "the terminal’s `/focus` command needs fullscreen",
+          "run `/focus` for the prompt, a line about tool calls and the reply"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "use iterm2’s tmux integration",
+        "cells": [
+          "use this mode with `tmux -CC`",
+          "avoid it here. double-clicking can corrupt the terminal display"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i switch back and forth without losing the conversation?",
+      "md": "**run `/tui` inside claude code to see which renderer draws your screen.** anthropic added the command and the `tui` setting in v2.1.110.[^commands.claude-code-tui.tui_added]\n\n```text\n/tui\n```\n\nif you’re on a version older than v2.1.234, [update claude code](/guides/update-claude-code) before switching. those versions could restart without restrictions from `--system-prompt`, a `--tools` allowlist, `--setting-sources` or `--permission-prompt-tool`. they could also drop session-only deny or ask rules.[^7]\n\nto switch to fullscreen, enter this at the same prompt.[^commands.claude-code-tui.fullscreen]\n\n```text\n/tui fullscreen\n```\n\nclaude code saves your choice and reopens the conversation where you left it. it keeps your model, effort level and permission mode. if you rewound the conversation, it opens at the point you rewound to.[^1]\n\nto get the old screen back, type this inside claude code.[^commands.claude-code-tui.classic]\n\n```text\n/tui default\n```\n\npress [[Esc]] to skip the optional feedback question.[^1] from v2.1.327, `/tui classic` works too.[^commands.claude-code-tui.classic_alias]"
+    },
+    {
+      "h": "how do i search or save the conversation in fullscreen?",
+      "md": "**press [[Ctrl+O]] then [[/]] to search the conversation.** your terminal’s search misses it because fullscreen keeps the text outside the terminal’s usual history, called scrollback.[^1]\n\nsuppose you want the first mention of `ECONNREFUSED`. type that into the search bar and press [[Enter]]. use [[n]] for the next match or [[Shift+N]] for the previous one. press [[Ctrl+O]] to return to your prompt.[^1]\n\nfor a copy outside claude code, choose how long you need it.\n\n- **until you finish reading.** press [[Ctrl+O]] then the left bracket key [[Left Bracket]]. claude code puts the conversation into terminal scrollback and expands all tool output. use [[Cmd+F]] or tmux copy mode. [[Esc]] or [[q]] returns you to fullscreen.[^1]\n- **in your editor.** press [[Ctrl+O]] then [[v]]. claude code opens a temporary file in `$VISUAL` or `$EDITOR`.[^commands.claude-code-tui.editor]\n- **as a file to keep.** use a new filename. before v2.1.327, an export could overwrite an existing file without asking.[^6]\n\nat the claude code prompt, save a plain-text copy with a name of your choice.[^commands.claude-code-tui.export_file]\n\n```text\n/export login-debug.txt\n```\n\nfrom v2.1.327, claude code refuses an existing filename. leave the name out to choose between the clipboard and a file.[^8]"
+    },
+    {
+      "h": "how do i scroll up while claude keeps working?",
+      "md": "**scroll up once and fullscreen pauses automatic scrolling.** new output won’t pull you away from the line you’re reading.[^1]\n\n[[PgUp]] and [[PgDn]] move half a screen. [[Ctrl+Home]] takes you to the beginning. press [[Ctrl+End]] or click `Jump to bottom` to follow new replies again.[^1]\n\non a macbook, use [[Fn+↑]] and [[Fn+↓]] to page through the conversation. the shortcut for jumping to the bottom doesn’t reach claude code on a mac keyboard. click the button instead.[^1]\n\nto keep your place even after sending a prompt, open `/config` → `Auto-scroll` → `Off` inside claude code.[^1]\n\nif the wheel moves too little or too far, type this at the claude code prompt. the command arrived in v2.1.139.[^6]\n\n```text\n/scroll-speed\n```\n\nscroll with the dialog open. use [[←]] and [[→]] to adjust the distance, [[r]] to reset it and [[Enter]] to save. the jetbrains terminal handles scrolling separately and doesn’t offer this command.[^1][^2]"
+    },
+    {
+      "h": "how do i get normal text selection back?",
+      "md": "**for one selection, hold your terminal’s selection key while you drag.** you can keep fullscreen and still use the mouse wheel afterward.[^1]\n\n- **mac terminal.** hold [[Fn]].\n- **iterm2.** hold [[Option]].\n- **vs code and cursor (now grok build).**[^agents.cursor.what_it_is] hold [[Shift]]. on mac, use [[Option]] if you enabled `terminal.integrated.macOptionClickForcesSelection`.[^1]\n\nif dragging replaces something you wanted to keep on the clipboard, open `/config` → `Copy on select` → `Off`. press [[Ctrl+Shift+C]] when you want to copy. [[Ctrl+C]] also copies while a selection is active.[^1]\n\nfor native selection every time, launch claude code from bash or zsh with mouse tracking off.[^commands.claude-code-tui.native_selection]\n\n```sh\nCLAUDE_CODE_NO_FLICKER=1 CLAUDE_CODE_DISABLE_MOUSE=1 claude\n```\n\nyou keep keyboard scrolling. you lose wheel scrolling and clicks inside claude code, including clicks to expand tool output.[^1]\n\nwant the wheel but no accidental clicks? from v2.1.195, use this in bash or zsh instead.[^4]\n\n```sh\nCLAUDE_CODE_NO_FLICKER=1 CLAUDE_CODE_DISABLE_MOUSE_CLICKS=1 claude\n```\n\nyou still need the selection key when dragging. if you set both mouse variables, `CLAUDE_CODE_DISABLE_MOUSE` wins.[^4]"
+    },
+    {
+      "h": "why does claude code keep starting in the wrong mode?",
+      "md": "**look for an environment variable that overrides your saved `tui` setting.** the slash commands write `\"tui\": \"fullscreen\"` or `\"tui\": \"default\"` for you.[^3] the [claude code settings guide](/guides/claude-code-settings) explains which settings file to open.\n\nto use fullscreen for one launch, run this in bash or zsh. claude code added the variable in v2.1.89.[^6]\n\n```sh\nCLAUDE_CODE_NO_FLICKER=1 claude\n```\n\nto force classic for one launch, use this in the same shell. it works from v2.1.132.[^6]\n\n```sh\nCLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1 claude\n```\n\n`CLAUDE_CODE_NO_FLICKER=0` also selects classic.[^1] if you set both variables, disabling the alternate screen takes priority.[^commands.claude-code-tui.force_classic]\n\nthere are two exceptions worth knowing. screen reader mode keeps ordinary sessions in classic. background sessions you open through agent view or `claude attach` always use fullscreen, even in screen reader mode.[^1]"
+    },
+    {
+      "h": "what if claude code still flickers or leaves old text on screen?",
+      "md": "**if fragments of old replies stay on screen, press [[Ctrl+L]] on v2.1.280 or later.** claude code redraws the screen and keeps your unfinished prompt. versions v2.1.260 through v2.1.279 cleared the fullscreen display instead.[^1]\n\n- **windows terminal.** if old text keeps coming back, make claude code redraw every cell. run the two lines below in powershell before starting an interactive session.[^4][^1]\n\n```powershell\n$env:CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT = \"1\"\nclaude\n```\n\n- **iterm2.** if [[PgUp]] works but the wheel does nothing, open `Settings` → `Profiles` → `Terminal` → `Enable mouse reporting`. turn it on for the profile you use.[^1]\n- **tmux.** versions through 3.6 lack synchronized output. if redraws still flash, open claude code in a tab outside tmux. regular tmux works in iterm2, while `tmux -CC` needs classic.[^1] see [claude code in tmux](/guides/claude-code-tmux) for reconnecting over ssh.\n\nif you’re choosing a [terminal for claude code](/guides/best-terminal-for-claude-code), pay attention to how you search and copy. if the screen stays steady but replies take a long time, see [why claude code is slow](/guides/claude-code-slow)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does claude code say it cannot switch renderers in this session?",
+      "a": "claude code refuses to restart if it can’t carry over a restriction, such as a `--tools` allowlist or a session-only deny or ask rule. it saves nothing. keep that session open and set your preference in a separate session without those restrictions.[^7]\n\nsession-only allow rules don’t block a restart. claude code drops them and asks again.[^7]\n\nif the message mentions work running in the background, wait for that work to finish before switching.[^7]"
+    },
+    {
+      "q": "why did fullscreen turn itself off after a crash?",
+      "a": "from v2.1.236, claude code starts in classic after a failed fullscreen launch. after one failure, it tries fullscreen again on the following launch. after two, it stays in classic until you update or run `/tui fullscreen`.[^1]\n\ntype `/tui` inside claude code. the `Current renderer` line tells you if a failed start explains the switch.[^1]"
+    },
+    {
+      "q": "can i hide tool output without switching back to classic?",
+      "a": "yes. type `/focus` at the fullscreen prompt. claude code shows your last request, a line summarizing tool calls and edit counts, and the final reply. it remembers the choice across terminal sessions. type `/focus` again to turn it off.[^2]"
+    },
+    {
+      "q": "why does copying work locally but fail over ssh?",
+      "a": "over ssh, claude code uses a terminal feature called `OSC 52` to reach your clipboard. iterm2 blocks it by default.[^1]\n\nfor a single copy, hold [[Option]] while dragging in iterm2. if you want terminal applications to access your clipboard, turn on `Settings` → `General` → `Selection` → `Applications in terminal may access clipboard`.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code fullscreen rendering, scrolling and copying",
+      "url": "https://code.claude.com/docs/en/fullscreen",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and aliases",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code terminal renderer settings",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code environment variables for display and mouse controls",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code terminal configuration and flicker fixes",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog and command versions",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "why claude code refuses to switch renderers",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "saving a claude code conversation as plain text",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

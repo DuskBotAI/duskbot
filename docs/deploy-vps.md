@@ -295,6 +295,14 @@ If both are set, `TZ` wins and the app's zone is ignored.
   `duskbot update` installs it now (verified against the signed release).
 - **Path B:** `cd duskbot/deploy && docker compose pull dusk && docker compose up -d`.
 
+**Claude Code on the server** updates from Settings → Models → Claude → **Update Claude**. By hand, run it as the account dusk bot runs as and in the folder its copy lives in; for path C above:
+
+```sh
+sudo -u maus -H npm install --global --prefix /home/maus/.local @anthropic-ai/claude-code@latest
+```
+
+A plain `claude update` installs into npm's default folder instead, so it fails there without `sudo`, or updates a copy the bots do not run.
+
 Routines and queued work survive a restart. A teammate turn running at that moment runs again once at the next start, told to check what it already did, and the bot that asked for it is told. A person's own turn and a running routine are not run again: the conversation says it was interrupted. Update between runs where you can.
 
 ## Back up

@@ -1,0 +1,185 @@
+{
+  "path": "/ai-plans/gemini",
+  "type": "plan-price",
+  "vendor": "gemini",
+  "title": "Gemini pricing for Free, Google AI Plus, Pro and Ultra",
+  "nav": "gemini pricing",
+  "h1": "how much does gemini cost per month?",
+  "description": "US Gemini prices start at {{gemini.free.month}} a month. Google AI Plus costs {{gemini.plus.month}}, Pro {{gemini.pro.month}} and Ultra {{gemini.ultra_5x.month}} or {{gemini.ultra_20x.month}}. Compare chat limits, storage and API rates.",
+  "keyword": "gemini pricing",
+  "keywords": [
+    "gemini pricing",
+    "google ai pro price",
+    "google ai ultra price",
+    "gemini advanced price",
+    "google ai plus"
+  ],
+  "answer": "in the us, gemini costs {{gemini.free.month}} a month with a google account. google ai plus costs {{gemini.plus.month}} a month, pro {{gemini.pro.month}} and ultra {{gemini.ultra_5x.month}} or {{gemini.ultra_20x.month}}.[^google-plans] move to plus if you keep hitting the free plan's chat limit. choose pro if you need gemini neon or {{gemini.pro.storage_tb}} tb of storage.[^google-plans]",
+  "tags": [
+    "gemini",
+    "google",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini-limits",
+    "/ai-plans/antigravity",
+    "/ai-plans/best-ai-subscription",
+    "/guides/gemini-scheduled-actions"
+  ],
+  "art": {
+    "label": "Gemini",
+    "props": [
+      "s-coins",
+      "s-signpost"
+    ],
+    "bubble": "plus beats pro per dollar"
+  },
+  "og_line": "when to pay for more than plus.",
+  "sections": [
+    {
+      "h": "what does gemini's free plan include?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "gemini.free",
+          "gemini.plus",
+          "gemini.pro",
+          "gemini.ultra_5x",
+          "gemini.ultra_20x"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**gemini's free plan includes chat, image generation and deep research.** google can restrict deep research on free accounts when demand is high.[^google-plans][^gemini-limits]\n\nplus gives you {{gemini.plus.usage}} and pro gives you {{gemini.pro.usage_x}}x. google doesn't promise a fixed number of messages. a long chat about a spreadsheet uses more of your allowance than asking for an email subject line.[^gemini-limits]"
+    },
+    {
+      "h": "which google ai plan gives the most usage per dollar?",
+      "show": {
+        "t": "value",
+        "plans": [
+          "gemini.plus",
+          "gemini.pro",
+          "gemini.ultra_5x",
+          "gemini.ultra_20x"
+        ]
+      },
+      "md": "**google ai plus and ultra {{gemini.ultra_20x.usage_x}}x give about twice as much gemini usage per dollar as pro.** ultra {{gemini.ultra_5x.usage_x}}x works out about the same as pro.[^google-plans][^gemini-limits]\n\ngoogle measures ultra's limits against pro. the table uses plus at {{gemini.plus.month}} a month as the baseline for every plan. it counts gemini app usage alone, so storage and coding benefits don't affect the result."
+    },
+    {
+      "h": "what does google ai pro add over plus?",
+      "md": "**google ai pro adds gemini neon for {{diff gemini.pro.month gemini.plus.month}} more a month than plus.** pro includes {{gemini.pro.storage_tb}} tb of storage in total across drive, gmail and photos.[^google-plans] if you already pay for storage, subtract the bill you'd replace from the cost of pro.\n\n**youtube premium lite** comes with paid pro for one person. if you already pay for youtube premium or lite, [google keeps that subscription active](https://support.google.com/accounts/answer/16476811?hl=en). the bundled lite plan won't start until the separate subscription ends.[^google-plans]\n\n**[google antigravity](/ai-plans/antigravity)** has the same weekly coding quota on free and plus. both include gemini helium and hydrogen. paid pro adds neon and carbon, more frequent resets and a higher weekly limit.[^antigravity-plans]"
+    },
+    {
+      "h": "do i have to pay more if i hit my gemini limit?",
+      "md": "**no. on a paid plan, you can continue the same chat with flash-lite.** buying extra ai credits is optional on pro and ultra. plus subscribers can't buy them.[^gemini-limits]\n\non the web, open **settings** at the bottom left of gemini. select **usage limits** to see your [reset time](/ai-plans/gemini-limits).[^gemini-limits]\n\n{{quote gemini.facts.windows}}\n\nsay you use up your weekly allowance researching suppliers on tuesday. even if the reset is on friday, you can ask flash-lite to compare the quotes on tuesday afternoon."
+    },
+    {
+      "h": "how much does gemini team cost per person?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "gemini.team",
+          "gemini.team_premium"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "seats",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**gemini team standard costs {{gemini.team.month}} per person each month or {{yearly gemini.team}} a year.** google advertises the annual plan as {{gemini.team.year_month}} a month. for a six-month project, paying monthly costs {{times gemini.team.month 6}} per person.[^google-plans]\n\n[claude team](/ai-plans/claude-team-and-enterprise) and [chatgpt business](/ai-plans/chatgpt) match gemini's standard and premium seat prices on both billing schedules.[^claude-pricing][^chatgpt-business]"
+    },
+    {
+      "h": "can i still use my google ai plan in gemini cli?",
+      "show": {
+        "t": "changes",
+        "vendors": [
+          "gemini"
+        ]
+      },
+      "md": "**no. use antigravity cli (`agy`) for a personal google account.** google moved free individual access there along with pro and ultra.[^gemini-cli]"
+    },
+    {
+      "h": "how much does the gemini api cost?",
+      "md": "**our example question costs {{job gemini-helium question}} on gemini helium at standard api rates.** it uses 3,000 uncached input tokens and 600 output tokens. google counts thinking tokens as output.[^gemini-api]\n\n| model | per million uncached input tokens | per million output tokens |\n| --- | --- | --- |\n| gemini helium | {{gemini.models.helium.in}} | {{gemini.models.helium.out}} |\n| gemini carbon | {{gemini.models.carbon.in}} | {{gemini.models.carbon.out}} |\n\ngoogle bills paid api use separately. google one ai credits won't cover an antigravity session that uses a gemini api key.[^antigravity-plans] enter your own token counts in the [api cost calculator](/ai-plans/api-or-plan)."
+    },
+    {
+      "h": "who bills me for gemini in dusk bot?",
+      "md": "**any gemini charges come from google.**[^dusk-billing] we make dusk bot, a desktop app for running ai bots. you can sign in to gemini with your own google account.[^dusk-start] if you hit your plan's limit, wait for the reset or [switch the bot to another model](/docs/bots).\n\nread [google's rules for other apps](https://antigravity.google/docs/faq) before scheduling work on a personal plan. for unattended jobs, consider a gemini api key and budget for the separate bill.[^gemini-api]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is gemini advanced still a plan?",
+      "a": "no. google lists its paid personal plans in the us as google ai plus, pro and ultra.[^google-plans]"
+    },
+    {
+      "q": "why does google ai ultra have two prices?",
+      "a": "google lists {{gemini.ultra_5x.month}} a month first. that gets you {{gemini.ultra_5x.usage_x}}x pro's gemini allowance. the {{gemini.ultra_20x.month}} monthly plan gives you {{gemini.ultra_20x.usage_x}}x pro's allowance.[^google-plans]"
+    },
+    {
+      "q": "can i pay for google ai pro yearly?",
+      "a": "yes. google one sells a year of google ai pro for {{gemini.pro.year}}.[^google-one] twelve monthly payments come to {{year12 gemini.pro}}, so the year saves you {{save gemini.pro}} if you'd stay for all twelve. it's already cheaper by your {{months gemini.pro}}th monthly payment.[^google-plans]\n\ngoogle's help page says [plus has a yearly option too](https://support.google.com/googleone/answer/16548195?hl=en), but we found no us price for it. ultra is billed monthly only.[^google-one]"
+    }
+  ],
+  "holds": [
+    [
+      "gemini.plus.usage_x / gemini.plus.month",
+      "2 * gemini.pro.usage_x / gemini.pro.month"
+    ],
+    [
+      "gemini.ultra_20x.usage_x * gemini.pro.usage_x / gemini.ultra_20x.month",
+      "2 * gemini.pro.usage_x / gemini.pro.month"
+    ],
+    [
+      "gemini.ultra_5x.usage_x * gemini.pro.usage_x / gemini.ultra_5x.month",
+      "gemini.pro.usage_x / gemini.pro.month"
+    ],
+    [
+      "gemini.team.month",
+      "claude.team.month"
+    ],
+    [
+      "gemini.team.month",
+      "chatgpt.business.month"
+    ],
+    [
+      "gemini.team.year_month",
+      "claude.team.year_month"
+    ],
+    [
+      "gemini.team.year_month",
+      "chatgpt.business.year_month"
+    ],
+    [
+      "gemini.team_premium.month",
+      "claude.team_premium.month"
+    ],
+    [
+      "gemini.team_premium.month",
+      "chatgpt.business_premium.month"
+    ],
+    [
+      "gemini.team_premium.year_month",
+      "claude.team_premium.year_month"
+    ],
+    [
+      "gemini.team_premium.year_month",
+      "chatgpt.business_premium.year_month"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

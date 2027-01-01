@@ -165,16 +165,20 @@ export interface Overview {
 export interface UserRow {
   id: string; email: string; name: string | null; createdAt: number; methods: string[]; plan: { plan: string | null; status: string; trial?: boolean } | null;
   clouds: number; devices: number; platforms: string[]; lastSeenAt: number | null; optOut: boolean;
+  /** the trial rules' line: its risk, why, and any blocked account it shares something with */
+  trialRisk?: string | null;
 }
 export interface CloudRow {
   id: string; name: string; accountId: string; owner: string | null; kind: string; plan: string; placement: string; region: string; regionLabel: string; status: string;
   setupStep: string | null; backend: string | null; origin: string | null; spec: { vcpu: number; ramGb: number; diskGb: number }; createdAt: number; provisionedAt: number | null;
   powerSince: number; lastReportAt: number | null; suspended: boolean; ended: boolean; destroyAt: number | null; error: string | null;
-  subscription: { status: string; periodEnd: number | null } | null; actions: { pause: boolean; resume: boolean; delete: boolean; endTrial?: boolean; updateNow?: boolean; retrySetup?: boolean; reopen?: boolean; egressAllow?: boolean };
+  subscription: { status: string; periodEnd: number | null } | null; actions: { pause: boolean; resume: boolean; delete: boolean; block?: boolean; unblock?: boolean; endTrial?: boolean; updateNow?: boolean; retrySetup?: boolean; reopen?: boolean; egressAllow?: boolean };
   /** an operator reopened this ended cloud at no charge until then */
   reopenedUntil?: number | null;
   /** the home release "update now" installs, when one is pending on a running managed cloud */
   updateTo?: string | null;
+  /** its owner's, as on UserRow */
+  trialRisk?: string | null;
   /** internet upload this month and what the egress guard did (managed clouds) */
   egress: { bytes: number; state: "ok" | "slowed" | "paused" } | null;
 }
@@ -199,6 +203,8 @@ export interface PlanSubscription {
   mode?: "test" | "live";
   /** dodo bills it, so its length moves at dodo */
   dodo?: boolean;
+  /** made in dodo's other mode: nothing renews it, and it can become a free comp */
+  leftover?: boolean;
 }
 export type PlanChange =
   | { action: "grant"; plan: string; until: number | null }
@@ -207,6 +213,7 @@ export type PlanChange =
   | { action: "set_end"; until: number | null; subscription: string }
   | { action: "cancel"; when: "now" | "period_end"; subscription: string }
   | { action: "keep"; subscription: string }
+  | { action: "comp"; subscription: string }
   | { action: "note"; text: string };
 /** what a plan-length change will do, from the server, before it is made */
 export interface PlanPreview { action: "interval" | "set_end"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }

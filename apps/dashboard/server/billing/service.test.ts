@@ -179,6 +179,18 @@ describe("billing service isolated fixture", () => {
     deliver(provider.expire(sub.providerSubscriptionId!)); expect(sub.status).toBe("ended"); expect(service.licenses(owner.id)[0].status).toBe("expired");
     expect(clouds.end).toHaveBeenLastCalledWith(sub.cloudId, time + 30 * day); expect(service.appState(owner).primary).toBeNull();
   });
+  it("keeps an active plan whose renewal is late paid for in the app, and stops it once it was cancelled, failed or ended", async () => {
+    const { sub } = await buy(); const until = sub.currentPeriodEnd!;
+    time = until + 3 * day;
+    expect(service.appState(owner).entitlement).toMatchObject({ plan: "pro", status: "active", expiresAt: time + day });
+    deliver(provider.renew(sub.providerSubscriptionId!));
+    expect(service.appState(owner).entitlement).toMatchObject({ status: "active", expiresAt: sub.currentPeriodEnd });
+    time = sub.currentPeriodEnd! + 1;
+    sub.cancelAtPeriodEnd = true; expect(service.appState(owner).entitlement.status).toBe("inactive"); sub.cancelAtPeriodEnd = false;
+    expect(service.appState(owner).entitlement.status).toBe("active");
+    deliver(provider.fail(sub.providerSubscriptionId!)); expect(service.appState(owner).entitlement.status).toBe("inactive");
+    expect(service.licenseCheck(owner).license).toBeNull();
+  });
   it("enforces open checkout, license exclusivity, desktop cap, and account rate limits", async () => {
     await service.checkout(owner, { kind: "cart", cart: preset(2) });
     await service.checkout(owner, { kind: "cart", cart: licensedDesktop() });
@@ -754,6 +766,84 @@ describe("cancel flow and the stay-on discount", () => {
     await expect(service.closeAccount(stranger, { destroyDesktopsNow: true })).rejects.toMatchObject({ status: 503, code: "unavailable" });
     expect(refuse.mock.calls).toEqual([[renewing.sub.providerSubscriptionId, true]]);
   });
+  describe("a deletion that failed", () => {
+    const closureOf = (id: string) => store.state.closures!.find(row => row.accountId === id) ?? null;
+    beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
+
+    it("before it changed anything is withdrawn: the plan stays editable, its cloud untouched, and a retry uses today's choice and date", async () => {
+      const { sub, answer } = await buy(), cloud = structuredClone(clouds.get(answer.cloudId!)!);
+      const cancel = vi.spyOn(provider, "cancelAtPeriodEnd").mockRejectedValueOnce(new BillingProviderError("refused"));
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toMatchObject({ code: "unavailable" });
+      expect(closureOf(owner.id)).toBeNull();
+      expect((JSON.parse(readFileSync(join(dataDir, "billing.json"), "utf8")) as typeof store.state).closures).toEqual([]);
+      expect(clouds.get(answer.cloudId!)).toEqual(cloud);
+      await service.cancel(owner, sub.id); await service.keep(owner, sub.id);
+      time += 10 * day;
+      await service.closeAccount(owner, { destroyDesktopsNow: false });
+      expect(closureOf(owner.id)).toMatchObject({ destroyDesktopsNow: false, startedAt: time, completedAt: time });
+      expect(clouds.end).not.toHaveBeenCalled();
+      expect(clouds.scheduleDestroy).toHaveBeenLastCalledWith(answer.cloudId, sub.currentPeriodEnd! + config.graceDays * day);
+      expect(cancel).toHaveBeenCalled();
+    });
+
+    it("retried over a record an older version left uses today's choice, not the stored one", async () => {
+      const { answer } = await buy();
+      store.state.closures!.push({ id: "closure_old", accountId: owner.id, anonId: "anon_old", startedAt: time - 40 * day, completedAt: null, destroyDesktopsNow: false, steps: ["checkouts"] });
+      await service.closeAccount(owner, { destroyDesktopsNow: true });
+      expect(store.state.closures).toHaveLength(1);
+      expect(clouds.end).toHaveBeenCalledWith(answer.cloudId, time + config.graceDays * day);
+    });
+
+    it("after a plan was cancelled, or part way through the desktops, stays and resumes with its own choice", async () => {
+      await buy(); await buy(desktopOnly());
+      const real = provider.cancelAtPeriodEnd.bind(provider);
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(real).mockRejectedValueOnce(new BillingProviderError("refused"));
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      expect(closureOf(owner.id)!.steps).toEqual(["checkouts", expect.stringMatching(/^cancel:/)]);
+      await service.closeAccount(owner, { destroyDesktopsNow: false });
+      expect(clouds.end).toHaveBeenCalledTimes(2); expect(clouds.scheduleDestroy).not.toHaveBeenCalled();
+
+      for (const cart of [licensedDesktop(), desktopOnly()]) (await buy(cart, stranger)).sub.mode = "live";
+      const end = vi.mocked(clouds.end).getMockImplementation()!;
+      vi.mocked(clouds.end).mockImplementationOnce(end).mockImplementationOnce(() => { throw new Error("disk full"); });
+      await expect(service.closeAccount(stranger, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(closureOf(stranger.id)!.steps).toEqual(["checkouts"]);
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      await service.closeAccount(stranger, { destroyDesktopsNow: false });
+      expect(clouds.list(stranger.id, true).every(cloud => cloud.ended)).toBe(true);
+    });
+
+    it("whose cancel the provider had taken, as its own event said before the answer was lost, stays and resumes", async () => {
+      const { sub, answer } = await buy();
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(async () => {
+        const held = provider.subscriptions.get(sub.providerSubscriptionId!)!;
+        deliver([signed("subscription.updated", { subscription_id: sub.providerSubscriptionId, customer: { customer_id: held.customerId }, metadata: { checkoutId: sub.checkoutId, accountId: owner.id },
+          product_id: held.input.cart[0].productId, addons: [], status: "active", next_billing_date: new Date(sub.currentPeriodEnd!).toISOString(), cancel_at_next_billing_date: true })]);
+        throw new Error("timed out");
+      });
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(sub.status).toBe("ended");
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      await service.closeAccount(owner, { destroyDesktopsNow: true });
+      expect(clouds.get(answer.cloudId!)!.ended).toBe(true);
+    });
+
+    it("is never withdrawn while it runs, nor for an account that is gone", async () => {
+      await buy();
+      let answer: () => void = () => {};
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(() => new Promise<void>(resolve => { answer = resolve; }));
+      const running = service.closeAccount(owner, { destroyDesktopsNow: true });
+      await vi.waitFor(() => expect(closureOf(owner.id)?.steps).toEqual(["checkouts"]));
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      answer(); await running;
+      expect(closureOf(owner.id)!.completedAt).toBe(time);
+      store.state.closures!.push({ id: "closure_gone", accountId: "gone", anonId: "anon_gone", startedAt: time, completedAt: null, destroyDesktopsNow: true, steps: ["checkouts"] });
+      expect(service.withdrawStalled(id => id !== "gone")).toBe(0);
+      service.scrubDeleted(id => id !== "gone");
+      expect(store.state.closures!.find(row => row.id === "closure_gone")).toMatchObject({ accountId: "anon_gone", completedAt: time, steps: ["checkouts", "scrubbed"] });
+    });
+  });
   it("records each step and a cancel with its reason, and validates the step", async () => {
     const { sub } = await buy();
     const seen: unknown[] = [];
@@ -914,6 +1004,18 @@ describe("free trial", () => {
       const paid = await buy(desktopOnly());
       expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" }); expect(paid.sub.trialEndsAt).toBeUndefined();
       expect(store.state.subscriptions.find(row => row.accountId === stranger.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) });
+    });
+    it("a UnionPay card issued in China runs no trial, nothing is charged, and the same card then buys the plan normally; UnionPay from elsewhere keeps its trial", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = { ...visa, network: "UnionPay", type: "debit", country: "CN" };
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout).toMatchObject({ trialRefused: "card_used", trialCardRegion: true }); expect(sub.status).toBe("ended");
+      expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
+      expect(service.trialRefusal(owner)).toBe("card_region"); expect(service.trialDays(owner)).toBeNull();
+      const paid = await buy(desktopOnly());
+      expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.checkout.trialRefused).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" });
+      provider.card = { ...visa, network: "unionpay", type: "debit", country: "SG" };
+      expect((await buy(desktopOnly(), stranger)).sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
     });
     it("the same last four on another card (another expiry) is another card", async () => {
       provider.card = visa; await buy(desktopOnly(), stranger);
@@ -1413,6 +1515,17 @@ describe("payment problems", () => {
     expect(sub.status).toBe("payment_problem");
   });
 
+  it.each([["month", 2], ["month", 26], ["year", 26]] as const)("a %sly plan without a trial: a renewed as it starts, %s hours past its end, is no new period; on time and early ones are", async (interval, hours) => {
+    let n = 0;
+    for (const early of [0, 30, 60, 120]) {
+      const { sub } = await buy(preset(1, interval)), start = sub.currentPeriodStart!, end = sub.currentPeriodEnd!, renewals = () => (store.state.ledger ?? []).filter(row => row.subscriptionId === sub.id && row.type === "subscription.renewed").length;
+      const say = (next: number) => deliver([signed("subscription.renewed", { subscription_id: sub.providerSubscriptionId, customer: { customer_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.customerId }, metadata: { checkoutId: sub.checkoutId, accountId: sub.accountId }, status: "active", cancel_at_next_billing_date: false, addons: [], product_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.input.cart[0].productId, next_billing_date: new Date(next).toISOString() }, `renewed_${n++}`)]);
+      say(end + hours * 3_600_000); expect(sub).toMatchObject({ status: "active", currentPeriodStart: start, currentPeriodEnd: end + hours * 3_600_000 }); expect(renewals()).toBe(0);
+      time = end + hours * 3_600_000 - early * 60_000; const next = new Date(time); if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1); else next.setUTCMonth(next.getUTCMonth() + 1);
+      say(next.getTime()); say(next.getTime()); expect(sub).toMatchObject({ currentPeriodStart: end + hours * 3_600_000, currentPeriodEnd: next.getTime() }); expect(renewals()).toBe(1);
+      sub.status = "ended"; time += day;
+    }
+  });
   it("a card fixed in time keeps everything: one thank-you, the clock cleared, the cloud kept", async () => {
     const { sub } = await buy(); time += day;
     deliver(provider.fail(sub.providerSubscriptionId!)); const notices = withNotices();

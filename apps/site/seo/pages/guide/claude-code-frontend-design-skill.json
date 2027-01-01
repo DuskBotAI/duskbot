@@ -1,0 +1,217 @@
+{
+  "path": "/guides/claude-code-frontend-design-skill",
+  "type": "guide",
+  "title": "Claude Code frontend design skill setup and prompts",
+  "nav": "frontend design skill",
+  "h1": "how do i use the frontend design skill in claude code?",
+  "description": "Install Anthropic’s frontend design skill, confirm it loaded and copy a design brief. Learn how to fix a generic layout and add your own brand rules.",
+  "keyword": "claude code frontend design skill",
+  "keywords": [
+    "frontend design skill",
+    "claude frontend design plugin",
+    "anthropic frontend-design skill"
+  ],
+  "tags": [
+    "claude code",
+    "skills",
+    "plugins",
+    "web design"
+  ],
+  "related": [
+    "/guides/claude-code-websites",
+    "/guides/claude-code-plugins",
+    "/guides/claude-skills",
+    "/guides/claude-code-to-figma"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-palette",
+      "p-laptop"
+    ],
+    "bubble": "start with the brief"
+  },
+  "og_line": "give claude a reason to pick that layout.",
+  "answer": "anthropic’s `frontend-design` skill gives claude code instructions for choosing type, color and layout while writing interface code.[^1][^3] install it in claude code under `/plugin` → **discover** → `frontend-design` from `claude-plugins-official`.[^2] then describe the screen you want, or start your prompt with `/frontend-design:frontend-design` to run the skill directly.[^commands.claude-code-frontend-design-skill.direct]",
+  "table": {
+    "h": "which frontend design setup should i use?",
+    "intro": "choose **local** to try the plugin in one project without changing anyone else’s setup. if you want to edit the design instructions themselves, keep a separate skill file.[^2][^3]",
+    "cols": [
+      "what you want",
+      "what to use",
+      "where it applies"
+    ],
+    "rows": [
+      {
+        "label": "try the plugin in one repository",
+        "cells": [
+          "local scope",
+          "claude code saves your choice in `.claude/settings.local.json`"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "use it across your projects",
+        "cells": [
+          "user scope",
+          "the terminal, local desktop sessions and vs code share the setting on this computer"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "enable it for collaborators",
+        "cells": [
+          "project scope",
+          "commit `.claude/settings.json`. each collaborator still installs the plugin once per clone"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "work in a cloud session",
+        "cells": [
+          "add the plugin at `claude.ai/customize/plugins`",
+          "start a new cloud session. user and local installs on your computer don’t carry over"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "change the look for one job",
+        "cells": [
+          "put the design direction in your prompt",
+          "the skill tells claude to follow the visual choices you specify"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "reuse your brand rules across projects",
+        "cells": [
+          "a personal skill",
+          "save your instructions in `~/.claude/skills/film-lab/SKILL.md` on this computer"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "share editable brand rules with your team",
+        "cells": [
+          "a project skill",
+          "commit `.claude/skills/film-lab/SKILL.md` so teammates get the instructions with the repository"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install the official frontend design plugin?",
+      "md": "**type the plugin name alone to review it and choose where it runs.** enter this at the claude code prompt in your terminal. leave the suggestion unselected.[^commands.claude-code-frontend-design-skill.review_install]\n\n```text\n/plugin install frontend-design\n```\n\nlook for `claude-plugins-official` on the **marketplace** row. anthropic publishes the plugin under the name `frontend-design`.[^8] review **will install** before continuing. [claude code plugins](/guides/claude-code-plugins) can also run hooks and servers.[^2]\n\nfor one project, choose **install for you, in this repo only**.[^2]\n\non claude code v2.1.339 and later, the full command below skips confirmation and installs for you across projects. picking a suggestion does the same.[^commands.claude-code-frontend-design-skill.quick_install] use this at the claude code prompt if that’s the scope you want.\n\n```text\n/plugin install frontend-design@claude-plugins-official\n```\n\nprefer to install from your shell? run this in the project folder to limit it to that repository for yourself.[^commands.claude-code-frontend-design-skill.shell_local]\n\n```sh\nclaude plugin install frontend-design@claude-plugins-official --scope local\n```"
+    },
+    {
+      "h": "how do i know the frontend design skill loaded?",
+      "md": "**type `/` at the claude code prompt and look for `/frontend-design:frontend-design`.** the first name identifies the plugin. the second identifies the skill inside it.[^commands.claude-code-frontend-design-skill.skill_menu][^1]\n\nan install summary that says `Plugin is now active.` means you can use it in the current session.[^2] if you installed from your shell while claude code was open, start a new session or enter this inside claude code.[^commands.claude-code-frontend-design-skill.reload_plugins]\n\n```text\n/reload-plugins\n```\n\nif the command still doesn’t appear, open `/plugin` → **installed** → `frontend-design`. enable the plugin if it’s off. open **errors** for any loading failures.[^7]\n\nthe slash menu tells you the skill is available. claude can also choose it automatically when you ask for a frontend.[^commands.claude-code-frontend-design-skill.auto_use] to take the guesswork out of a particular request, put the full skill name first. mentioning it halfway through a sentence leaves the choice to claude.[^3]"
+    },
+    {
+      "h": "what should i put in a frontend design prompt?",
+      "md": "**name the person using the screen and the first thing they need to do.** give claude one visual reference, the words that belong on screen and something to leave out.\n\nanthropic’s instructions ask claude to plan the layout against the brief before writing code. they also ask it to use the subject’s real content.[^5]\n\nhere’s the same request for a fictional film lab, before and after editing the brief. paste either prompt into claude code. for the second prompt, paste all four lines together, then press [[Enter]].[^9]\n\n**before**\n\n```text\n/frontend-design:frontend-design build a modern website for a film lab. make it look professional.\n```\n\n**after**\n\n```text\n/frontend-design:frontend-design build the scan pickup screen for photographers opening a lab email on their phone.\nuse a printed contact sheet as the reference. keep the narrow black borders and frame numbers.\nwrite “your scans are ready” and “download all scans”.\nshow the download button above the first strip of photos. skip the welcome banner and individual photo cards.\n```\n\nthe second brief settles a layout decision. someone collecting scans can reach the download button before scrolling through the photographs.\n\nif you’re [building a website with claude code](/guides/claude-code-websites), give each screen its own job. the lab’s home page might need to explain how to send in film. the pickup screen can leave that out."
+    },
+    {
+      "h": "why does the design still look generic?",
+      "md": "**point to the part that could belong on any other site and ask claude to change that part.** the skill gives claude design instructions. it doesn’t add a separate visual editor or guarantee a particular result.[^1][^3]\n\nsuppose the film lab’s photos still look like products in a shop. give claude a narrower follow-up at the same prompt.\n\n```text\nkeep the download button and its behavior. replace the separate photo cards with a continuous strip of negatives. put each frame number directly under its photo. show me the proposed layout before editing the files.\n```\n\nanthropic’s skill calls out repeated cards, unnecessary labels and animations on every section as habits to reconsider.[^5] use the brief to decide which ones to keep.\n\n- **the layout still feels interchangeable.** ask for two rough layouts in plain text. have claude explain which one makes collecting scans easier.\n- **the design ignores your brand.** name the existing typeface and colors to keep. point to a screen in your project that already uses them.\n- **it looks good in a wide window.** open it at phone width and follow the download flow. use [[Tab]] to see where keyboard focus lands.\n\nthe instructions ask claude to account for small screens, keyboard focus and reduced motion.[^5] you still need to verify those behaviors in the finished interface."
+    },
+    {
+      "h": "how do i make my own frontend design skill?",
+      "md": "**give your brand instructions a separate name and a `SKILL.md` file.** that lets you call your version directly while keeping anthropic’s plugin available.[^3]\n\nfor the film lab example, save the following in `.claude/skills/film-lab/SKILL.md` at the repository root. the header tells claude when to use it. the rest gives it the design rules.[^commands.claude-code-frontend-design-skill.project_skill]\n\n```markdown\n---\nname: film-lab\ndescription: use when building or revising the lab’s scan pickup and order screens.\n---\n\nuse the type and colors from the existing order form.\nkeep frame numbers visible beside their photographs.\nuse “download all scans” for the full order.\nreserve the amber accent for orders that need attention.\nshow a visible focus outline on every control.\n```\n\nat the claude code prompt, call your new skill by name.\n\n```text\n/film-lab redesign the pickup screen for a phone\n```\n\nclaude code normally picks up edits during the session. if the new command is missing, enter this at its prompt.[^3]\n\n```text\n/reload-skills\n```\n\nto adapt anthropic’s longer instructions, open `skills/frontend-design` in the `anthropics/skills` repository. copy `SKILL.md` and `LICENSE.txt` into your own skill folder.[^5][^6] change the `name` and `description` fields, then edit the design guidance. the [claude skills guide](/guides/claude-skills) covers how to organize your own files."
+    },
+    {
+      "h": "why can’t claude code find the frontend design plugin?",
+      "md": "**read which name the error says is missing.** a missing marketplace and a missing plugin need different commands.[^7]\n\n**marketplace `claude-plugins-official` not found.** claude code normally adds it during your first interactive terminal session. an organization policy or `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` can prevent that.[^4]\n\nif your organization allows the marketplace, enter this inside claude code, then retry the install.[^4]\n\n```text\n/plugin marketplace add anthropics/claude-plugins-official\n```\n\n**plugin `frontend-design` not found in the marketplace.** your local catalog may be out of date. refresh its listing inside claude code, then install the plugin again.[^7]\n\n```text\n/plugin marketplace update claude-plugins-official\n```\n\nskip older instructions that tell you to add `anthropics/claude-code`. anthropic has deprecated that marketplace.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i type /frontend-design instead of the full command?",
+      "a": "yes, if another command hasn’t taken the short name. a personal or project skill can share the plugin skill’s name. use `/frontend-design:frontend-design` to select the plugin’s copy.[^3]"
+    },
+    {
+      "q": "can i install the frontend design skill in vs code or the desktop app?",
+      "a": "yes. in the claude code panel in vs code, type `/plugins` → **plugins** → search for `frontend-design` → **install**.[^2]\n\nin a local or ssh session in the desktop app, open **code** → **+** → **add plugins**. if the menu says **plugins**, choose **browse plugins** or **manage plugins**. select `frontend-design` and choose a scope.[^2]"
+    },
+    {
+      "q": "does the skill ban particular fonts or gradients?",
+      "a": "no. anthropic’s instructions describe common design defaults and ask claude to reconsider them. an explicit direction in your brief takes priority.[^5] if your brand uses a purple gradient, say where it belongs and which colors to keep."
+    },
+    {
+      "q": "what licence covers anthropic’s frontend design skill?",
+      "a": "the standalone skill in `anthropics/skills` carries the apache licence 2.0.[^6] you can modify it. if you distribute a modified copy, include the licence, mark the files you changed and retain applicable notices. preserve relevant attributions from a `NOTICE` file if the original includes one.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s frontend design plugin and included skill",
+      "url": "https://claude.com/marketplace/plugins/frontend-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing claude code plugins and choosing a scope",
+      "url": "https://code.claude.com/docs/en/plugins/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code skill files, names and invocation",
+      "url": "https://code.claude.com/docs/en/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s official and deprecated marketplaces",
+      "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s frontend design skill files and instructions",
+      "url": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apache licence 2.0 for the standalone frontend design skill",
+      "url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "troubleshooting installed plugins and missing skills",
+      "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "official frontend design plugin name and author",
+      "url": "https://github.com/anthropics/claude-plugins-official/blob/main/plugins/frontend-design/.claude-plugin/plugin.json",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "entering multiline prompts in claude code",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

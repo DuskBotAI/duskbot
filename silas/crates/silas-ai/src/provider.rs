@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use silas_core::model::{BotConnection, Message, Provider};
 
-use crate::{http, keys, ollama, stream::ChatStream};
+use crate::{http, keys, ollama, retry::retryable, stream::ChatStream};
 
 pub(crate) const MAX_OUTPUT_TOKENS: u32 = 4096;
 /// For APIs whose current models think first, which counts towards the same limit.
@@ -320,7 +320,7 @@ pub(crate) async fn post(provider: Provider, url: &str, body: &Value, key: Optio
     let response = authorize(builder, provider, key)
         .send()
         .await
-        .map_err(|error| anyhow::anyhow!("Could not reach {label} ({}). Check your internet connection.", describe(&error)))?;
+        .map_err(|error| retryable(format!("Could not reach {label} ({}). Check your internet connection.", describe(&error))))?;
     let status = response.status().as_u16();
     if provider == Provider::LmStudio && !(200..=299).contains(&status) {
         let body = http::read_limited(response, MAX_ERROR_BYTES, "").await.unwrap_or_default();
@@ -339,6 +339,7 @@ pub(crate) async fn post(provider: Provider, url: &str, body: &Value, key: Optio
         401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
         402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
         404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
+        500.. => Err(retryable(format!("{label} returned HTTP {status}."))),
         _ => bail!("{label} returned HTTP {status}."),
     }
 }

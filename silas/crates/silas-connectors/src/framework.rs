@@ -93,12 +93,6 @@ impl ConnectorHub {
         &self.connectors
     }
 
-    /// Checks every connector at once, in order.
-    pub async fn status_all(&self) -> Vec<(String, ConnectorStatus)> {
-        let checks = self.connectors.iter().map(|c| async move { (c.id().to_owned(), c.status().await) });
-        futures_util::future::join_all(checks).await
-    }
-
     /// Every tool, disabled ones included, for the connectors screen.
     pub fn tools(&self) -> Vec<HubTool> {
         self.table().into_iter().map(|(tool, _)| tool).collect()
@@ -258,7 +252,6 @@ mod tests {
         assert_eq!(mail.calls.lock().unwrap()[0], ("send".to_string(), json!({"q": 1})));
         assert_eq!(hub.call(&call("my_server__search")).await.unwrap(), "my server ran search");
         assert!(hub.call(&call("search")).await.unwrap_err().to_string().contains("no tool named search"));
-        assert_eq!(hub.status_all().await[0], ("gmail".to_string(), ConnectorStatus::ok("2 tools")));
     }
 
     #[tokio::test]

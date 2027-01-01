@@ -446,6 +446,15 @@ fn reply_work(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, body: &str)
     }))
 }
 
+/// Keeps what a reply proposed until the person approves it on its card in the chat.
+pub(crate) fn offer(state: &AppState, chat_id: &str, actions: Vec<Action>, connected_task: Option<ConnectedTask>) -> Vec<ProposedAction> {
+    let pending = actions.into_iter().map(Pending::Model).chain(connected_task.map(Pending::Connector));
+    let pending: Vec<PendingAction> = pending.map(|pending| PendingAction { id: new_id(), pending }).collect();
+    let views = pending.iter().map(proposed).collect();
+    lock(&state.actions).entry(chat_id.to_owned()).or_default().extend(pending);
+    views
+}
+
 fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: TurnReply) {
     let mut message = None;
     if !reply.text.trim().is_empty() || !reply.files.is_empty() {
@@ -455,13 +464,7 @@ fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &s
             Err(error) => return emit_error(app, chat_id, format!("The reply arrived but could not be saved: {error:#}")),
         }
     }
-    let mut pending: Vec<PendingAction> =
-        reply.actions.into_iter().map(|a| PendingAction { id: new_id(), pending: Pending::Model(a) }).collect();
-    if let Some(task) = reply.connected_task {
-        pending.push(PendingAction { id: new_id(), pending: Pending::Connector(task) });
-    }
-    let actions: Vec<ProposedAction> = pending.iter().map(proposed).collect();
-    lock(&state.actions).entry(chat_id.to_owned()).or_default().extend(pending);
+    let actions = offer(state, chat_id, reply.actions, reply.connected_task);
     emit_done(app, ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot_id.to_owned()), message, actions, more: false });
 }
 

@@ -121,7 +121,7 @@
   <section class="panel">
     <h3>Which bots can use it</h3>
     <p class="note">
-      {users.length ? `On for ${users.join(", ")}.` : "No bots yet."} Turn on Run commands for a bot in its Model tab, beside a chat.
+      {users.length ? `On for ${users.join(", ")}.` : "No bots yet."} To change this, open a chat with a bot, then Permissions in the panel beside it.
     </p>
     <h3>How it keeps you safe</h3>
     <ul>

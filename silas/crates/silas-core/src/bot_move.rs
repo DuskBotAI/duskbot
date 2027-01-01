@@ -49,11 +49,6 @@ Write one JSON document with exactly this shape. Put the whole document in a sin
 
 Rules: include EVERY skill and routine you have, with full text, not summaries. Leave out personal information about me: of everything you know about me, include only my first name in "user_name". No age, address, contacts, health, money, family or other details about me, in any field. Never include passwords, API keys, tokens, cookies or card numbers. If you cannot read something, leave it out and tell me in your reply; never guess. Output valid JSON only (no comments)."#;
 
-/// Whether the text looks like an answer to `MOVE_PROMPT` (or Dusk Bot's own Grok export).
-pub fn looks_like_export(text: &str) -> bool {
-    text.contains(EXPORT_FORMAT) || text.contains(DUSK_GROK_FORMAT)
-}
-
 #[derive(Default)]
 struct MovedBot {
     name: String,
@@ -436,7 +431,6 @@ Let me know if anything is missing."#;
 
     #[test]
     fn reads_a_bot_with_its_notes_skills_and_paused_routines_and_drops_personal_details() {
-        assert!(looks_like_export(ANSWER));
         let preview = read(ANSWER, &BotConnection::default()).unwrap();
         assert_eq!(preview.source.label(), "Bot from another app");
         assert_eq!(preview.user_name.as_deref(), Some("Hrithik"));
@@ -475,7 +469,6 @@ Let me know if anything is missing."#;
         assert!(read("I can't share that.", &BotConnection::default()).is_err());
         assert!(read(r#"{"format":"other","bots":[{"name":"A","instructions":"B"}]}"#, &BotConnection::default()).is_err());
         assert!(read(r#"{"bots":[{"name":"","instructions":"B"}]}"#, &BotConnection::default()).is_err());
-        assert!(!looks_like_export(MOVE_PROMPT.replace(EXPORT_FORMAT, "x").as_str()));
     }
 
     #[test]

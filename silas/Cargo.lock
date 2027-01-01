@@ -4753,7 +4753,6 @@ dependencies = [
  "serde_json",
  "silas-ai",
  "silas-connectors",
- "silas-core",
  "tempfile",
  "tokio",
  "tokio-tungstenite",

@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::approval::ApprovalRequest;
 use crate::routines::view::{detail, preview, routine_from_draft, run_view, when, PreviewView, RoutineDetail, RoutineDraft, RunView, WhenView};
 use crate::remote::devices::{hash, new_token};
-use crate::routines::{self, hooks, start_run};
+use crate::routines::{self, hooks, start_run, Started};
 use crate::state::{lock, now_ms, text, AppState, Res, Shared};
 
 const RUNS_LIMIT: usize = 200;
@@ -74,7 +74,7 @@ pub async fn routine_run_now(app: AppHandle, shared: State<'_, Shared>, id: Stri
         }
     };
     let fresh = state.store.routine_get(&id).map_err(text)?.unwrap_or(routine);
-    start_run(app, state.clone(), fresh.clone(), run, Vec::new());
+    start_run(app, state.clone(), fresh.clone(), run, Started::RunNow);
     let now = state.store.routine_get(&id).map_err(text)?.unwrap_or(fresh);
     Ok(detail(&state, &now))
 }

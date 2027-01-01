@@ -2,12 +2,12 @@ use anyhow::{bail, ensure, Context, Result};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use silas_core::model::Message;
 
-use crate::http;
+use crate::{http, retry::retryable};
 
 pub const OLLAMA_URL: &str = "http://127.0.0.1:11434";
 pub(crate) const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub(crate) const MAX_CONTEXT_BYTES: usize = 192 * 1024;
-const MAX_INSTRUCTIONS_BYTES: usize = 8 * 1024;
+const MAX_INSTRUCTIONS_BYTES: usize = 48 * 1024;
 const MAX_CONTEXT_MESSAGES: usize = 24;
 pub(crate) const MAX_RESPONSE_TOKENS: u32 = 1536;
 
@@ -82,7 +82,7 @@ pub(crate) async fn connect(request: reqwest::RequestBuilder) -> Result<reqwest:
         } else {
             "request failed"
         };
-        anyhow::anyhow!("Could not reach local Ollama ({kind}). Check that Ollama is running.")
+        retryable(format!("Could not reach local Ollama ({kind}). Check that Ollama is running."))
     })
 }
 

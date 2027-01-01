@@ -4,6 +4,7 @@
   import { sandbox } from "../lib/sandbox.svelte";
   import { app } from "../lib/state.svelte";
   import type { Bot } from "../lib/types";
+  import ToggleRow from "./ToggleRow.svelte";
 
   let { bot }: { bot: Bot } = $props();
   let saving = $state(false);
@@ -21,22 +22,9 @@
 </script>
 
 {#if status && status.state !== "unsupported"}
-  <label class="toggle">
-    <span>
-      <strong>Run commands</strong>
-      <small>
-        Lets {bot.name} run commands and scripts in the sandbox, where it sees only its own work folder. Commands that want
-        internet always ask you first.
-      </small>
-    </span>
-    <input
-      type="checkbox"
-      class="switch"
-      checked={on}
-      disabled={saving || remote.active}
-      onchange={(e) => set(e.currentTarget.checked)}
-    />
-  </label>
+  <ToggleRow title="Run commands" checked={on} disabled={saving || remote.active} onchange={set}>
+    Runs commands and scripts in a sandbox, where it sees only its own work folder. It always asks before using the internet.
+  </ToggleRow>
   {#if remote.active}
     <p class="note">Change this on the computer that runs Silas.</p>
   {:else if status.state === "setting_up"}
@@ -49,31 +37,6 @@
 {/if}
 
 <style>
-  .toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    cursor: pointer;
-  }
-
-  .toggle span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  strong {
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  small {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
   .link {
     color: var(--accent);
     text-decoration: underline;

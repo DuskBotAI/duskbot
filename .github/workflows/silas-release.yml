@@ -137,6 +137,8 @@ jobs:
           workspaces: silas
 
       - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: silas/app/package.json
 
       - uses: actions/setup-node@v7
         with:

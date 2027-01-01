@@ -31,9 +31,11 @@ impl AppPassword {
     }
 }
 
+/// An IMAP quoted string. Security invariant: a line break would end the command, and the rest of a bot's search
+/// would run as commands that change the mailbox, so control characters become spaces.
 fn quote(value: &str) -> String {
     let mut out = String::from("\"");
-    for c in value.chars() {
+    for c in value.chars().map(|c| if c.is_control() { ' ' } else { c }) {
         if c == '\\' || c == '"' {
             out.push('\\');
         }
@@ -622,6 +624,27 @@ mod tests {
         append_draft_on(&me, b"Subject: Draft\r\n\r\nHi", open().await.unwrap()).await.unwrap();
         let saved = appended.lock().unwrap().clone();
         assert_eq!(saved, ["A3 APPEND \"[Gmail]/Entw&APw-rfe\" (\\Draft \\Seen) {20}\nSubject: Draft\r\n\r\nHi"]);
+    }
+
+    #[tokio::test]
+    async fn a_search_query_cannot_add_commands_of_its_own() {
+        let (ours, theirs) = tokio::io::duplex(4096);
+        let server = tokio::spawn(async move {
+            let (read, mut write) = tokio::io::split(theirs);
+            write.write_all(b"* OK ready\r\n").await.unwrap();
+            let mut lines = BufReader::new(read).lines();
+            let mut verbs = Vec::new();
+            while let Ok(Some(line)) = lines.next_line().await {
+                let mut words = line.split(' ');
+                let tag = words.next().unwrap_or("").to_owned();
+                verbs.push(words.next().unwrap_or("").to_owned());
+                write.write_all(format!("{tag} OK done\r\n").as_bytes()).await.unwrap();
+            }
+            verbs
+        });
+        let query = "invoice\"\r\nA9 SELECT INBOX\nA10 STORE 1:* +FLAGS (\\Deleted)\rA11 EXPUNGE";
+        summaries_on(&auth("me@gmail.com", "pw"), query, 5, ours).await.unwrap();
+        assert_eq!(server.await.unwrap(), ["LOGIN", "LIST", "EXAMINE", "SEARCH", "LOGOUT"]);
     }
 
     #[test]

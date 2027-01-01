@@ -1,8 +1,7 @@
-# Silas architecture (phase 1)
+# Silas architecture
 
 Silas is a Tauri 2 desktop app. All logic is Rust; the screens are Svelte + TypeScript.
-Phase 1 ports the egui app in `../Huskbot/` (the reference implementation) to this layout
-with the same features and no Node.js needed at runtime.
+Nothing needs Node.js at runtime.
 
 ```
 silas/
@@ -77,9 +76,9 @@ Commands (all `async`, JSON in and out, camelCase on the TS side):
 Events: `reply:delta {chatId, botId, text}`, `reply:done {chatId, message, actions}`,
 `reply:error {chatId, error}`, `browser:status {chatId, status}`.
 
-## As built (phase 1)
+## Notes on these contracts
 
-Signatures in each crate's `lib.rs` are authoritative. Differences from the plan above:
+Signatures in each crate's `lib.rs` are authoritative. Differences from the outline above:
 - `Store::open` takes the database file path (`paths::database_path()`); call `import_legacy_json`
   before the first `save`.
 - `silas_ai::engine::reply` adds the device note itself and turns `[[connector:…]]` markers or the
@@ -103,16 +102,16 @@ pnpm --dir app dev:mock         # screens only, in a browser, with mocked data
 cargo test --workspace
 ```
 
-# Phase 2: agent loop, approvals, memory and skills
+# Agent loop, approvals, memory and skills
 
-Goal: every bot turn on an API or Ollama connection becomes model -> tool calls -> results -> model,
+Every bot turn on an API or Ollama connection becomes model -> tool calls -> results -> model,
 with risky steps waiting for the user's approval card, per-bot memory notes the user can read and
 edit, and skills as Markdown files. Subscription connections (Codex CLI, Claude Code) get the same
 tools: the official program runs the model and calls Silas's tools on a server on this computer that
 lives as long as the reply (`agent::plan`). A program too old for that (`subscription::has_tools`)
 only chats, through `engine::reply`, with memory and skills as instructions.
 
-## silas-core (owner: core agent)
+## silas-core
 - `model::Autonomy { AskEveryTime, #[default] AskForRisky, RunAlone }` (serde snake_case),
   `Bot.autonomy: Autonomy` with `#[serde(default)]`; persisted by `Store`.
 - `memory`: `MemoryNote { id, bot_id, title, body, created_at, updated_at }`.
@@ -126,7 +125,7 @@ only chats, through `engine::reply`, with memory and skills as instructions.
   `skills::catalog(&[Skill]) -> String` (name + description lines for the system prompt).
   Slugs are sanitised; paths never leave the skills folder.
 
-## silas-ai (owner: agent-loop agent)
+## silas-ai
 - `tools`: `Risk { Safe, Risky }`; `ToolSpec { name, description, parameters: serde_json::Value
   (JSON Schema), risk }`; `ToolCall { id, name, arguments: Value }`;
   `#[async_trait] trait ToolHost: Send + Sync { fn specs(&self) -> Vec<ToolSpec>;
@@ -145,7 +144,7 @@ only chats, through `engine::reply`, with memory and skills as instructions.
   `agent::plan`.
 - The three old app actions become ordinary tools supplied by the app's host.
 
-## app (owner: app agent)
+## app
 - `AppToolHost` per turn with tools:
   Safe: `memory_save`, `memory_search`, `memory_forget`, `load_skill`, `list_chats`, `read_library_file`,
   `gmail_search_confirmations`, `jobs_scan`.
@@ -158,16 +157,16 @@ only chats, through `engine::reply`, with memory and skills as instructions.
 - Commands: `memory_list`, `memory_save`, `memory_delete`, `skills_list`, `skill_save`, `skill_delete`,
   `bot_update` accepts `autonomy`.
 - UI: approval cards inline in the chat (tool, plain-language summary, arguments, Approve / Decline),
-  collapsible tool activity rows, bot panel Memory tab (list, search, edit, delete, add), Skills tab
-  (list, Markdown editor), autonomy selector in the Model tab.
+  collapsible tool activity rows, bot panel: a list of sections (AI model, Permissions, Memory, Skills,
+  Routines, Files and pages, Browser), each opening its own page. The autonomy selector is under Permissions.
 
-# Phase 3: built-in browser the bot controls
+# Built-in browser the bot controls
 
-Goal: each bot has its own browser inside the Silas window, next to the chat. The bot drives it with
+Each bot has its own browser inside the Silas window, next to the chat. The bot drives it with
 tools; the user watches live, can take over at any time (a sign-in, a captcha) and hand it back.
-The phase 1 job-application flow is rebuilt on top. The external Chrome session stays as a fallback.
+The job-application flow is built on top. The external Chrome session stays as a fallback.
 
-## silas-browser (owner: browser-agent agent)
+## silas-browser
 - `driver::PageDriver` (async-trait, `Send + Sync`):
   `eval(&self, script: &str) -> Result<serde_json::Value>` evaluates a JS expression (may be a
   Promise) in the page's main frame and returns its JSON value; `navigate(url)`, `current_url()`,
@@ -199,7 +198,7 @@ The phase 1 job-application flow is rebuilt on top. The external Chrome session 
   page scripts in real headless Chromium through `CdpDriver` against local fixture pages (Chromium
   is at /opt/pw-browsers/chromium; skip with a clear message if it is missing).
 
-## app (owner: app agent)
+## app
 - Tauri `unstable` multi-webview: one child webview per bot (`label = "bot-browser-<botId>"`), created
   lazily, positioned over the Browser pane's rectangle reported by the front end, hidden when the
   pane is hidden, with its own data directory `<data_dir>/browser/<botId>` so sign-ins persist per bot.
@@ -217,12 +216,12 @@ The phase 1 job-application flow is rebuilt on top. The external Chrome session 
 - The application browser (`open_browser` tool, `/apply`, "Apply to this job: URL") opens in the
   embedded pane by default; Settings has "Use external Chrome for applications" for the old flow.
 
-# Phase 4: vault and connectors
+# Vault and connectors
 
-Goal: a vault good enough to be the bot's only way into accounts, and a connector framework so any
+A vault good enough to be the bot's only way into accounts, and a connector framework so any
 app plugs in as tools, through built-in connectors or any MCP server.
 
-## silas-core (owner: core agent)
+## silas-core
 - Store v3 tables and methods:
   `connectors` (`ConnectorConfig { id, kind: builtin|mcp, name, enabled, bot_ids: Vec<String> (empty = all bots),
   tool_overrides: BTreeMap<String, ToolOverride { enabled, risk: Option<"safe"|"risky"> }>, config: serde_json::Value, created_at }`)
@@ -230,7 +229,7 @@ app plugs in as tools, through built-in connectors or any MCP server.
   `vault_grants_list/upsert/delete`; `vault_audit` (`VaultUse { at, bot_id, site, user, action: fill|totp|reveal }`)
   with `vault_audit_append`, `vault_audit_list(limit)`. Secrets never go in these tables.
 
-## silas-connectors: vault (owner: core agent)
+## silas-connectors: vault
 - TOTP: `vault::totp_save(index_dir, site, user, otpauth_uri_or_base32)`, `totp_code(..) -> (code, seconds_left)`
   (RFC 6238, SHA1/256/512, 6-8 digits), secret in the keychain next to the password.
 - Import: `vault::import_csv(index_dir, csv_text) -> ImportReport { added, skipped, duplicates }` for Chrome/Edge,
@@ -239,7 +238,7 @@ app plugs in as tools, through built-in connectors or any MCP server.
 - `browser_sign_in` (silas-browser) gets an optional TOTP step: if the page shows a one-time-code field
   and a TOTP secret exists for that site and the bot has a grant, fill it. Grants checked by the app.
 
-## silas-connectors: framework and MCP (owner: connectors agent)
+## silas-connectors: framework and MCP
 - `framework::Connector` (async-trait): `id()`, `name()`, `status() -> ConnectorStatus { ok, message }`,
   `specs() -> Vec<ToolSpec>`, `call(&ToolCall) -> Result<String>`. `ConnectorHub::new(Vec<Arc<dyn Connector>>)`
   implements `silas_ai::tools::ToolHost`, namespacing tool names as `<connector>__<tool>` (<= 64 chars,
@@ -256,7 +255,7 @@ app plugs in as tools, through built-in connectors or any MCP server.
   servers (verify each package exists on the npm registry: GitHub, Notion, Linear, Slack, filesystem,
   fetch, memory, Brave search, Google Drive), shown as one-click setup.
 
-## app (owner: app agent)
+## app
 - Connectors screen: catalog cards, "Add MCP server" (stdio command or URL, keys), Test connection, enable,
   per-bot access, tool list with enable/risk overrides, status dots; Gmail and jobs move here.
 - Vault screen: list with search, add/edit with generator and TOTP (paste otpauth URI or scan text),
@@ -267,15 +266,9 @@ app plugs in as tools, through built-in connectors or any MCP server.
   `catalog_list`, `vault_totp_save`, `vault_totp_code`, `vault_import_csv`, `vault_generate`,
   `vault_grants_list`, `vault_grant_save`, `vault_audit_list`.
 
-# Phases 5 and 6: routines, rooms, polish and release (built together by a swarm)
+# Routines and rooms
 
-Five agents work at once. Shared files in the app (`src-tauri/src/main.rs` invoke_handler list,
-`commands/mod.rs`, `host.rs` tool registry, `state.rs` AppState, `src/lib/api.ts`, `src/lib/types.ts`,
-`src/mock/ipc.ts`, `Shell.svelte`, `BotPanel.svelte`, `Sidebar.svelte`): **only add lines or small
-blocks; never rewrite, reorder or reformat others' code**; re-read a shared file right before each edit.
-New code goes in new files you own.
-
-## A. Routine engine (owner: routines-core agent) — `crates/silas-core`
+## Routine engine — `crates/silas-core`
 - `routines::Schedule` (serde tagged `kind`): `Once { at }`, `Interval { every_minutes, window?: { start "HH:MM", end "HH:MM", days } }`,
   `Daily { times: ["HH:MM"], days: [mon..sun] }`, `Monthly { day, time }`, `Cron { expr }`, all with
   `timezone` (IANA, default local). `Schedule::next_after(DateTime<Utc>) -> Option<DateTime<Utc>>`, DST-safe.
@@ -287,7 +280,7 @@ New code goes in new files you own.
   with `run_start/run_finish/runs_list(routine_id, limit)`; `routines_due(now)`; `routine_upsert/delete`.
   Auto-pause after 3 consecutive failures (`paused_reason`).
 
-## B. Routine runner and screens (owner: routines-app agent) — app
+## Routine runner and screens — app
 - A scheduler task in the app (tokio) wakes at the earliest `next_run_at`, runs due routines as a normal bot
   turn (`agent::run`) in the routine's chat with a "Routine: <name>" header message, records the run, posts the
   result, raises an OS notification (tauri-plugin-notification). Missed runs while the app was closed run
@@ -300,7 +293,7 @@ New code goes in new files you own.
 - Commands: `routines_list`, `routine_save`, `routine_delete`, `routine_toggle`, `routine_run_now`,
   `routine_runs`, `schedule_preview {text|schedule} -> {schedule, next: [..3], error?}`.
 
-## C. Rooms: bots hand work to each other (owner: rooms agent) — app
+## Rooms: bots hand work to each other — app
 - In group chats, each member bot gets tools `room_handoff {to_bot, task}` (Safe) and `room_ask {to_bot, question}`
   (Safe), and sees the member list with roles. A room orchestrator runs turns: user message -> addressed bot
   (an @mention, else the room's lead bot, else the first member) -> handoffs run the target bot's turn with the
@@ -308,23 +301,6 @@ New code goes in new files you own.
   Approval cards still come to the user. "Stop room" halts the chain.
 - Room settings: lead bot, members, "bots may hand off without asking" toggle. @mention autocomplete in the
   group composer. Handoffs render as compact "Nova → Quill: …" rows.
-
-## D. Platforms and release (owner: platform agent)
-- macOS `EmbeddedDriver` eval via objc2 `evaluateJavaScript:completionHandler:` (compile-check only if no Mac).
-- Update check: on startup and daily, query the GitHub Releases API of the configured repository for a
-  newer `silas-v*` tag; show a "Silas X.Y is available" banner linking to the release (no auto-install).
-- `.github/workflows/silas-release.yml`: on `silas-v*` tags and manual dispatch, build and test the Silas
-  workspace and produce installers for Windows (NSIS), macOS (dmg, universal) and Linux (AppImage, deb) with
-  tauri-action, attaching them to a draft release; `.github/workflows/silas-ci.yml`: on PRs touching `silas/**`,
-  run cargo test/clippy and `pnpm build` on Ubuntu and Windows. Must not change existing workflows.
-- `silas/README.md`: install, build from source, data locations, architecture overview.
-
-## E. Onboarding and polish (owner: polish agent) — app front end only
-- Onboarding refresh: welcome, connect an AI (with live check), create your first bot from templates (job hunt,
-  research, inbox, planner — instructions, skills and suggested connectors), import from Dusk/ChatGPT/Claude,
-  done. Skippable, resumable.
-- Motion and polish pass: message entrance, typing, panel transitions, skeleton loading, empty states, keyboard
-  shortcuts sheet (Ctrl+/), focus rings, reduced motion respected everywhere, light theme toggle.
 
 # Routines that start from events
 

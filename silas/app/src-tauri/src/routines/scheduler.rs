@@ -7,7 +7,8 @@ use silas_core::Store;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::view::run_view;
-use super::Routines;
+use super::run::{notify, Note};
+use super::{Routines, Started};
 use crate::state::{now_ms, Shared};
 
 /// The longest the scheduler sleeps, so it notices a changed system clock or a computer that slept.
@@ -16,6 +17,7 @@ pub const MAX_SLEEP: Duration = Duration::from_secs(60);
 const STARTUP_DELAY: Duration = Duration::from_secs(8);
 const RETRY_OPEN: Duration = Duration::from_secs(30);
 pub const BUSY: &str = "Skipped: the previous run was still going.";
+pub const UNANSWERED: &str = "Skipped: the run before it still waits for your answer in the routine’s chat.";
 pub const INTERRUPTED: &str = "Silas closed before this run finished.";
 
 pub trait Clock: Send + Sync {
@@ -33,7 +35,8 @@ impl Clock for SystemClock {
 /// A due routine the scheduler recorded a run for.
 pub enum Due {
     Start(Box<Routine>, RoutineRun),
-    Skipped(RoutineRun),
+    /// The note reminds the person of the question that holds the routine up.
+    Skipped(RoutineRun, Option<Note>),
 }
 
 /// Records a run for every routine due now and moves each one's next run past now, so runs missed
@@ -44,7 +47,11 @@ pub fn take_due(store: &Store, routines: &Routines, clock: &dyn Clock) -> Result
     for routine in store.routines_due(now)? {
         let run = store.run_start(&routine.id, now)?;
         if !routines.claim(&routine.id) {
-            due.push(Due::Skipped(store.run_finish(&run.id, RunStatus::Skipped, BUSY, None, now)?));
+            let asks = routines.asks_person(routine.chat_id.as_deref());
+            let reminded = store.runs_list(&routine.id, 2)?.get(1).is_some_and(|before| before.status == RunStatus::Skipped);
+            let remind = (asks && !reminded).then(|| Note { title: format!("{} still needs you", routine.name), body: "It can't run again until you answer in its chat.".into() });
+            let run = store.run_finish(&run.id, RunStatus::Skipped, if asks { UNANSWERED } else { BUSY }, None, now)?;
+            due.push(Due::Skipped(run, remind));
             continue;
         }
         let fresh = store.routine_get(&routine.id)?.unwrap_or(routine);
@@ -83,8 +90,11 @@ pub async fn run(app: AppHandle) {
             Ok(due) => {
                 for item in due {
                     match item {
-                        Due::Start(routine, run) => super::start_run(app.clone(), state.clone(), *routine, run, Vec::new()),
-                        Due::Skipped(run) => {
+                        Due::Start(routine, run) => super::start_run(app.clone(), state.clone(), *routine, run, Started::OnSchedule),
+                        Due::Skipped(run, remind) => {
+                            if let Some(note) = remind {
+                                notify(&app, &note);
+                            }
                             let _ = app.emit("routine:run", run_view(&run, None));
                         }
                     }
@@ -149,7 +159,7 @@ mod tests {
         due.iter()
             .filter_map(|d| match d {
                 Due::Start(routine, _) => Some(routine.name.clone()),
-                Due::Skipped(_) => None,
+                Due::Skipped(..) => None,
             })
             .collect()
     }
@@ -220,10 +230,29 @@ mod tests {
         assert!(routines.claim(&routine.id));
         let due = take_due(&store, &routines, &ManualClock::at(utc(14, 8, 0))).unwrap();
         assert!(started(&due).is_empty());
-        let Due::Skipped(run) = &due[0] else { panic!("expected a skipped run") };
+        let Due::Skipped(run, None) = &due[0] else { panic!("expected a skipped run") };
         assert_eq!((run.status, run.summary.as_str()), (RunStatus::Skipped, BUSY));
         assert_eq!(store.routine_get(&routine.id).unwrap().unwrap().next_run_at, Some(utc(15, 8, 0)));
         assert!(routines.is_running(&routine.id), "the first run keeps its claim");
+    }
+
+    #[test]
+    fn a_routine_held_up_by_a_question_reminds_the_person_once() {
+        let (_dir, store) = store();
+        let routines = Routines::default();
+        let routine = add(&store, "brief", true, weekdays_at_eight(), utc(14, 7, 0));
+        store.routine_upsert_at(&Routine { chat_id: Some("chat".into()), ..routine.clone() }, utc(14, 7, 0)).unwrap();
+        let asked = store.run_start(&routine.id, utc(14, 7, 30)).unwrap();
+        store.run_finish(&asked.id, RunStatus::NeedsApproval, "Waiting", None, utc(14, 7, 31)).unwrap();
+        assert!(routines.claim(&routine.id));
+        let request = crate::approval::ApprovalRequest { request_id: "r".into(), call_id: "c".into(), chat_id: "chat".into(), bot_id: "b".into(), tool: "t".into(), arguments: serde_json::Value::Null, risk: silas_ai::Risk::Risky, about: None, sign_in: None, rule: None };
+        crate::state::lock(&routines.waiting).insert("c".into(), request);
+        let skipped = |day: u32| match take_due(&store, &routines, &ManualClock::at(utc(day, 8, 0))).unwrap().remove(0) {
+            Due::Skipped(run, remind) => (run.summary, remind.map(|note| note.title)),
+            Due::Start(..) => panic!("expected a skipped run"),
+        };
+        assert_eq!(skipped(14), (UNANSWERED.to_owned(), Some("brief still needs you".to_owned())));
+        assert_eq!(skipped(15), (UNANSWERED.to_owned(), None));
     }
 
     #[test]

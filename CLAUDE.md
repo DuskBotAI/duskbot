@@ -1,12 +1,32 @@
-@AGENTS.md
+# Building Silas
 
-## Getting someone started
+Follow pstack for any change to Silas beyond a small edit. It is a Claude Code
+plugin. The `Skill` tool refuses most of its skills, so read them as files:
 
-When someone clones or forks this repo and asks to set it up, initialize it, or just start working:
+```sh
+find ~/.claude/plugins/cache ~/.claude/plugins/synced -path "*/skills/poteto-mode/SKILL.md"
+```
 
-1. `pnpm install`
-2. Run the app: `pnpm dev:app` starts the UI (127.0.0.1:5199) and the desktop window, which runs the harness (127.0.0.1:8799) as its own child, so This Mac works. The harness restarts when a file in `server/` or `shared/` changes (`DUSK_DEV_SERVER_WATCH=0` turns that off) and when it dies; stop a separate `pnpm dev:server` first, the app refuses a taken port. Browser only: `pnpm dev:server` plus `pnpm dev` (no This Mac there).
-3. Test bots: the first harness start on a brand-new workspace adds eight invented test bots (Nova, Quill, Rivet, Tally, Echo, Juno, Basil, Moss) in a "Test bots" sidebar section, with chats, memory, skills, a room, routines (all off) and webhooks, so nobody starts from zero bots. It happens once per workspace and never again, even after they are removed. If they are missing, run `pnpm test-bots` while the server is up; `pnpm test-bots --remove` deletes only what it created. `DUSK_NO_TEST_BOTS=1` skips the automatic seeding.
-4. Messages to the test bots get real replies through the person's own engine sign-in (Claude Code etc.), so they use that account's usage.
+Read that file, then the playbook in `playbooks/` that fits the task, and follow
+its steps. If nothing is found, say that pstack is not installed and carry on
+with the rules below.
 
-`pnpm demo` starts a fully separate copy with the same test bots and richer history (harness 8899, UI 5299, data in ~/.duskbot-demo); `pnpm demo stop` stops it.
+These rules win over pstack:
+
+- Prove a change in the running app before calling it done. For a bug, reproduce
+  it first.
+- Test by hand, the way a person would use the feature, and A/B test the build
+  with the change against the one without it. Report both results.
+- Merge, release or deploy only when Hrithik has said so for that work. pstack's
+  Shipping and Autopilot-full playbooks merge pull requests on their own.
+- Use this repository's pull request template, not pstack's headings.
+
+## Comments
+
+Write a comment only for what the code cannot say: a license notice, a fact
+forced by something outside this code (a vendor, OS, browser or protocol, with
+its version), the doc comment of a public contract, a link to an upstream issue,
+or a security invariant or known risk. Do not narrate the next line, restate a
+name or record history. When our own code needs a paragraph to explain a
+surprise, change the code instead. Never suppress a lint rule that guards
+correctness.

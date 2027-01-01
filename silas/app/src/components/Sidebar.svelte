@@ -135,7 +135,7 @@
 
   const chatRows = $derived(app.scope === "groups" ? app.groupChats() : app.allChats());
   const activeId = $derived(app.activeChat?.id ?? null);
-  const routinesWaiting = $derived(routines.list.some((r) => r.lastStatus === "needs_approval"));
+  const routinesWaiting = $derived(routines.list.some((r) => r.needsYou));
   onMount(() => void routines.load());
 </script>
 

@@ -29,6 +29,8 @@ pub struct RoutineDetail {
     pub consecutive_failures: u32,
     pub paused_reason: Option<String>,
     pub running: bool,
+    /// Its run waits for the person's answer in the routine's chat.
+    pub needs_you: bool,
     pub autonomy_override: Option<Autonomy>,
     pub triggers: Triggers,
     /// Events waiting for a run.
@@ -44,7 +46,7 @@ pub fn schedule_of(routine: &Routine) -> Option<Schedule> {
 pub fn detail(state: &AppState, routine: &Routine) -> RoutineDetail {
     let last_status = state.store.runs_list(&routine.id, 1).ok().and_then(|runs| runs.first().map(|run| run.status));
     let (waiting_events, event_note) = super::events::status(state, routine);
-    RoutineDetail { waiting_events, event_note, ..detail_with(routine, last_status, state.routines.is_running(&routine.id)) }
+    RoutineDetail { waiting_events, event_note, needs_you: state.routines.asks_person(routine.chat_id.as_deref()), ..detail_with(routine, last_status, state.routines.is_running(&routine.id)) }
 }
 
 pub fn detail_with(routine: &Routine, last_status: Option<RunStatus>, running: bool) -> RoutineDetail {
@@ -64,6 +66,7 @@ pub fn detail_with(routine: &Routine, last_status: Option<RunStatus>, running: b
         consecutive_failures: routine.consecutive_failures,
         paused_reason: routine.paused_reason.clone(),
         running,
+        needs_you: false,
         autonomy_override: routine.autonomy_override,
         triggers: routine.triggers.clone(),
         waiting_events: 0,

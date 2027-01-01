@@ -33,11 +33,11 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let seq = 0;
 
-  async function check(text: string | null, schedule: RoutineSchedule | null) {
+  async function check(text: string | null, fields: RoutineSchedule | null) {
     const mine = ++seq;
     pending = true;
     try {
-      const result = await api.schedulePreview(text, schedule);
+      const result = await api.schedulePreview(text, fields);
       if (mine !== seq) return;
       preview = result;
       if (text !== null && result.schedule && !result.error) schedule = result.schedule;
@@ -59,6 +59,7 @@
       void check(null, $state.snapshot(schedule) as RoutineSchedule);
       return;
     }
+    pending = true;
     timer = setTimeout(() => check(text, null), 260);
   }
 

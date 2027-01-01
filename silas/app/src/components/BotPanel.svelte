@@ -1,102 +1,28 @@
 <script lang="ts">
   import { api, errorText } from "../lib/api";
-  import { fileName, libraryCategory, LM_STUDIO_URL, localModelTags, localModelWarnings, PROVIDERS, providerKind, providerLabel, timeLabel, type LibraryCategory } from "../lib/format";
+  import { fileName, libraryCategory, modelLabel, timeLabel, type LibraryCategory } from "../lib/format";
   import { pickFile } from "../lib/links";
-  import { isMac } from "../lib/platform";
   import { pages } from "../lib/pages.svelte";
-  import { app, type PanelTab } from "../lib/state.svelte";
-  import type { Autonomy, Bot, BrowserStatus, Chat, Connection, LocalModel } from "../lib/types";
-  import AllowRules from "./AllowRules.svelte";
+  import { app, type PanelSection } from "../lib/state.svelte";
+  import type { Bot, BrowserStatus, Chat } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
-  import CheckWork from "./CheckWork.svelte";
-  import RunCommands from "./RunCommands.svelte";
-  import UseApps from "./UseApps.svelte";
+  import ModelTab from "./ModelTab.svelte";
+  import PermissionsTab, { AUTONOMY } from "./PermissionsTab.svelte";
   import SkillsTab from "./SkillsTab.svelte";
   import RoutinesTab from "./routines/RoutinesTab.svelte";
-  import { routines as routineStore } from "../lib/routines.svelte";
+  import { routines } from "../lib/routines.svelte";
 
   let { bot, chat }: { bot: Bot; chat: Chat | null } = $props();
 
-  const tabs: { id: PanelTab; label: string; icon: IconName }[] = [
-    { id: "model", label: "Model", icon: "cpu" },
-    { id: "memory", label: "Memory", icon: "book" },
-    { id: "skills", label: "Skills", icon: "spark" },
-    { id: "computer", label: "Browser", icon: "globe" },
-    { id: "library", label: "Library", icon: "folder" },
-    { id: "routines", label: "Routines", icon: "calendar" },
-    { id: "activity", label: "Activity", icon: "activity" },
-  ];
-
-  let edit = $state<Connection>({ provider: "ollama", model: "", workspaceActions: false, baseUrl: "" });
-  let editFor = $state("");
-  let models = $state<string[]>([]);
-  let lmModels = $state<LocalModel[]>([]);
-  let modelsError = $state<string | null>(null);
-  let loadingModels = $state(false);
-  let feedback = $state<{ text: string; ok: boolean } | null>(null);
-  let saving = $state(false);
   let renaming = $state<string | null>(null);
-  let autonomyNote = $state<{ text: string; ok: boolean } | null>(null);
-
-  const AUTONOMY: { id: Autonomy; label: string; detail: string }[] = [
-    { id: "ask_every_time", label: "Ask every time", detail: "Approve each tool before it runs, even reading memory." },
-    { id: "ask_for_risky", label: "Ask for changes", detail: "Reading and remembering run on their own; anything that changes your chats, routines or browser waits for you." },
-    { id: "run_alone", label: "Run on its own", detail: "Tools run without asking, except commands that want internet and the first use of an app on this PC. You still see each step in the chat." },
-  ];
-
-  async function setAutonomy(autonomy: Autonomy) {
-    if (autonomy === bot.autonomy) return;
-    autonomyNote = null;
-    try {
-      app.upsertBot(await api.botUpdate({ botId: bot.id, autonomy }));
-      autonomyNote = { text: "Saved. Applies from the next message.", ok: true };
-    } catch (error) {
-      autonomyNote = { text: errorText(error), ok: false };
-    }
-  }
-
   let query = $state("");
   let category = $state<"all" | LibraryCategory>("all");
   let alphabetical = $state(false);
   let expanded = $state(false);
   let libraryNote = $state<string | null>(null);
 
-  $effect(() => {
-    if (editFor !== bot.id) {
-      editFor = bot.id;
-      edit = { ...bot.connection };
-      feedback = null;
-      autonomyNote = null;
-      models = [];
-      lmModels = [];
-    }
-  });
-
-  $effect(() => {
-    if (app.panelTab === "model" && edit.provider === "lm_studio") void loadLmStudio(false);
-    else if (app.panelTab === "model" && (edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router")) {
-      void loadModels(edit.provider);
-    }
-  });
-
-  const kind = $derived(providerKind(edit.provider));
-  const status = $derived(app.providerStatus(edit.provider));
-  const changed = $derived(
-    edit.provider !== bot.connection.provider ||
-      edit.model.trim() !== bot.connection.model ||
-      edit.workspaceActions !== bot.connection.workspaceActions ||
-      edit.baseUrl.trim() !== bot.connection.baseUrl,
-  );
-  const valid = $derived(
-    (kind !== "api" && edit.provider !== "lm_studio") ||
-      !!edit.model.trim() ||
-      (edit.provider === "open_ai" && !!app.workspace.openaiDefaultModel) ||
-      false,
-  );
-  const lmPicked = $derived(lmModels.find((m) => m.id === edit.model.trim()));
-  const missingKey = $derived(kind === "api" && status !== undefined && !status.keySaved && !status.sessionKey);
   const browser = $derived(chat ? app.browser[chat.id] : undefined);
   const pane = $derived(app.pane[bot.id]);
   const paneLabel = $derived.by((): { text: string; tone: string } => {
@@ -109,17 +35,48 @@
   $effect(() => {
     if (app.panelTab === "computer" && !app.workspace.externalBrowser) void app.refreshPane(bot.id);
   });
-  const routines = $derived(app.workspace.routines.filter((r) => r.botId === bot.id));
-  function routineState(id: string): string {
-    const live = routineStore.list.find((r) => r.id === id);
-    if (!live) return "Paused";
-    return live.enabled ? `On · ${live.scheduleText}` : "Paused";
-  }
+  const browserHint = $derived.by(() => {
+    if (app.workspace.externalBrowser) {
+      if (browser?.state === "needs_you") return { hint: "Needs you", alert: true };
+    } else if (pane?.attention || pane?.userHasControl) return { hint: paneLabel.text, alert: true };
+    return { hint: "Websites it opens for you" };
+  });
+
+  const modelHint = $derived.by(() => {
+    if (app.needsSetup(bot.connection.provider)) return { hint: "Needs setting up", alert: true };
+    return { hint: modelLabel(bot.connection, app.workspace.openaiDefaultModel) };
+  });
+
+  $effect(() => {
+    if (!routines.loaded) void routines.load();
+  });
+  const routinesHint = $derived.by(() => {
+    const mine = routines.forBot(bot.id);
+    if (mine.some((r) => r.needsYou)) return { hint: "Needs you", alert: true };
+    const on = mine.filter((r) => r.enabled).length;
+    if (!mine.length) return { hint: "Jobs it does on a schedule" };
+    return { hint: on ? `${on} on` : "All paused" };
+  });
+
+  const sections = $derived<{ id: PanelSection; label: string; icon: IconName; hint: string; alert?: boolean }[]>([
+    { id: "model", label: "AI model", icon: "cpu", ...modelHint },
+    { id: "permissions", label: "Permissions", icon: "shield", hint: app.usesTools(bot.connection.provider) ? AUTONOMY[bot.autonomy].summary : "Can only chat for now" },
+    { id: "memory", label: "Memory", icon: "book", hint: `What ${bot.name} remembers` },
+    { id: "skills", label: "Skills", icon: "spark", hint: "Teach it how you like things done" },
+    { id: "routines", label: "Routines", icon: "calendar", ...routinesHint },
+    { id: "library", label: "Files and pages", icon: "folder", hint: "Things it made and files you added" },
+    { id: "computer", label: "Browser", icon: "globe", ...browserHint },
+  ]);
+  const section = $derived(sections.find((s) => s.id === app.panelTab));
+
   const PAGES_SHOWN = 6;
+  const FILES_SHOWN = 5;
   let allPages = $state(false);
   const botPages = $derived(pages.list.filter((p) => p.botId === bot.id));
   const shownPages = $derived(allPages ? botPages : botPages.slice(0, PAGES_SHOWN));
+  const searchable = $derived(bot.library.length > FILES_SHOWN);
   const files = $derived.by(() => {
+    if (!searchable) return [...bot.library].reverse();
     const q = query.trim().toLowerCase();
     const list = [...bot.library]
       .reverse()
@@ -127,67 +84,6 @@
     if (alphabetical) list.sort((a, b) => fileName(a).toLowerCase().localeCompare(fileName(b).toLowerCase()));
     return list;
   });
-
-  let lastProvider = "";
-  async function loadModels(provider: Connection["provider"]) {
-    if (lastProvider === provider && models.length) return;
-    lastProvider = provider;
-    loadingModels = true;
-    modelsError = null;
-    try {
-      models = await api.modelsList(provider, edit.baseUrl || undefined);
-    } catch (error) {
-      models = [];
-      modelsError = errorText(error);
-    } finally {
-      loadingModels = false;
-    }
-  }
-
-  let lmLoadedFor: string | null = null;
-  async function loadLmStudio(force: boolean) {
-    const address = edit.baseUrl.trim();
-    if (!force && lmLoadedFor === address) return;
-    lmLoadedFor = address;
-    loadingModels = true;
-    modelsError = null;
-    try {
-      lmModels = await api.lmStudioModels(address || undefined);
-      if (!edit.model.trim() && lmModels.length) edit.model = lmModels[0].id;
-    } catch (error) {
-      lmModels = [];
-      modelsError = errorText(error);
-    } finally {
-      loadingModels = false;
-    }
-  }
-
-  function pickProvider(provider: Connection["provider"]) {
-    const keepsAddress = provider === "open_ai_compatible" || provider === "lm_studio";
-    edit = { provider, model: "", workspaceActions: false, baseUrl: keepsAddress ? edit.baseUrl : "" };
-    models = [];
-    lmModels = [];
-    lmLoadedFor = null;
-    lastProvider = "";
-    feedback = null;
-  }
-
-  async function useModel() {
-    saving = true;
-    try {
-      const updated = await api.botUpdate({
-        botId: bot.id,
-        connection: { ...edit, model: edit.model.trim(), baseUrl: edit.baseUrl.trim() },
-      });
-      app.upsertBot(updated);
-      edit = { ...updated.connection };
-      feedback = { text: "Saved. New replies use this model.", ok: true };
-    } catch (error) {
-      feedback = { text: errorText(error), ok: false };
-    } finally {
-      saving = false;
-    }
-  }
 
   async function saveName() {
     if (renaming === null) return;
@@ -204,14 +100,14 @@
   async function addFile() {
     libraryNote = null;
     try {
-      const path = await pickFile("Add to library");
+      const path = await pickFile("Add a file");
       if (!path) return;
       if (bot.library.includes(path)) {
-        libraryNote = "Already in this library.";
+        libraryNote = "Already added.";
         return;
       }
       app.upsertBot(await api.botUpdate({ botId: bot.id, library: [...bot.library, path] }));
-      libraryNote = "File linked.";
+      libraryNote = "File added.";
     } catch (error) {
       libraryNote = errorText(error);
     }
@@ -254,172 +150,60 @@
     <Icon name="x" size={16} />
   </button>
 
-  <div class="identity">
-    {#key bot.id}
-      <span class="pop"><BotAvatar index={app.avatars.get(bot.id) ?? 0} size={72} /></span>
-    {/key}
-    {#if renaming !== null}
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        class="input name-input"
-        bind:value={renaming}
-        maxlength="60"
-        onkeydown={(e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") renaming = null; }}
-        onblur={saveName}
-        autofocus
-      />
-    {:else}
-      <button class="name" title="Rename bot" onclick={() => (renaming = bot.name)}>
-        {bot.name} <Icon name="edit" size={13} />
+  {#if section}
+    <header>
+      <button class="back" onclick={() => (app.panelTab = "home")}>
+        <Icon name="chevron-left" size={15} /> <span>{bot.name}</span>
       </button>
-    {/if}
-    {#if bot.title}<span class="role">{bot.title}</span>{/if}
-  </div>
-
-  <div class="tabs" role="tablist">
-    {#each tabs as tab (tab.id)}
-      <button role="tab" aria-selected={app.panelTab === tab.id} class:on={app.panelTab === tab.id} onclick={() => (app.panelTab = tab.id)}>
-        <Icon name={tab.icon} size={14} />
-        <span>{tab.label}</span>
-      </button>
-    {/each}
-  </div>
-
-  <div class="body">
-    {#if app.panelTab === "model"}
-      <label class="field">
-        <span>Provider</span>
-        <select class="input" value={edit.provider} onchange={(e) => pickProvider(e.currentTarget.value as Connection["provider"])}>
-          {#each PROVIDERS as p (p.id)}
-            <option value={p.id}>{p.label}</option>
-          {/each}
-        </select>
-      </label>
-
-      {#if edit.provider === "open_ai_compatible"}
-        <label class="field">
-          <span>Base URL</span>
-          <input class="input" bind:value={edit.baseUrl} placeholder="https://host/v1" spellcheck="false" />
-        </label>
-      {:else if edit.provider === "lm_studio"}
-        <label class="field">
-          <span>Server address</span>
-          <input class="input" bind:value={edit.baseUrl} placeholder={LM_STUDIO_URL} spellcheck="false" onchange={() => loadLmStudio(true)} />
-        </label>
-      {/if}
-
-      <label class="field">
-        <span class="label-row">
-          {kind === "plan" ? "Model (optional)" : kind === "local" ? "Local model" : "Model"}
-          {#if edit.provider === "lm_studio"}
-            <button class="mini" disabled={loadingModels} onclick={() => loadLmStudio(true)}>
-              <Icon name="refresh" size={12} /> Refresh
-            </button>
-          {:else if edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router"}
-            <button class="mini" disabled={loadingModels} onclick={() => { lastProvider = ""; loadModels(edit.provider); }}>
-              <Icon name="refresh" size={12} /> Refresh
-            </button>
-          {/if}
-        </span>
-        {#if edit.provider === "lm_studio" && lmModels.length}
-          <select class="input" bind:value={edit.model}>
-            {#each lmModels as m (m.id)}
-              {@const tags = localModelTags(m)}
-              <option value={m.id}>{m.id}{tags.length ? ` · ${tags.join(" · ")}` : ""}</option>
-            {/each}
-            {#if edit.model && !lmPicked}<option value={edit.model}>{edit.model}</option>{/if}
-          </select>
-        {:else if models.length && edit.provider !== "open_ai_compatible" && edit.provider !== "lm_studio"}
-          <select class="input" bind:value={edit.model}>
-            <option value="">{kind === "local" ? "Automatic" : edit.provider === "open_ai" ? `API default${app.workspace.openaiDefaultModel ? ` (${app.workspace.openaiDefaultModel})` : ""}` : "Choose a model"}</option>
-            {#each models as m (m)}
-              <option value={m}>{m}</option>
-            {/each}
-            {#if edit.model && !models.includes(edit.model)}<option value={edit.model}>{edit.model}</option>{/if}
-          </select>
-        {:else}
-          <input
-            class="input"
-            bind:value={edit.model}
-            placeholder={kind === "plan" ? "Use the plan default" : status?.defaultModel || "Model ID from your provider"}
-            spellcheck="false"
-            maxlength="200"
-          />
-        {/if}
-      </label>
-      {#if loadingModels}<p class="note">Loading models…</p>{/if}
-      {#if modelsError}<p class="note warn-text">{modelsError}</p>{/if}
-      {#if lmPicked && edit.provider === "lm_studio"}
-        {#each localModelWarnings(lmPicked, edit.workspaceActions) as warning (warning)}
-          <p class="note warn-text">{warning}</p>
-        {/each}
-        {#if !lmPicked.loaded}
-          <p class="note">LM Studio loads this model on the first message if Just-in-Time loading is on in its Developer settings. That first reply can take a minute.</p>
-        {/if}
-      {/if}
-
-      {#if app.usesTools(edit.provider)}
-        <label class="check">
-          <input type="checkbox" bind:checked={edit.workspaceActions} />
-          Let it create and rename chats and save routines
-        </label>
-      {/if}
-
-      <p class="note">
-        {#if edit.provider === "lm_studio"}
-          Replies run in LM Studio{edit.baseUrl.trim() ? " on your network" : " on this computer"}. Nothing goes to the internet.
-        {:else if kind === "local"}
-          Replies run on this computer with Ollama.
-        {:else}
-          Replies send {bot.name}’s instructions and recent messages to {providerLabel(edit.provider)}.
-        {/if}
-      </p>
-      {#if missingKey}
-        <button class="warn-box" onclick={() => { app.settingsProvider = edit.provider; app.openSettings("providers"); }}>
-          <Icon name="key" size={14} /> Add a {providerLabel(edit.provider)} key in Providers
+      <h3>{section.label}</h3>
+    </header>
+  {:else}
+    <div class="identity">
+      {#key bot.id}
+        <span class="pop"><BotAvatar index={app.avatars.get(bot.id) ?? 0} size={72} /></span>
+      {/key}
+      {#if renaming !== null}
+        <!-- svelte-ignore a11y_autofocus -->
+        <input
+          class="input name-input"
+          bind:value={renaming}
+          maxlength="60"
+          onkeydown={(e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") renaming = null; }}
+          onblur={saveName}
+          autofocus
+        />
+      {:else}
+        <button class="name" title="Rename bot" onclick={() => (renaming = bot.name)}>
+          {bot.name} <Icon name="edit" size={13} />
         </button>
       {/if}
+      {#if bot.title}<span class="role">{bot.title}</span>{/if}
+    </div>
+  {/if}
 
-      <button class="btn primary" disabled={!changed || !valid || saving} onclick={useModel}>Use model</button>
-      {#if feedback}<p class="note" class:ok-text={feedback.ok} class:warn-text={!feedback.ok}>{feedback.text}</p>{/if}
-
-      <h4>When it uses tools</h4>
-      {#if !app.usesTools(bot.connection.provider)}
-        {@const client = app.providerStatus(bot.connection.provider)}
-        <p class="note">
-          {client?.available ? "Update" : "Install"} {client?.client} to let {bot.name} use tools.
-          {#if client?.available}Until then it can only chat.{/if}
-        </p>
-      {:else}
-        <div class="autonomy" role="radiogroup" aria-label="When it uses tools">
-          {#each AUTONOMY as option (option.id)}
-            <button
-              role="radio"
-              aria-checked={bot.autonomy === option.id}
-              class:on={bot.autonomy === option.id}
-              onclick={() => setAutonomy(option.id)}
-            >
-              <span class="dot"></span>
-              <span class="a-text">
-                <strong>{option.label}</strong>
-                <span>{option.detail}</span>
-              </span>
-            </button>
-          {/each}
-        </div>
-        {#if autonomyNote}
-          <p class="note" class:ok-text={autonomyNote.ok} class:warn-text={!autonomyNote.ok}>{autonomyNote.text}</p>
-        {/if}
-        <CheckWork {bot} />
-        <RunCommands {bot} />
-        <UseApps {bot} />
-        <AllowRules {bot} />
-      {/if}
-    {:else if app.panelTab === "memory"}
+  <div class="body">
+    {#if !section}
+      <nav aria-label="{bot.name}’s settings">
+        {#each sections as item (item.id)}
+          <button class="section" onclick={() => (app.panelTab = item.id)}>
+            <span class="f-icon"><Icon name={item.icon} size={16} /></span>
+            <span class="s-text">
+              <strong>{item.label}</strong>
+              <span class:alert={item.alert}>{item.hint}</span>
+            </span>
+            <Icon name="chevron-right" size={14} />
+          </button>
+        {/each}
+      </nav>
+    {:else if section.id === "model"}
+      {#key bot.id}<ModelTab {bot} />{/key}
+    {:else if section.id === "permissions"}
+      <PermissionsTab {bot} />
+    {:else if section.id === "memory"}
       <MemoryTab {bot} />
-    {:else if app.panelTab === "skills"}
+    {:else if section.id === "skills"}
       <SkillsTab {bot} />
-    {:else if app.panelTab === "computer"}
+    {:else if section.id === "computer"}
       {#if app.workspace.externalBrowser}
         <div class="status card">
           <div class="status-top">
@@ -471,8 +255,8 @@
             <strong>{bot.name}’s browser</strong>
           {/if}
           <p class="note">
-            {bot.name} browses in a pane beside the chat. Sign in to a site there once and every bot stays signed in.
-            Clicks that submit, pay or send, and signing in with a saved login, wait for your approval. Take over at any time.
+            {bot.name} opens websites beside the chat. Sign in to a site there once and every bot stays signed in. Clicks that
+            submit, pay or send, and signing in with a saved login, wait for your approval.
           </p>
         </div>
         <div class="row">
@@ -485,9 +269,9 @@
         </div>
         <p class="note">Prefer Chrome for applications? Turn on <em>Use external Chrome for applications</em> in Settings → Connectors.</p>
       {/if}
-    {:else if app.panelTab === "routines"}
+    {:else if section.id === "routines"}
       <RoutinesTab {bot} />
-    {:else if app.panelTab === "library"}
+    {:else if section.id === "library"}
       <h4>Pages</h4>
       {#each shownPages as page (page.id)}
         <button class="file" onclick={() => app.showPage(page.id)}>
@@ -502,47 +286,37 @@
         <button class="mini more" onclick={() => (allPages = !allPages)}>{allPages ? "Show fewer" : `Show all ${botPages.length}`}</button>
       {/if}
       <h4>Files</h4>
-      <label class="search">
-        <Icon name="search" size={14} />
-        <input bind:value={query} placeholder="Search this library" spellcheck="false" />
-      </label>
-      <div class="chips">
-        {#each [["all", "All"], ["notes", "Notes"], ["media", "Media"], ["files", "Files"]] as [id, label] (id)}
-          <button class="chip" class:on={category === id} onclick={() => { category = id as typeof category; expanded = false; }}>{label}</button>
-        {/each}
-        <button class="chip sort" class:on={alphabetical} title="Sort by name" onclick={() => (alphabetical = !alphabetical)}>
-          <Icon name="sort" size={13} /> A–Z
-        </button>
-      </div>
+      {#if searchable}
+        <label class="search">
+          <Icon name="search" size={14} />
+          <input bind:value={query} placeholder="Search files" spellcheck="false" />
+        </label>
+        <div class="chips">
+          {#each [["all", "All"], ["notes", "Notes"], ["media", "Media"], ["files", "Files"]] as [id, label] (id)}
+            <button class="chip" class:on={category === id} onclick={() => { category = id as typeof category; expanded = false; }}>{label}</button>
+          {/each}
+          <button class="chip sort" class:on={alphabetical} title="Sort by name" onclick={() => (alphabetical = !alphabetical)}>
+            <Icon name="sort" size={13} /> A–Z
+          </button>
+        </div>
+      {/if}
       <div class="files">
         {#if files.length === 0}
-          <p class="note">{bot.library.length ? "No matching files." : "No files in this library yet."}</p>
+          <p class="note">{bot.library.length ? "No matching files." : "No files yet."}</p>
         {/if}
-        {#each files.slice(0, expanded ? files.length : 5) as path (path)}
+        {#each files.slice(0, expanded ? files.length : FILES_SHOWN) as path (path)}
           <button class="file" title="{path}&#10;Add to this chat’s draft" disabled={!chat} onclick={() => useFile(path)}>
             <span class="f-icon"><Icon name={libraryCategory(path) === "media" ? "image" : "file"} size={15} /></span>
             <span class="f-name">{fileName(path)}</span>
             <Icon name="plus" size={14} />
           </button>
         {/each}
-        {#if files.length > 5}
+        {#if files.length > FILES_SHOWN}
           <button class="mini more" onclick={() => (expanded = !expanded)}>{expanded ? "Show fewer" : `Show all ${files.length}`}</button>
         {/if}
       </div>
-      <button class="btn" onclick={addFile}><Icon name="folder" size={14} /> Add a local file</button>
+      <button class="btn" onclick={addFile}><Icon name="folder" size={14} /> Add a file</button>
       {#if libraryNote}<p class="note">{libraryNote}</p>{/if}
-    {:else}
-      <h4>Routines</h4>
-      {#each routines as routine (routine.id)}
-        <div class="routine card">
-          <strong>{routine.name}</strong>
-          <span class="note">{routineState(routine.id)}</span>
-        </div>
-      {:else}
-        <p class="note">No routines for this bot. Add one in the Routines tab, or ask the bot to save one.</p>
-      {/each}
-      <h4>Voice</h4>
-      <p class="note">Voice calls aren’t available yet. {isMac ? "To dictate, click in the message box, then choose Edit > Start Dictation or press the microphone key." : "On Windows, press Windows + H in the message box to dictate."}</p>
     {/if}
   </div>
 </div>
@@ -582,6 +356,7 @@
   }
 
   .name {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -592,6 +367,8 @@
   }
 
   .name :global(svg) {
+    position: absolute;
+    right: -12px;
     color: var(--faint);
     opacity: 0;
     transition: opacity 0.15s;
@@ -612,48 +389,88 @@
     color: var(--muted);
   }
 
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px;
-    margin: 0 12px;
-    padding: 3px;
-    border-radius: 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-  }
-
-  .tabs button {
+  header {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 6px 0 5px;
-    border-radius: 9px;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--muted);
-    min-width: 0;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 52px 0 12px;
   }
 
-  .tabs button span {
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     max-width: 100%;
+    height: 28px;
+    padding: 0 8px 0 4px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .back span {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .tabs button:hover {
+  .back:hover {
     color: var(--text);
-  }
-
-  .tabs button.on {
     background: var(--surface-2);
-    color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 
-  .tabs button.on :global(svg) {
-    color: var(--accent);
+  h3 {
+    margin: 0;
+    padding-left: 6px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: -8px -6px 0;
+  }
+
+  .section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 8px;
+    border-radius: 12px;
+    text-align: left;
+    color: var(--faint);
+  }
+
+  .section:hover {
+    background: var(--surface);
+  }
+
+  .s-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s-text strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .s-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .s-text .alert {
+    color: var(--warn);
   }
 
   .body {
@@ -669,12 +486,6 @@
     flex-shrink: 0;
   }
 
-  .label-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
   .mini {
     display: inline-flex;
     align-items: center;
@@ -688,19 +499,6 @@
   .mini:hover:not(:disabled) {
     color: var(--text);
     background: var(--surface-2);
-  }
-
-  .warn-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: var(--warn-soft);
-    border: 1px solid var(--warn-line);
-    color: var(--warn);
-    font-size: 12.5px;
-    text-align: left;
   }
 
   .status {
@@ -867,73 +665,6 @@
     margin: 4px 0 -4px;
     font-size: 11.5px;
     color: var(--faint);
-  }
-
-  .routine {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-
-  .autonomy {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .autonomy button {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    text-align: left;
-    transition:
-      border-color 0.15s,
-      background 0.15s;
-  }
-
-  .autonomy button:hover {
-    border-color: var(--border-strong);
-  }
-
-  .autonomy button.on {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-  }
-
-  .dot {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    margin-top: 2px;
-    border-radius: 99px;
-    border: 1.5px solid var(--border-strong);
-    background: var(--bg);
-  }
-
-  .on .dot {
-    border: 4px solid var(--accent);
-  }
-
-  .a-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .a-text strong {
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .a-text span {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--muted);
   }
 
   @keyframes pulse {

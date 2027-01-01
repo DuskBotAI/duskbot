@@ -296,7 +296,7 @@ function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "na
 }
 
 const connectors: ConnectorView[] = [
-  connector({ id: "google", kind: "builtin", preset: "google", name: "Google", description: "One Google sign-in for Gmail, Drive, Docs, Sheets and Calendar: search, read and draft mail, find and read Drive files and Docs, read and edit Sheets, and see and add events. Sending, sheet edits and new events ask for your approval.", status: { state: "ok", message: "Connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar." }, toolCount: 11 }),
+  connector({ id: "google", kind: "builtin", preset: "google", name: "Google", description: "One Google sign-in for Gmail, Drive, Docs, Sheets and Calendar: search, read and draft mail, find and read Drive files and Docs, read and edit Sheets, and see and add events. Sending, sheet edits and new events ask for your approval.", status: { state: "ok", message: params.has("googleEnds") ? "Connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar. Google ends this sign-in on Thursday, January 7." : "Connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar." }, toolCount: 11 }),
   connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
   connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
   connector({
@@ -388,6 +388,7 @@ function pane(botId: string): PaneState {
       if (preset === "busy") state.botBusy = true;
       if (preset === "control") state.userHasControl = true;
       if (preset === "captcha") Object.assign(state, { attention: "captcha", title: "Just a moment…" });
+      if (preset === "approval") Object.assign(state, { botBusy: true, attention: "approval", title: "Check your phone · Northwind Careers" });
       if (preset === "signin") Object.assign(state, { attention: "sign_in", title: "Sign in · Northwind Careers" });
     }
     panes.set(botId, state);

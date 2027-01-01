@@ -76,6 +76,23 @@ const SIGN_UP: &str = r#"<!doctype html><title>Create account</title>
   <button type="submit">Create account</button>
 </form>"#;
 
+const ACCOUNT_LOGIN: &str = r#"<!doctype html><title>Sign in</title>
+<form onsubmit="event.preventDefault(); setTimeout(() => location.assign('/checkpoint/challengesV2/abc'), 1200)">
+  <label>Email <input type="email" autocomplete="username"></label>
+  <label>Password <input type="password"></label>
+  <button type="submit">Sign in</button>
+</form>"#;
+
+/// Signs in once the page has stayed open for a few seconds, as an approval on a phone would.
+const CHALLENGE: &str = r#"<!doctype html><title>LinkedIn App Challenge</title>
+<h1>Check your LinkedIn app</h1>
+<p>We sent a notification to your signed in devices. Open your LinkedIn app and tap Yes to confirm your sign-in attempt.</p>
+<button>Resend</button>
+<script>setTimeout(() => { document.cookie = 'account=1; max-age=31536000; path=/'; location.assign('/account-home'); }, 3500)</script>"#;
+
+const ACCOUNT_JOBS: &str = r#"<!doctype html><title>Jobs</title>
+<p id="who"></p><script>who.textContent = document.cookie.includes('account=1') ? 'Signed in' : 'Sign in to see more';</script>"#;
+
 const CAPTCHA: &str = r#"<!doctype html><title>Check</title>
 <p>Verify you are human</p><div class="g-recaptcha" style="width:300px;height:80px"></div>"#;
 
@@ -88,6 +105,9 @@ fn page(path: &str) -> String {
         "/login-code" => LOGIN_WITH_CODE.into(),
         "/code" => CODE_PAGE.into(),
         "/code-boxes" => CODE_BOXES.into(),
+        "/account/login" => ACCOUNT_LOGIN.into(),
+        "/checkpoint/challengesV2/abc" => CHALLENGE.into(),
+        "/account-jobs" => ACCOUNT_JOBS.into(),
         "/captcha" => CAPTCHA.into(),
         "/sign-up" => SIGN_UP.into(),
         "/results" => format!("<!doctype html><title>Results</title><p>Results for {}</p>", query.replace('+', " ")),
@@ -443,4 +463,16 @@ async fn sign_up_fills_the_email_and_one_new_password_into_every_password_field(
     }
     assert_eq!(vault.password("127.0.0.1", "jobs@example.test").unwrap().as_deref(), Some("Fresh-Pass-42!"));
     driver.close().await;
+}
+
+#[tokio::test]
+async fn a_bot_that_goes_on_after_the_password_still_ends_up_signed_in() {
+    let Some(browser) = Browser::start("approval").await else { return };
+    let login = browser.open("/account/login").await;
+    let filled = browser.call("browser_sign_in", json!({})).await;
+    assert!(filled.starts_with("Filled the user name and password"), "{filled}");
+    let clicked = browser.call("browser_click", json!({"ref": reference(&login, "button \"Sign in\"")})).await;
+    println!("after the click: {clicked}");
+    let jobs = browser.open("/account-jobs").await;
+    assert!(jobs.contains("Signed in"), "{jobs}");
 }

@@ -1,6 +1,9 @@
 use std::{
     path::PathBuf,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
     time::{Duration, Instant},
 };
 
@@ -13,7 +16,10 @@ use url::Url;
 
 use crate::{control::Control, driver::PageDriver, session::PageJob};
 
-const PAGE_SCRIPTS: &str = concat!(include_str!("../page.js"), "\n", include_str!("elements.js"), "\n", include_str!("tools.js"));
+/// Defines `awaitsApproval()`: whether the page waits for the person to approve a sign-in outside it.
+pub const APPROVAL_SCRIPT: &str = include_str!("approval.js");
+
+const PAGE_SCRIPTS: &str = concat!(include_str!("../page.js"), "\n", include_str!("approval.js"), "\n", include_str!("elements.js"), "\n", include_str!("tools.js"));
 
 /// Install as an initialization script of a bot's webview: it keeps the login the person typed.
 pub const CAPTURE_SCRIPT: &str = include_str!("capture.js");
@@ -31,6 +37,15 @@ const HIDDEN: &str = "[hidden]";
 /// How long a login the person chose not to save stays usable, for sites that ask in two steps.
 const ONCE_FOR: Duration = Duration::from_secs(10 * 60);
 
+/// How long a tool waits for the person to approve a sign-in outside the browser.
+const APPROVAL_WAIT: Duration = Duration::from_secs(5 * 60);
+const APPROVAL_POLL: Duration = Duration::from_secs(1);
+/// How long a sent password may take to lead to another page.
+const LEAVE_SIGN_IN: Duration = Duration::from_secs(8);
+/// Starts the result of every tool that ends with a sign-in the person did not approve.
+pub const SIGN_IN_NOT_FINISHED: &str = "Sign-in not finished";
+
+const APPROVAL_NOTE: &str = "Note: this website still waits for the user to approve the sign-in in its app or on their phone.";
 const CAPTCHA_NOTE: &str = "Note: this page shows a captcha or a check that a human is present. Do not try to solve it. \
 Ask the user to take over the browser, complete it and hand it back.";
 const SIGN_IN_NOTE: &str = "Note: this page asks to sign in. Use browser_sign_in: it fills the saved login, or shows the user \
@@ -46,6 +61,16 @@ pub type TotpLookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 /// and a generated password, saved to the vault for that host's site before it is returned.
 pub type SignUp = Arc<dyn Fn(&str, Option<&str>) -> Result<Login> + Send + Sync>;
 
+/// Tells the person that a host waits for them to approve a sign-in, for example in its phone app.
+pub type AskApproval = Arc<dyn Fn(&str) + Send + Sync>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Approval {
+    Given,
+    TimedOut,
+    UserTookOver,
+}
+
 /// The browser tools of one bot, driving its page through a `PageDriver`. Every tool waits
 /// without acting while the user has control.
 pub struct BrowserTools {
@@ -56,6 +81,13 @@ pub struct BrowserTools {
     sign_up: Option<SignUp>,
     secrets: Mutex<Vec<String>>,
     once: Mutex<Option<(Login, Instant)>>,
+    ask_approval: Option<AskApproval>,
+    /// The page last seen waiting for an approval outside the browser.
+    awaiting: Mutex<Option<String>>,
+    /// The page whose approval never came, so that the bot can leave it without waiting again.
+    unapproved: Mutex<Option<String>>,
+    /// A password was filled and not sent yet.
+    password_filled: AtomicBool,
 }
 
 fn spec(name: &str, description: &str, parameters: Value, risk: Risk) -> ToolSpec {
@@ -159,6 +191,7 @@ fn header(page: &Value) -> String {
 
 fn note(reply: &Value) -> Option<&'static str> {
     match reply["attention"].as_str() {
+        Some("approval") => Some(APPROVAL_NOTE),
         Some("captcha") => Some(CAPTCHA_NOTE),
         Some("sign_in") => Some(SIGN_IN_NOTE),
         _ => None,
@@ -183,7 +216,7 @@ impl BrowserTools {
     }
 
     pub fn with_logins(driver: Arc<dyn PageDriver>, control: Arc<Control>, logins: LoginLookup) -> Self {
-        Self { driver, control, logins, totp: None, sign_up: None, secrets: Mutex::new(Vec::new()), once: Mutex::default() }
+        Self { driver, control, logins, totp: None, sign_up: None, secrets: Mutex::new(Vec::new()), once: Mutex::default(), ask_approval: None, awaiting: Mutex::default(), unapproved: Mutex::default(), password_filled: AtomicBool::new(false) }
     }
 
     /// Lets `browser_sign_in` fill a one-time code from `lookup` when the page asks for one.
@@ -195,6 +228,12 @@ impl BrowserTools {
     /// Lets `browser_sign_up` make and save a login for the current website.
     pub fn with_sign_up(mut self, sign_up: SignUp) -> Self {
         self.sign_up = Some(sign_up);
+        self
+    }
+
+    /// Tells the person when a website waits for them to approve a sign-in.
+    pub fn with_ask_approval(mut self, ask: AskApproval) -> Self {
+        self.ask_approval = Some(ask);
         self
     }
 
@@ -242,7 +281,12 @@ impl BrowserTools {
             return Ok(USER_HAS_CONTROL.to_owned());
         }
         let _busy = self.control.busy();
-        match self.dispatch(&call.name, &call.arguments).await {
+        *self.awaiting.lock().unwrap() = None;
+        let result = match self.dispatch(&call.name, &call.arguments).await {
+            Ok(text) => self.after_approval(text).await,
+            failed => failed,
+        };
+        match result {
             Ok(text) => Ok(self.redact(&bounded(&text, OUTPUT_LIMIT, "[Output cut short.]"))),
             Err(error) => Err(anyhow!(self.redact(&error.to_string()))),
         }
@@ -258,11 +302,58 @@ impl BrowserTools {
         if !reply.is_object() {
             bail!("The page did not answer. It may still be loading; try browser_wait.");
         }
+        *self.awaiting.lock().unwrap() =
+            (reply["attention"] == "approval").then(|| reply["page"]["url"].as_str().unwrap_or_default().to_owned());
         if let Some(error) = reply["error"].as_str() {
             let note = note(&reply).map(|n| format!("\n{n}")).unwrap_or_default();
             bail!("{error}{note}");
         }
         Ok(reply)
+    }
+
+    /// Holds the bot on a page that waits for the person to approve a sign-in: leaving it cancels the sign-in, and the
+    /// website then asks for a new one on every visit.
+    async fn after_approval(&self, text: String) -> Result<String> {
+        let Some(page) = self.awaiting.lock().unwrap().clone() else { return Ok(text) };
+        if self.unapproved.lock().unwrap().as_ref() == Some(&page) {
+            return Ok(text);
+        }
+        let host = self.website().await?;
+        if let Some(ask) = &self.ask_approval {
+            ask(&host);
+        }
+        Ok(match self.wait_for_approval().await {
+            Approval::Given => {
+                self.settle().await;
+                let page = self.snapshot().await?;
+                format!("{host} asked the user to approve the sign-in outside the browser, and the page has moved on. Go on from here.\n\n{page}")
+            }
+            Approval::UserTookOver => USER_HAS_CONTROL.to_owned(),
+            Approval::TimedOut => {
+                *self.unapproved.lock().unwrap() = Some(page);
+                format!(
+                    "{SIGN_IN_NOT_FINISHED}: {host} waits for the user to approve it in its app or on their phone, and they did not within {} minutes. \
+                     Do not sign in to {host} again for this task, because every try sends them a new request. \
+                     Do what you can without signing in, and tell the user that {host} still needs their approval.",
+                    APPROVAL_WAIT.as_secs() / 60
+                )
+            }
+        })
+    }
+
+    async fn wait_for_approval(&self) -> Approval {
+        let started = tokio::time::Instant::now();
+        while started.elapsed() < APPROVAL_WAIT {
+            tokio::time::sleep(APPROVAL_POLL).await;
+            if self.control.user_has_control() {
+                return Approval::UserTookOver;
+            }
+            // A page that is being replaced answers with an error.
+            if self.run("state", json!({})).await.is_ok_and(|state| state["attention"] != "approval" && state["page"]["ready"] != "loading") {
+                return Approval::Given;
+            }
+        }
+        Approval::TimedOut
     }
 
     /// Waits briefly for a navigation an action may have started, then for the page to load.
@@ -281,7 +372,14 @@ impl BrowserTools {
 
     async fn finish(&self, summary: String, before: &Value) -> Result<String> {
         self.settle().await;
-        let state = self.run("state", json!({})).await?;
+        let mut state = self.run("state", json!({})).await?;
+        if self.password_filled.swap(false, Ordering::Relaxed) {
+            let started = tokio::time::Instant::now();
+            while state["attention"] == "sign_in" && started.elapsed() < LEAVE_SIGN_IN {
+                tokio::time::sleep(SETTLE_DELAY).await;
+                state = self.run("state", json!({})).await.unwrap_or(state);
+            }
+        }
         let mut text = summary;
         if state["page"]["url"] != before["page"]["url"] {
             text.push_str(&format!("\nThe page changed.\n{}", header(&state["page"])));
@@ -467,6 +565,7 @@ impl BrowserTools {
                 if let Some(filled) = filled {
                     sentences.push(format!("Filled {filled} for {host}."));
                 }
+                self.password_filled.store(password, Ordering::Relaxed);
                 password_later = user && !password;
                 if used_once && password {
                     self.forget_login_once();

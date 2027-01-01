@@ -24,6 +24,11 @@
       <div class="label">Password<span class="input"></span></div>
       <span class="button">Sign in</span>
     </main>
+  {:else if attention === "approval"}
+    <main class="center">
+      <h1>Check your phone</h1>
+      <p>We sent a notification to your signed-in devices. Open the app and tap Yes to confirm your sign-in.</p>
+    </main>
   {:else if attention === "captcha"}
     <main class="center">
       <h1>Let’s make sure you’re human</h1>

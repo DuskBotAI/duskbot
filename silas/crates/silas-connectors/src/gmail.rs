@@ -183,9 +183,30 @@ pub struct OAuthCredential {
     /// The scopes Google granted, space separated; empty for credentials saved before it was kept.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub scope: String,
+    /// When Google ends this sign-in, in epoch seconds; absent when it has no set end.
+    #[serde(rename = "endsAt", default, skip_serializing_if = "Option::is_none")]
+    pub ends_at: Option<i64>,
+}
+
+/// Google sets `refresh_token_expires_in` only on a sign-in with an end: time-limited access, or an OAuth app left in
+/// Testing. https://developers.google.com/identity/protocols/oauth2/native-app
+fn ends_at(token: &Value, now: i64) -> Option<i64> {
+    token.get("refresh_token_expires_in").and_then(Value::as_i64).map(|seconds| now + seconds)
+}
+
+fn now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_secs() as i64)
 }
 
 impl OAuthCredential {
+    /// What to tell the person about a sign-in that Google will end, with the local day it ends.
+    pub fn ending(&self) -> Option<String> {
+        let day = chrono::DateTime::from_timestamp(self.ends_at?, 0)?.with_timezone(&chrono::Local).format("%-d %B");
+        Some(format!(
+            "Google ends this sign-in on {day}. That happens when the Google Cloud app that Silas signs in with is still in Testing, or when access was granted for a limited time."
+        ))
+    }
+
     pub fn allows(&self, scope: &str) -> bool {
         self.scope.split_whitespace().any(|granted| covers(granted, scope))
     }
@@ -428,6 +449,7 @@ fn finished_page(result: &Result<OAuthCredential>) -> (u16, String) {
                     missing.join(", ")
                 ));
             }
+            lines.extend(credential.ending());
             lines.push("Go back to Silas to keep going.".to_owned());
             (true, "Google is connected to Silas", lines)
         }
@@ -618,6 +640,7 @@ impl Authorization {
             google_token: refresh.to_owned(),
             email,
             scope: token.get("scope").and_then(Value::as_str).unwrap_or("").to_owned(),
+            ends_at: ends_at(&token, now()),
         })
     }
 }
@@ -634,18 +657,32 @@ pub async fn access_token(credential: &OAuthCredential, endpoints: &Endpoints) -
         ],
     )
     .await?;
-    if let Some(fresh) = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty() && *t != credential.google_token) {
-        keep_rotated(&Keychain, credential, fresh)?;
-    }
+    keep_answer(&Keychain, credential, &token, now())?;
     token.get("access_token").and_then(Value::as_str).map(str::to_owned).ok_or_else(|| anyhow!("Google did not return an access token."))
 }
 
-/// Google may answer a refresh with a new refresh token that replaces the saved one.
-fn keep_rotated(store: &impl SecretStore, credential: &OAuthCredential, fresh: &str) -> Result<()> {
+/// Google counts the seconds left anew at each refresh, so ends this close are the same one.
+const SAME_END: i64 = 60 * 60;
+
+/// Google may answer a refresh with a new refresh token that replaces the saved one, and says when the sign-in ends.
+fn keep_answer(store: &impl SecretStore, credential: &OAuthCredential, token: &Value, now: i64) -> Result<()> {
+    let fresh = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty()).unwrap_or(&credential.google_token);
+    let ends = ends_at(token, now);
+    let same_end = match (credential.ends_at, ends) {
+        (Some(known), Some(ends)) => (known - ends).abs() < SAME_END,
+        (known, ends) => known == ends,
+    };
+    if fresh == credential.google_token && same_end {
+        return Ok(());
+    }
     if let Some(GmailAuth::OAuth(mut saved)) = stored_in(store)? {
         if saved.google_token == credential.google_token {
             saved.google_token = fresh.to_owned();
-            store_in(store, &GmailAuth::OAuth(saved))?;
+            saved.ends_at = ends;
+            let kept = store_in(store, &GmailAuth::OAuth(saved));
+            if fresh != credential.google_token {
+                return kept;
+            }
         }
     }
     Ok(())
@@ -801,12 +838,32 @@ mod tests {
         let old = OAuthCredential { google_token: "old".into(), email: "me@gmail.com".into(), ..OAuthCredential::default() };
         let store = MemoryStore::default();
         store_in(&store, &GmailAuth::OAuth(old.clone())).unwrap();
-        keep_rotated(&store, &old, "new").unwrap();
+        keep_answer(&store, &old, &json!({"refresh_token": "new"}), 0).unwrap();
         assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new" && c.email == "me@gmail.com"));
-        keep_rotated(&store, &old, "other").unwrap();
+        keep_answer(&store, &old, &json!({"refresh_token": "other"}), 0).unwrap();
         assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new"), "a newer sign-in is never overwritten");
         let error = refused(401, &json!({"error": "invalid_client", "error_description": "Unauthorized"})).to_string();
         assert!(error.contains("HTTP 401: invalid_client, Unauthorized"), "{error}");
+    }
+
+    #[test]
+    fn a_sign_in_that_google_will_end_says_when_until_it_has_no_end() {
+        let store = MemoryStore::default();
+        let saved = || match stored_in(&store).unwrap() {
+            Some(GmailAuth::OAuth(credential)) => credential,
+            other => panic!("{other:?}"),
+        };
+        store_in(&store, &GmailAuth::OAuth(OAuthCredential { google_token: "t".into(), ..OAuthCredential::default() })).unwrap();
+        assert_eq!(saved().ending(), None);
+        let week = 7 * 24 * 60 * 60;
+        let at = 1_798_800_000;
+        keep_answer(&store, &saved(), &json!({"access_token": "a", "refresh_token_expires_in": week}), at).unwrap();
+        assert_eq!(saved().ends_at, Some(at + week));
+        assert!(saved().ending().unwrap().starts_with("Google ends this sign-in on "));
+        keep_answer(&store, &saved(), &json!({"access_token": "a", "refresh_token_expires_in": week - 600}), at + 603).unwrap();
+        assert_eq!(saved().ends_at, Some(at + week), "a refresh that only counted down is not saved again");
+        keep_answer(&store, &saved(), &json!({"access_token": "a"}), at).unwrap();
+        assert_eq!((saved().ends_at, saved().google_token.as_str()), (None, "t"));
     }
 
     #[test]

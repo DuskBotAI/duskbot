@@ -600,7 +600,7 @@ export interface BrowserStatusEvent {
 }
 
 /** Something on the page that needs the person: a captcha or a sign-in wall. */
-export type BrowserAttention = "captcha" | "sign_in";
+export type BrowserAttention = "approval" | "captcha" | "sign_in";
 
 /** `browser:state`: one bot's embedded browser. */
 export interface PaneState {

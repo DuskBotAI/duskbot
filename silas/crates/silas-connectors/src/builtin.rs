@@ -575,7 +575,13 @@ impl Connector for GoogleConnector {
         } else if !missing.is_empty() {
             ConnectorStatus::ok(format!("Connected as {}; reconnect with Google to add {}.", credential.email, missing.join(", ")))
         } else {
-            ConnectorStatus::ok(format!("Connected as {} for {}.", credential.email, Self::SUMMARY))
+            // The checks above refreshed the sign-in, which is when Google says how long it lasts.
+            let ending = match (self.source)() {
+                Ok(Some(GmailAuth::OAuth(fresh))) => fresh.ending(),
+                _ => None,
+            };
+            let connected = format!("Connected as {} for {}.", credential.email, Self::SUMMARY);
+            ConnectorStatus::ok([Some(connected), ending].into_iter().flatten().collect::<Vec<_>>().join(" "))
         }
     }
 
@@ -915,6 +921,7 @@ mod tests {
             google_token: "refresh".into(),
             email: "me@gmail.com".into(),
             scope: gmail::CALENDAR_SCOPE.into(),
+            ends_at: None,
         });
         let calendar = |path: &str| {
             let auth = auth.clone();
@@ -944,6 +951,7 @@ mod tests {
                 google_token: "refresh".into(),
                 email: "me@gmail.com".into(),
                 scope: scope.into(),
+                ends_at: None,
             })
         };
         let all_scopes = gmail::GOOGLE_SCOPES.map(|(scope, _)| scope).join(" ");

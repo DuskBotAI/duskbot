@@ -431,7 +431,7 @@ mod tests {
     }
 
     fn oauth(scope: &str) -> GmailAuth {
-        GmailAuth::OAuth(OAuthCredential { google_id: "i".into(), google_secret: "s".into(), google_token: "t".into(), email: "me@gmail.com".into(), scope: scope.into() })
+        GmailAuth::OAuth(OAuthCredential { google_id: "i".into(), google_secret: "s".into(), google_token: "t".into(), email: "me@gmail.com".into(), scope: scope.into(), ends_at: None })
     }
 
     #[tokio::test]

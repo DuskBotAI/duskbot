@@ -144,6 +144,7 @@ mod tests {
             google_token: "refresh".into(),
             email: "me@gmail.com".into(),
             scope: scope.into(),
+            ends_at: None,
         })
     }
 

@@ -1,6 +1,7 @@
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 use serde_json::Value;
+use silas_browser::agent::APPROVAL_SCRIPT;
 
 /// Holds the results of page scripts whose Promise has not settled yet, by call id.
 const STORE: &str = "__silasPending";
@@ -89,8 +90,12 @@ pub fn outcome(envelope: &str) -> Result<Outcome> {
     })
 }
 
-/// Finds a captcha or a sign-in wall on the page: `"captcha"`, `"sign_in"` or null.
-pub const ATTENTION: &str = r#"(() => {
+/// Finds what on the page needs the person: `"approval"`, `"captcha"`, `"sign_in"` or null.
+pub fn attention() -> String {
+    format!("(() => {{\n{APPROVAL_SCRIPT}\nif (awaitsApproval()) return \"approval\";\n{ATTENTION}\n}})()")
+}
+
+const ATTENTION: &str = r#"
 const shown = (el) => {
   const r = el.getBoundingClientRect();
   const s = getComputedStyle(el);
@@ -101,8 +106,7 @@ if (captcha.some(shown)) return "captcha";
 const text = document.title + " " + ((document.body && document.body.innerText) || "").slice(0, 2000);
 if (/verify you are (a )?human|are you a robot|press and hold/i.test(text)) return "captcha";
 if ([...document.querySelectorAll('input[type="password"]')].some(shown)) return "sign_in";
-return null;
-})()"#;
+return null;"#;
 
 #[cfg(test)]
 mod tests {

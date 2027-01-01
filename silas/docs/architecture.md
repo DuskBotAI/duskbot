@@ -158,8 +158,8 @@ only chats, through `engine::reply`, with memory and skills as instructions.
 - Commands: `memory_list`, `memory_save`, `memory_delete`, `skills_list`, `skill_save`, `skill_delete`,
   `bot_update` accepts `autonomy`.
 - UI: approval cards inline in the chat (tool, plain-language summary, arguments, Approve / Decline),
-  collapsible tool activity rows, bot panel Memory tab (list, search, edit, delete, add), Skills tab
-  (list, Markdown editor), autonomy selector in the Model tab.
+  collapsible tool activity rows, bot panel: a list of sections (AI model, Permissions, Memory, Skills,
+  Routines, Files and pages, Browser), each opening its own page. The autonomy selector is under Permissions.
 
 # Phase 3: built-in browser the bot controls
 

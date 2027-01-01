@@ -27,10 +27,7 @@
   const autonomous = $derived(app.usesTools(bot.connection.provider));
 </script>
 
-<p class="note">
-  Skills are Markdown how-tos. {bot.name} sees each skill’s name and description and
-  {autonomous ? "reads the full text when a task needs it." : "gets the full text with every message."}
-</p>
+<p class="note">A skill is a short how-to. Write one and {bot.name} follows it when that task comes up.</p>
 
 <button class="btn" onclick={() => (editing = { slug: "", name: "", description: "", body: "" })}>
   <Icon name="plus" size={14} /> New skill

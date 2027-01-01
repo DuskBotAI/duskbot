@@ -179,7 +179,7 @@
       <li><button class="link" onclick={() => openExternal("https://lmstudio.ai/download")}>Install LM Studio <Icon name="external" size={12} /></button> and download a model in its Discover tab.</li>
       <li>In LM Studio’s Developer tab, turn on <strong>Start server</strong>. Turn on Just-in-Time model loading so Silas can load any downloaded model.</li>
       <li>Load models with a Context Length of 16k or more. Bots send instructions, memory and tools with every message.</li>
-      <li>Pick LM Studio and a model in a bot’s Model tab.</li>
+      <li>Open a chat with a bot, then AI model in the panel beside it, and pick LM Studio and a model.</li>
     </ol>
     <label class="field">
       <span>Server address (to check)</span>

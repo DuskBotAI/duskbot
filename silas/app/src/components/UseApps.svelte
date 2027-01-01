@@ -4,6 +4,7 @@
   import { app } from "../lib/state.svelte";
   import type { AppsStatus, Bot } from "../lib/types";
   import Icon from "./Icon.svelte";
+  import ToggleRow from "./ToggleRow.svelte";
 
   let { bot }: { bot: Bot } = $props();
   let status = $state<AppsStatus | null>(null);
@@ -32,22 +33,14 @@
 </script>
 
 {#if status?.supported}
-  <label class="toggle">
-    <span>
-      <strong>Use apps on this PC</strong>
-      <small>
-        Lets {bot.name} read, click and type in apps on this computer. It asks you before it uses an app for the first time, and
-        you can press Esc at any time to take back control.
-      </small>
-    </span>
-    <input
-      type="checkbox"
-      class="switch"
-      checked={on}
-      disabled={saving || remote.active}
-      onchange={(e) => run(api.appsBotSet(bot.id, e.currentTarget.checked))}
-    />
-  </label>
+  <ToggleRow
+    title="Use apps on this PC"
+    checked={on}
+    disabled={saving || remote.active}
+    onchange={(next) => run(api.appsBotSet(bot.id, next))}
+  >
+    Reads, clicks and types in your apps. It asks before it uses an app for the first time. Press Esc to take back control.
+  </ToggleRow>
   {#if allowed.length}
     <ul aria-label="Allowed apps">
       {#each allowed as entry (entry.exe)}
@@ -79,31 +72,6 @@
 {/if}
 
 <style>
-  .toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    cursor: pointer;
-  }
-
-  .toggle span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  strong {
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  small {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
   ul {
     margin: 0;
     padding: 0;

@@ -129,12 +129,15 @@
   }
 
   .a-text strong {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     font-size: 13px;
     font-weight: 600;
   }
 
   em {
-    margin-left: 8px;
     font-style: normal;
     font-size: 11.5px;
     font-weight: 500;

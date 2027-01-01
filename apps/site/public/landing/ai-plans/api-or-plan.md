@@ -55,7 +55,7 @@ see also: [openrouter pricing](https://dusk.bot/ai-plans/openrouter)
 | gpt 5.4 mini | $0.04 | $1.35 | 444 | 2,222 | 23 sep 2026 |
 | claude haiku 4.5 | $0.06 | $1.71 | 350 | 1,754 | 23 sep 2026 |
 | gemini 2.5 pro | $0.08 | $2.48 | 242 | 1,212 | 23 sep 2026 |
-| gemini 3.8 flash | $0.04 | $1.28 | 467 | 2,339 | 23 sep 2026 |
+| gemini 3.8 flash | $0.09 | $2.56 | 233 | 1,169 | 23 sep 2026 |
 | grok 4.5 | $0.11 | $3.42 | 175 | 877 | 23 sep 2026 |
 | minimax m3 | $0.02 | $0.59 | 1,010 | 5,050 | 23 sep 2026 |
 

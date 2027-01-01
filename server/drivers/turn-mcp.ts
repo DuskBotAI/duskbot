@@ -11,7 +11,7 @@ import { TOOL_SCHEMA_PROFILE_ENV, toolSchemaProfile, toolSchemaProfileFor, type 
 import { AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { shareToolBudget, TOOL_LIMIT_ENV, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
-import { agentsToolList } from "./agents-mcp.ts";
+import { agentsToolCount } from "./agents-mcp.ts";
 
 export interface TurnStdioMcpServer {
   name: string;
@@ -103,7 +103,7 @@ function isCoreServer(name: string, turn: SendTurnInput): boolean {
 function withToolShares(servers: TurnStdioMcpServer[], turn: SendTurnInput, budget: number): TurnStdioMcpServer[] {
   const agents = turn.integrations?.agents;
   const shares = shareToolBudget(servers.map((server) => server.name === "agents" && agents
-    ? { name: server.name, tools: agentsToolList(agents.env).listed.length, core: true }
+    ? { name: server.name, tools: agentsToolCount(agents.env), core: true }
     : { name: server.name, core: isCoreServer(server.name, turn) }), budget);
   return servers.map((server) => {
     const share = { [TOOL_LIMIT_ENV]: String(shares.get(server.name) ?? 0) };

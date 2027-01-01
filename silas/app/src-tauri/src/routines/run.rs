@@ -1,31 +1,61 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 
 use anyhow::{Context, Result};
+use chrono::DateTime;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
-use silas_ai::{subscription, ToolHost};
+use silas_ai::{subscription, ConnectedTask, Retryable, ToolHost};
 use silas_core::model::{Attachment, Bot, Chat, Check, Message, Routine};
-use silas_core::routines::{RoutineRun, RunStatus};
+use silas_core::routines::{local_timezone, RoutineRun, RunStatus, Tz};
 use silas_core::triggers::Event;
 use silas_core::Store;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
 use super::approver::RoutineApprover;
+use super::blocked::RoutineHost;
 use crate::sign_in::SignIns;
 use super::outside::{self, CarefulHost};
 use super::view::{detail, run_view};
-use crate::commands::replies::{answer_waiting, picked_up, skills_for};
+use crate::commands::replies::{answer_waiting, offer, picked_up, skills_for};
 use crate::dto::{message_view, ReplyDelta, ReplyDone, ReplyError, ToolEvent};
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::pages::PageTools;
 use crate::prompt::system_prompt;
 use crate::running::ChatInbox;
 use crate::state::{lock, new_id, new_message, now_ms, AppState};
-use crate::tool_lessons::with_note;
 
 const HISTORY: usize = 30;
+/// Earlier replies a run reads again. Every step sends them once more, so the older ones only use up the plan.
+const EARLIER_REPLIES: usize = 4;
+const RUN_HEADER: &str = "Routine: ";
+/// Waits before a run whose provider could not be reached tries again, as when a laptop just woke up.
+const RETRY_AFTER: [Duration; 2] = [Duration::from_secs(15), Duration::from_secs(45)];
+/// How every run is told to work.
+pub(crate) const RULES: &str = "Nobody is watching right now, so do the task and report the result; don't ask questions. \
+Do it afresh: earlier replies above are from earlier runs and may be out of date. Report only what you found in this run. \
+If only the person can unblock you (a captcha, a sign-in that wasn't finished, a connection that needs signing in, a missing file), don't try other ways around it: \
+call routine_blocked with what they need to do, then stop.";
 const SUMMARY_CHARS: usize = 280;
+const OUT_OF_STEPS: &str = "It used every step it is allowed before finishing. Try giving the routine a smaller task.";
 const STOPPED: &str = "Stopped before it finished.";
+
+/// What started a run.
+pub enum Started {
+    OnSchedule,
+    RunNow,
+    Events(Vec<Event>),
+}
+
+impl Started {
+    fn events(&self) -> &[Event] {
+        match self {
+            Started::Events(events) => events,
+            Started::OnSchedule | Started::RunNow => &[],
+        }
+    }
+}
 
 /// What the person sees in the OS notification when a run ends or waits.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -128,9 +158,9 @@ fn end_early(app: &AppHandle, state: &AppState, routine: &Routine, run: &Routine
     emit_routine(app, state, &routine.id);
 }
 
-/// Runs a routine whose run was recorded and which the caller claimed. `events` started it; when
-/// its chat is busy they go back to wait.
-pub fn start_run(app: AppHandle, state: Arc<AppState>, routine: Routine, run: RoutineRun, events: Vec<Event>) {
+/// Runs a routine whose run was recorded and which the caller claimed. When its chat is busy, the events
+/// that started it go back to wait.
+pub fn start_run(app: AppHandle, state: Arc<AppState>, routine: Routine, run: RoutineRun, started_by: Started) {
     emit_run(&app, &state, &run);
     let prepared = routine_bot(&state, &routine).and_then(|bot| Ok((routine_chat(&state, &routine, &bot)?, bot)));
     let (chat_id, bot) = match prepared {
@@ -143,7 +173,7 @@ pub fn start_run(app: AppHandle, state: Arc<AppState>, routine: Routine, run: Ro
     let started = state.replies.start(&chat_id, || {
         let mut guard = guard();
         let task = tokio::spawn(async move {
-            let result = turn(&guard.app, &guard.state, &guard.routine, &bot, &guard.chat_id, &guard.run_id, &events).await;
+            let result = turn(&guard.app, &guard.state, &guard.routine, &bot, &guard.chat_id, &guard.run_id, &started_by).await;
             guard.complete(&bot.id, result);
             answer_waiting(&guard.app, &guard.state, &guard.chat_id).await;
         });
@@ -164,6 +194,9 @@ struct Turned {
     text: String,
     made: Vec<Attachment>,
     check: Option<Check>,
+    connected_task: Option<ConnectedTask>,
+    /// Why the task isn't done although the bot replied.
+    unfinished: Option<String>,
 }
 
 /// Records the run's end even when the task is aborted by `reply_stop`.
@@ -179,30 +212,35 @@ struct RunGuard {
 impl RunGuard {
     fn complete(&mut self, bot_id: &str, result: Result<Turned>) {
         self.done = true;
-        let (result, made, check) = match result {
-            Ok(turned) => (Ok(turned.text), turned.made, turned.check),
-            Err(error) => (Err(error), Vec::new(), None),
+        let (result, made, check, connected_task, unfinished) = match result {
+            Ok(turned) => (Ok(turned.text), turned.made, turned.check, turned.connected_task, turned.unfinished),
+            Err(error) => (Err(error), Vec::new(), None, None, None),
         };
         let (app, state, chat_id) = (&self.app, &self.state, self.chat_id.as_str());
+        let actions = offer(state, chat_id, Vec::new(), connected_task);
         let mut message_id = None;
         match &result {
             Ok(text) if !text.trim().is_empty() || !made.is_empty() => match state.append(chat_id, Message { attachments: made, check, ..new_message("assistant", text.clone()) }) {
                 Ok(saved) => {
                     message_id = Some(saved.id.clone());
                     let message = Some(message_view(&saved, &[]));
-                    let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot_id.to_owned()), message, actions: Vec::new(), more: false });
+                    let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot_id.to_owned()), message, actions, more: false });
                 }
                 Err(error) => {
                     let _ = app.emit("reply:error", ReplyError { chat_id: chat_id.to_owned(), error: format!("The routine's reply could not be saved: {error:#}") });
                 }
             },
             Ok(_) => {
-                let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot_id.to_owned()), message: None, actions: Vec::new(), more: false });
+                let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot_id.to_owned()), message: None, actions, more: false });
             }
             Err(error) => {
                 let _ = app.emit("reply:error", ReplyError { chat_id: chat_id.to_owned(), error: format!("The routine “{}” failed: {error:#}", self.routine.name) });
             }
         }
+        let result = match unfinished {
+            Some(reason) => Err(anyhow::anyhow!(reason)),
+            None => result,
+        };
         match finish(&state.store, &self.routine, &self.run_id, &result, message_id.as_deref(), now_ms()) {
             Ok(finished) => {
                 notify(app, &finished.note);
@@ -244,21 +282,49 @@ fn conversation(message: &Message) -> bool {
         && !message.text.trim().is_empty()
 }
 
+/// What a run reads of its chat: the last few replies, each under a line that dates its run, and what the person wrote.
+fn earlier(messages: &[Message], zone: Tz) -> Vec<Message> {
+    let mut kept: Vec<Message> = Vec::new();
+    let mut replies = 0;
+    let mut undated = false;
+    for message in messages.iter().rev() {
+        if kept.len() >= HISTORY {
+            break;
+        }
+        if message.role == "app" && message.text.starts_with(RUN_HEADER) {
+            if std::mem::take(&mut undated) {
+                kept.push(new_message("user", format!("[An earlier run of this routine, {}.]", moment(message.at, zone))));
+            }
+        } else if conversation(message) {
+            let reply = message.role != "user";
+            replies += usize::from(reply);
+            if !reply || replies <= EARLIER_REPLIES {
+                undated = reply;
+                kept.push(message.clone());
+            }
+        }
+    }
+    kept.reverse();
+    kept
+}
+
+fn moment(at: i64, zone: Tz) -> String {
+    let at = DateTime::from_timestamp_millis(at).unwrap_or_default().with_timezone(&zone);
+    format!("{} ({})", at.format("%A %-d %B %Y, %H:%M"), zone.name())
+}
+
 /// The routine chat's recent conversation, then the routine's task as the person's message.
 fn history(state: &AppState, chat_id: &str, routine: &Routine, events: &[Event]) -> Vec<Message> {
-    let mut messages: Vec<Message> = {
+    let zone = local_timezone();
+    let mut messages = {
         let ws = state.ws();
-        let recent = ws.chats.iter().find(|c| c.id == chat_id).into_iter().flat_map(|c| c.messages.iter().rev());
-        recent.filter(|m| conversation(m)).take(HISTORY).cloned().collect()
+        ws.chats.iter().find(|c| c.id == chat_id).map(|chat| earlier(&chat.messages, zone)).unwrap_or_default()
     };
-    messages.reverse();
+    let now = moment(now_ms(), zone);
     let task = if events.is_empty() {
-        format!(
-            "[Routine “{}”, run on its schedule. Nobody is watching right now, so do the task and report the result; don't ask questions.]\n\n{}",
-            routine.name, routine.prompt
-        )
+        format!("[Routine “{}”, started at {now}. {RULES}]\n\n{}", routine.name, routine.prompt)
     } else {
-        outside::task(routine, events, &new_id())
+        outside::task(routine, events, &now, &new_id())
     };
     messages.push(new_message("user", task));
     messages
@@ -282,8 +348,9 @@ fn emit_event(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, ev
     let _ = app.emit("agent:tool", tool);
 }
 
-async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, events: &[Event]) -> Result<Turned> {
-    let title = if events.is_empty() { format!("Routine: {}", routine.name) } else { format!("Routine: {} · {}", routine.name, outside::started_by(events)) };
+async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, started_by: &Started) -> Result<Turned> {
+    let events = started_by.events();
+    let title = if events.is_empty() { format!("{RUN_HEADER}{}", routine.name) } else { format!("{RUN_HEADER}{} · {}", routine.name, outside::started_by(events)) };
     let header = state.append(chat_id, new_message("app", title))?;
     let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: None, message: Some(message_view(&header, &[])), actions: Vec::new(), more: true });
     let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id: &bot.id, text: "" });
@@ -302,6 +369,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let browser = state.embedded.get(app, &state.data_dir, &state.store, &bot.id);
     let approver = {
         let (waiting_app, waiting_state) = (app.clone(), state.clone());
+        let routine_id = routine.id.clone();
         let (routine, run_id, bot_name) = (routine.clone(), run_id.to_owned(), bot.name.clone());
         RoutineApprover::new(app, state, chat_id, &bot.id, apps.clone(), SignIns::new(state, browser.clone(), &bot.id), !asks_always, move |request| {
             let (app, state) = (&waiting_app, &waiting_state);
@@ -315,10 +383,13 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
             }
             emit_routine(app, state, &routine.id);
             notify(app, &Note { title: format!("{} needs you", routine.name), body });
+        }, {
+            let (app, state, id) = (app.clone(), state.clone(), routine_id);
+            move || emit_routine(&app, &state, &id)
         })
     };
     let commands = crate::sandbox::for_turn(app, state, bot);
-    let instructions = crate::sandbox::with_note(with_note(&instructions, &state.tool_lessons.note(&bot.id)), commands.as_ref());
+    let instructions = crate::sandbox::with_note(instructions, commands.as_ref());
     let request = AgentRequest {
         connection: bot.connection.clone(),
         instructions: crate::apps::with_note(instructions, apps.as_deref()),
@@ -336,17 +407,30 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let inbox = ChatInbox { state: state.clone(), chat_id: chat_id.to_owned() };
     let (emitter, worker, id, bot_id) = (app.clone(), state.clone(), chat_id.to_owned(), bot.id.clone());
     let careful = asks_always.then(|| CarefulHost::new(&host, host.connectors.as_ref()));
-    let tools: &dyn ToolHost = careful.as_ref().map_or(&host, |careful| careful);
-    let outcome = agent::run(request, tools, &approver, &inbox, move |event| {
-        crate::apps::notice_event(apps.as_deref(), &event);
-        emit_event(&emitter, &worker, &id, &bot_id, event);
-    })
-    .await?;
+    let tools = RoutineHost::new(careful.as_ref().map_or(&host as &dyn ToolHost, |careful| careful));
+    let acted = AtomicBool::new(false);
+    let mut waits = RETRY_AFTER.iter().filter(|_| !matches!(started_by, Started::RunNow));
+    let outcome = loop {
+        let ran = agent::run(request.clone(), &tools, &approver, &inbox, |event| {
+            acted.store(true, Ordering::Relaxed);
+            crate::apps::notice_event(apps.as_deref(), &event);
+            emit_event(&emitter, &worker, &id, &bot_id, event);
+        })
+        .await;
+        match ran {
+            Err(error) if error.is::<Retryable>() && !acted.load(Ordering::Relaxed) => match waits.next() {
+                Some(wait) => tokio::time::sleep(*wait).await,
+                None => return Err(error),
+            },
+            ran => break ran?,
+        }
+    };
     // Security invariant: a failed call's arguments go into the bot's later instructions, which outside text must not reach.
     if !asks_always {
         state.tool_lessons.learn(&bot.id, &outcome.steps);
     }
-    Ok(Turned { text: outcome.text, made: host.take_made(), check: outcome.check })
+    let unfinished = tools.needs().map(|needs| format!("Needs you: {needs}")).or_else(|| outcome.hit_step_limit.then(|| OUT_OF_STEPS.to_owned()));
+    Ok(Turned { text: outcome.text, made: host.take_made(), check: outcome.check, connected_task: outcome.connected_task, unfinished })
 }
 
 #[cfg(test)]
@@ -414,5 +498,39 @@ mod tests {
         let clipped = clip(&long, SUMMARY_CHARS);
         assert_eq!(clipped.chars().count(), SUMMARY_CHARS + 1);
         assert!(clipped.ends_with('…'));
+    }
+
+    fn said(role: &str, text: &str, at: i64) -> Message {
+        Message { at, ..new_message(role, text.into()) }
+    }
+
+    #[test]
+    fn a_run_reads_a_few_dated_replies_and_everything_the_person_wrote() {
+        let mut messages = Vec::new();
+        for run in 0..8 {
+            messages.push(said("app", "Routine: Jobs", run * 86_400_000));
+            messages.push(said("assistant", &format!("report {run}"), run * 86_400_000 + 1));
+            if run == 1 {
+                messages.push(said("user", "Only Sydney", run * 86_400_000 + 2));
+            }
+        }
+        messages.push(said("app", "Routine: Jobs", 9 * 86_400_000));
+        let read = earlier(&messages, Tz::Australia__Sydney);
+        let texts: Vec<&str> = read.iter().map(|m| m.text.as_str()).collect();
+        assert_eq!(texts[0], "Only Sydney");
+        assert_eq!(texts[1..3], ["[An earlier run of this routine, Monday 5 January 1970, 10:00 (Australia/Sydney).]", "report 4"]);
+        assert_eq!((texts.len(), texts[8]), (9, "report 7"), "a run without a reply leaves no line");
+    }
+
+    #[test]
+    fn a_run_that_could_not_do_its_task_counts_as_failed() {
+        let (_dir, store) = store();
+        let routine = routine(&store);
+        for at in [10, 20, 30] {
+            let run = store.run_start(&routine.id, at).unwrap();
+            finish(&store, &routine, &run.id, &Err(anyhow::anyhow!("Needs you: Reconnect Google")), Some("m"), at + 1).unwrap();
+        }
+        assert!(!store.routine_get(&routine.id).unwrap().unwrap().enabled);
+        assert_eq!(store.runs_list(&routine.id, 1).unwrap()[0].chat_message_id.as_deref(), Some("m"));
     }
 }

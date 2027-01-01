@@ -7,7 +7,7 @@ use chrono::{
     DateTime, Datelike, Days, LocalResult, Months, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta,
     TimeZone, Utc, Weekday,
 };
-use chrono_tz::Tz;
+pub use chrono_tz::Tz;
 use croner::parser::{CronParser, Seconds};
 use croner::Cron;
 use rusqlite::{params, Connection, OptionalExtension, Row, Transaction};
@@ -744,6 +744,47 @@ mod natural {
         meridiem: bool,
     }
 
+    #[derive(Clone, Copy)]
+    enum Period {
+        Morning,
+        Afternoon,
+        Evening,
+        Night,
+    }
+
+    impl Period {
+        fn named(word: &str) -> Option<Period> {
+            Some(match word {
+                "morning" | "mornings" => Period::Morning,
+                "afternoon" | "afternoons" => Period::Afternoon,
+                "evening" | "evenings" => Period::Evening,
+                "night" | "nights" | "tonight" => Period::Night,
+                _ => return None,
+            })
+        }
+
+        /// The time to use when only the period is named.
+        fn usual(self) -> ClockTime {
+            let hour = match self {
+                Period::Morning => 9,
+                Period::Afternoon => 15,
+                Period::Evening => 18,
+                Period::Night => 21,
+            };
+            ClockTime { hour, minute: 0 }
+        }
+
+        /// A time said without am or pm: 7 in the evening is 19:00.
+        fn place(self, time: ClockTime) -> ClockTime {
+            let hour = match (self, time.hour) {
+                (Period::Afternoon | Period::Evening, 1..=11) | (Period::Night, 6..=11) => time.hour + 12,
+                (Period::Night | Period::Morning, 12) => 0,
+                (_, hour) => hour,
+            };
+            ClockTime { hour, ..time }
+        }
+    }
+
     #[derive(Default)]
     struct Parts {
         recurring: bool,
@@ -754,7 +795,10 @@ mod natural {
         days: BTreeSet<Day>,
         plural_days: bool,
         times: Vec<ClockTime>,
+        /// Positions in `times` said without am or pm.
+        bare_times: Vec<usize>,
         soft_time: Option<ClockTime>,
+        period: Option<Period>,
         window: Option<(ClockTime, ClockTime)>,
         month_day: Option<u8>,
         date: Option<NaiveDate>,
@@ -765,8 +809,8 @@ mod natural {
     const EXAMPLES: &str =
         "Try “every weekday at 8”, “every 2 hours 9-17”, “1st of the month at 9am” or “tomorrow at 3pm”.";
 
-    const FILLERS: [&str; 13] = [
-        "at", "on", "the", "of", "and", "a", "an", "run", "once", "please", "it", "o'clock",
+    const FILLERS: [&str; 20] = [
+        "around", "about", "sharp", "exactly", "local", "time", "my", "at", "on", "the", "of", "and", "a", "an", "run", "once", "please", "it", "o'clock",
         "oclock",
     ];
 
@@ -781,6 +825,12 @@ mod natural {
         }
         let mut words: Vec<&str> = original.split_whitespace().collect();
         let mut timezone = timezone.trim().to_owned();
+        if let [.., city, last] = words.as_slice() {
+            if let Some(zone) = city_zone(city).filter(|_| last.eq_ignore_ascii_case("time")) {
+                timezone = zone.name().to_owned();
+                words.truncate(words.len() - 2);
+            }
+        }
         if let Some(zone) = words.last().and_then(|last| named_zone(last)) {
             words.pop();
             if words
@@ -831,7 +881,16 @@ mod natural {
         assemble(parts, now, zone, today, timezone)
     }
 
+    /// The zone of a place such as "Sydney".
+    fn city_zone(word: &str) -> Option<Tz> {
+        chrono_tz::TZ_VARIANTS.iter().copied().find(|zone| zone.name().rsplit_once('/').is_some_and(|(_, city)| city.eq_ignore_ascii_case(word)))
+    }
+
     fn named_zone(word: &str) -> Option<Tz> {
+        let word = word.trim_matches(['(', ')']);
+        if ["aest", "aedt"].contains(&word.to_lowercase().as_str()) {
+            return Some(Tz::Australia__Sydney);
+        }
         let has_shape =
             word.contains('/') || ["utc", "gmt"].contains(&word.to_lowercase().as_str());
         has_shape.then(|| find_timezone(word)).flatten()
@@ -894,6 +953,15 @@ mod natural {
                     }
                     set_every(&mut parts, if word == "hour" { 60 } else { 1 })?;
                 }
+                "fortnightly" => {
+                    parts.recurring = true;
+                    set_every(&mut parts, 2 * MINUTES_PER_WEEK)?;
+                }
+                "business" | "working" if matches!(token(i + 1), Some("day" | "days")) => {
+                    parts.recurring = true;
+                    parts.days.extend(Day::WEEKDAYS);
+                    i += 1;
+                }
                 "weekday" | "weekdays" => {
                     parts.recurring = true;
                     parts.days.extend(Day::WEEKDAYS);
@@ -905,6 +973,7 @@ mod natural {
                 "today" | "tonight" => {
                     set_date(&mut parts, today)?;
                     if word == "tonight" {
+                        parts.period = Some(Period::Night);
                         parts.soft_time = Some(ClockTime {
                             hour: 20,
                             minute: 0,
@@ -921,6 +990,16 @@ mod natural {
                     parts.days.insert(day.0);
                     parts.next_day = true;
                     i += 2;
+                    continue;
+                }
+                "in" if token(i + 1) == Some("the") && token(i + 2).and_then(Period::named).is_some() => {
+                    let period = token(i + 2).and_then(Period::named);
+                    if let (Some(period), Some(last)) = (period, parts.bare_times.pop()) {
+                        parts.times[last] = period.place(parts.times[last]);
+                    } else {
+                        parts.period = period;
+                    }
+                    i += 3;
                     continue;
                 }
                 "in" => {
@@ -949,24 +1028,9 @@ mod natural {
                     minute: 0,
                 }),
                 "midnight" => parts.times.push(ClockTime { hour: 0, minute: 0 }),
-                "morning" | "mornings" => parts.soft_time = Some(ClockTime { hour: 9, minute: 0 }),
-                "afternoon" | "afternoons" => {
-                    parts.soft_time = Some(ClockTime {
-                        hour: 15,
-                        minute: 0,
-                    })
-                }
-                "evening" | "evenings" => {
-                    parts.soft_time = Some(ClockTime {
-                        hour: 18,
-                        minute: 0,
-                    })
-                }
-                "night" | "nights" => {
-                    parts.soft_time = Some(ClockTime {
-                        hour: 21,
-                        minute: 0,
-                    })
+                _ if Period::named(word).is_some() => {
+                    parts.period = Period::named(word);
+                    parts.soft_time = parts.period.map(Period::usual);
                 }
                 "last" | "first" => {
                     parts.month_day = Some(if word == "last" { 31 } else { 1 });
@@ -978,20 +1042,23 @@ mod natural {
                 _ => {
                     if let Some(date) = iso_date(word) {
                         set_date(&mut parts, date)?;
+                    } else if let Some((date, time)) = word.split_once('t').and_then(|(date, time)| Some((iso_date(date)?, clock_word(time)?))) {
+                        set_date(&mut parts, date)?;
+                        parts.times.push(time.time);
+                    } else if let Some((date, used)) = day_then_month(tokens, i, today) {
+                        set_date(&mut parts, date)?;
+                        i += used;
+                        continue;
                     } else if let Some(month) = month_name(word) {
                         let Some(day) = token(i + 1).and_then(month_day) else {
                             return fail(format!(
                                 "Give the day after “{word}”, like “December 24”."
                             ));
                         };
-                        let mut date = NaiveDate::from_ymd_opt(today.year(), month, day.into())
-                            .ok_or_else(|| ParseError(format!("{word} has no day {day}")))?;
-                        if date < today {
-                            date = NaiveDate::from_ymd_opt(today.year() + 1, month, day.into())
-                                .ok_or_else(|| ParseError(format!("{word} has no day {day}")))?;
-                        }
+                        let year = token(i + 2).and_then(year);
+                        let date = date_in(year, month, day, today).ok_or_else(|| ParseError(format!("{word} has no day {day}")))?;
                         set_date(&mut parts, date)?;
-                        i += 2;
+                        i += 2 + usize::from(year.is_some());
                         continue;
                     } else if let Some((day, plural)) = weekday(word) {
                         parts.days.insert(day);
@@ -1019,6 +1086,9 @@ mod natural {
                         i += used;
                         continue;
                     } else if let Some((time, used)) = time_at(tokens, i) {
+                        if !time.meridiem {
+                            parts.bare_times.push(parts.times.len());
+                        }
                         parts.times.push(time.time);
                         i += used;
                         continue;
@@ -1038,7 +1108,34 @@ mod natural {
             }
             i += 1;
         }
+        if let Some(period) = parts.period {
+            for at in std::mem::take(&mut parts.bare_times) {
+                parts.times[at] = period.place(parts.times[at]);
+            }
+        }
         Ok(parts)
+    }
+
+    fn year(word: &str) -> Option<i32> {
+        word.parse().ok().filter(|year| word.len() == 4 && (2000..2100).contains(year))
+    }
+
+    /// The date in its `year`, or the next time it comes around.
+    fn date_in(year: Option<i32>, month: u32, day: u8, today: NaiveDate) -> Option<NaiveDate> {
+        let on = |year: i32| NaiveDate::from_ymd_opt(year, month, day.into());
+        match year {
+            Some(year) => on(year),
+            None => on(today.year()).filter(|date| *date >= today).or_else(|| on(today.year() + 1)),
+        }
+    }
+
+    /// A date written "2 January", "2nd of January" or "2 January 2027".
+    fn day_then_month(tokens: &[String], start: usize, today: NaiveDate) -> Option<(NaiveDate, usize)> {
+        let day = month_day(tokens.get(start)?)?;
+        let of = usize::from(tokens.get(start + 1)? == "of");
+        let month = month_name(tokens.get(start + 1 + of)?)?;
+        let year = tokens.get(start + 2 + of).and_then(|word| year(word));
+        Some((date_in(year, month, day, today)?, 2 + of + usize::from(year.is_some())))
     }
 
     fn set_every(parts: &mut Parts, minutes: u32) -> Result<(), ParseError> {
@@ -2578,6 +2675,32 @@ mod tests {
         );
         assert!(parse_error("cron 0 9 * *").contains("five fields"));
         assert!(parse_error("cron 0 0 30 2 *").contains("never runs"));
+    }
+
+    #[test]
+    fn natural_text_reads_times_the_way_people_say_them() {
+        let now = Utc.with_ymd_and_hms(2026, 12, 31, 23, 30, 0).unwrap();
+        for (text, expected) in [
+            ("every evening at 6", "Every day at 18:00 (Australia/Sydney)"),
+            ("every night at 10", "Every day at 22:00 (Australia/Sydney)"),
+            ("every sunday evening at 6:30", "Sundays at 18:30 (Australia/Sydney)"),
+            ("every morning at 8", "Every day at 08:00 (Australia/Sydney)"),
+            ("every evening at 6am", "Every day at 06:00 (Australia/Sydney)"),
+            ("every day at 9 in the morning and 7 in the evening", "Every day at 09:00 and 19:00 (Australia/Sydney)"),
+            ("daily at 9am Sydney time", "Every day at 09:00 (Australia/Sydney)"),
+            ("weekdays at 8:30am AEDT", "Weekdays at 08:30 (Australia/Sydney)"),
+            ("every day 9:00 (Europe/London)", "Every day at 09:00 (Europe/London)"),
+            ("every business day around 9am", "Weekdays at 09:00 (Australia/Sydney)"),
+            ("fortnightly on Monday at 9am", "Every 2 weeks at 09:00 on Mondays (Australia/Sydney)"),
+            ("tonight at 8", "Once on Fri 1 Jan 2027 at 20:00 (Australia/Sydney)"),
+            ("2 January 2027 at 9am", "Once on Sat 2 Jan 2027 at 09:00 (Australia/Sydney)"),
+            ("2nd of January at 9am", "Once on Sat 2 Jan 2027 at 09:00 (Australia/Sydney)"),
+            ("January 2 2028 at 9am", "Once on Sun 2 Jan 2028 at 09:00 (Australia/Sydney)"),
+            ("2027-01-02T09:00", "Once on Sat 2 Jan 2027 at 09:00 (Australia/Sydney)"),
+        ] {
+            let read = Schedule::parse_natural_at(text, now, Some("Australia/Sydney")).map(|schedule| schedule.describe());
+            assert_eq!(read.as_deref(), Ok(expected), "{text}");
+        }
     }
 
     #[test]

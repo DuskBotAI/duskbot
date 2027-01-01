@@ -1,4 +1,5 @@
 mod approver;
+mod blocked;
 pub mod events;
 pub mod hooks;
 pub(crate) mod outside;
@@ -18,7 +19,7 @@ use tokio::sync::Notify;
 use crate::approval::ApprovalRequest;
 use crate::state::{lock, AppState};
 
-pub use run::start_run;
+pub use run::{start_run, Started};
 
 /// The routine runner's state for this app session.
 #[derive(Default)]
@@ -54,6 +55,11 @@ impl Routines {
 
     pub fn waiting(&self) -> Vec<ApprovalRequest> {
         lock(&self.waiting).values().cloned().collect()
+    }
+
+    /// Whether the run in this chat stopped to ask the person something.
+    pub fn asks_person(&self, chat_id: Option<&str>) -> bool {
+        lock(&self.waiting).values().any(|request| Some(request.chat_id.as_str()) == chat_id)
     }
 
     pub fn choose_save(&self, call_id: &str, enable: bool) {

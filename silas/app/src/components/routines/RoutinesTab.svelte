@@ -27,11 +27,13 @@
       </div>
       <span class="note">{routine.scheduleText}</span>
       <div class="bottom">
-        <span class="when" class:warn={routine.lastStatus === "needs_approval" || routine.lastStatus === "failed"}>
-          {#if routine.running}
+        <span class="when" class:warn={routine.needsYou || routine.lastStatus === "failed"}>
+          {#if routine.needsYou}
+            {STATUS_LABEL.needs_approval}
+          {:else if routine.running}
             Running…
-          {:else if routine.lastStatus === "needs_approval" || routine.lastStatus === "failed"}
-            {STATUS_LABEL[routine.lastStatus]}
+          {:else if routine.lastStatus === "failed"}
+            {STATUS_LABEL.failed}
           {:else if routine.enabled}
             {routine.eventNote ? "Needs a look" : routine.nextRunAt !== null && !routine.waitingEvents ? `Next: ${nextLabel(routine)}` : nextLabel(routine)}
           {:else}

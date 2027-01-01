@@ -7,6 +7,7 @@ pub mod keys;
 pub mod models;
 pub mod ollama;
 pub mod provider;
+mod retry;
 mod stream;
 pub mod subscription;
 pub mod tools;
@@ -15,4 +16,5 @@ pub use agent::{AgentEvent, AgentOutcome, AgentRequest, Inbox, NoInbox, StepStat
 pub use engine::{reply, ReplyRequest};
 pub use images::Image;
 pub use provider::{Action, ConnectedTask, KeyCheckOutcome, Reply};
+pub use retry::Retryable;
 pub use tools::{Approver, Effect, Risk, ToolCall, ToolHost, ToolOutput, ToolSpec};

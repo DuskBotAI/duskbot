@@ -21,6 +21,7 @@ use tokio::{
 };
 
 use crate::{
+    retry::retryable,
     images::{self, Image},
     ollama,
     provider::Reply,
@@ -494,7 +495,7 @@ pub(crate) fn failure(provider: Provider, stdout: &str, stderr: &str) -> anyhow:
     } else if diagnostics.contains("access is denied") || diagnostics.contains("permission denied") {
         anyhow::anyhow!("The provider CLI could not access its local configuration. Open its official client as your own user and retry.")
     } else {
-        anyhow::anyhow!("{label} could not complete this reply. Check the connection, model and sign-in in the official client.")
+        retryable(format!("{label} could not complete this reply. Check the connection, model and sign-in in the official client."))
     }
 }
 

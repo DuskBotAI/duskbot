@@ -48,3 +48,10 @@ test("the script parses without syntax errors", { skip: !pwsh && "needs pwsh" },
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a call's turn ends on a recognized phrase, and waits longer while SAPI is still hypothesizing one", () => {
+  const loop = script.slice(script.indexOf("while (-not $done)"));
+  const endpoint = loop.slice(loop.indexOf("$EndpointMs -gt 0"), loop.indexOf("Begin-Finish }", loop.indexOf("$EndpointMs -gt 0")));
+  assert.match(endpoint, /\$pending -eq ""\) \{ \$EndpointMs \}/);
+  assert.match(endpoint, /\$sinceChange\.ElapsedMilliseconds -ge \$wait/);
+});

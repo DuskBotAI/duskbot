@@ -62,7 +62,7 @@
     },
     {
       "h": "weekly review: read the commitment tracker",
-      "md": "**find the promise still open before you make another.** use a current file the lead can read, rather than asking it to recover a week of chat.\n\ntry:\n\n\"every friday at 3pm, read this week's commitment tracker in my project folder. list resolved items, open items and missing owners. keep source filenames with findings. if the tracker lacks an outcome, call it unknown. ask me to confirm next week's priorities. return the review here and change nothing elsewhere.\"\n\nkeep the tracker current. add specialist summaries as files when they belong in the review. missing context should become a question, not a confident update. the card offers edit, pause and undo; automations shows run history.[^3]"
+      "md": "**find the promise still open before you make another.** use a current file the lead can read, rather than asking it to recover a week of chat.\n\ntry:\n\n\"every friday at 3pm, read this week's commitment tracker in my project folder. list resolved items, open items and missing owners. keep source filenames with findings. if the tracker lacks an outcome, call it unknown. ask me to confirm next week's priorities. return the review here and change nothing elsewhere.\"\n\nkeep the tracker current. add specialist summaries as files when they belong in the review. missing context should become a question, not a confident update. the card offers edit, pause and undo; the bot's side panel shows recent runs.[^3]"
     },
     {
       "h": "set authority and operating hours",
@@ -153,5 +153,8 @@
       "the machine will be awake when the brief is due"
     ]
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"make the handoff easy to follow","h":"who does what before a busy day","items":[{"pic":"mail","name":"the specialists read","text":"mail and calendar, with read only access."},{"pic":"notes","name":"the lead sorts","text":"facts, gaps and open questions."},{"pic":"work","name":"you decide","text":"priorities, promises and dates stay yours."}]}
+  ]
 }

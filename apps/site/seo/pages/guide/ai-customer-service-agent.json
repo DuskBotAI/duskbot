@@ -1,0 +1,401 @@
+{
+  "path": "/guides/ai-customer-service-agent",
+  "type": "guide",
+  "title": "AI customer service agents and what counts as resolved",
+  "nav": "ai customer service agents",
+  "h1": "when does an ai customer service agent count a case as solved?",
+  "description": "Compare Fin, HubSpot, Help Scout, Zendesk, Gorgias, Salesforce, Tidio and ChatGPT Business. Price 1,000 conversations and run a draft-only trial.",
+  "keyword": "ai agent for customer service",
+  "keywords": [
+    "ai customer service agent",
+    "ai agents for customer service",
+    "ai customer support agent",
+    "best ai customer service agent",
+    "ai agents for customer support"
+  ],
+  "tags": [
+    "customer service",
+    "ai agents",
+    "help desks",
+    "resolution pricing",
+    "customer support"
+  ],
+  "related": [
+    "/use-cases/customer-support-inbox",
+    "/routines/intercom-unanswered-conversations",
+    "/routines/zendesk-urgent-tickets",
+    "/guides/ai-voice-agent-for-business",
+    "/glossary/human-in-the-loop"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-mailbox",
+      "p-receipt"
+    ],
+    "bubble": "who solved it?"
+  },
+  "og_line": "a handoff can still cost you money.",
+  "answer": "an ai agent for customer service answers questions from your help articles and hands harder cases to a person.[^1] with fin and hubspot, you can still pay when that person finishes the job.[^2][^1] as of 29 december 2026, fin charges {{products.fin.outcome}} and hubspot lists {{products.hubspot-customer-agent.resolution}}.[^products.fin.outcome][^products.hubspot-customer-agent.resolution]",
+  "table": {
+    "h": "what does each customer service agent charge for?",
+    "intro": "we chose examples of outcome, conversation and seat pricing using each maker's published prices, limits, licence terms and features. nobody here ran them side by side. we limited conversation pricing to salesforce's flat rate and tidio's shared quota.[^4][^7] that left out freshdesk's freddy ai session packs.[^32] prices are in us dollars as of 29 december 2026.",
+    "cols": [
+      "tool",
+      "what you pay",
+      "what counts as resolved",
+      "when a person takes over"
+    ],
+    "rows": [
+      {
+        "label": "fin by intercom",
+        "cells": [
+          "{{products.fin.outcome}} plus your help desk[^products.fin.outcome]",
+          "an answer with no further help requested in the {{products.fin.window}}[^products.fin.window]",
+          "the customer asks, or a procedure hands it to your team"
+        ],
+        "src": [
+          2,
+          10
+        ]
+      },
+      {
+        "label": "hubspot customer agent",
+        "cells": [
+          "{{products.hubspot-customer-agent.resolution}} in credits on a paid plan[^products.hubspot-customer-agent.resolution]",
+          "a source or action, then no qualifying handoff for {{products.hubspot-customer-agent.window}}[^products.hubspot-customer-agent.window]",
+          "a customer request, a handoff rule or low confidence"
+        ],
+        "src": [
+          1,
+          11
+        ]
+      },
+      {
+        "label": "help scout envoy",
+        "cells": [
+          "{{products.helpscout-envoy.resolution}} with pay-as-you-go billing on a paid plan[^products.helpscout-envoy.resolution]",
+          "scout answers and the customer neither asks for more help nor searches the knowledge base",
+          "the customer can reach your team in the same chat. no resolution charge"
+        ],
+        "src": [
+          33,
+          34,
+          35
+        ]
+      },
+      {
+        "label": "zendesk ai agents",
+        "cells": [
+          "the pricing page lists {{products.zendesk-ai-agents.included}}, then {{products.zendesk-ai-agents.payg}}.[^products.zendesk-ai-agents.included] its help center says suites bought after 18 may 2026 pay by resolution tier.[^36] get the rate in writing",
+          "on tiers, a verified resolution passes ai review without further requests for help",
+          "a rep finishes the case. zendesk calls this an assisted escalation"
+        ],
+        "src": [
+          3,
+          24,
+          27,
+          36
+        ]
+      },
+      {
+        "label": "gorgias ai agent",
+        "cells": [
+          "{{products.gorgias-ai-agent.platform}}.[^products.gorgias-ai-agent.platform] {{products.gorgias-ai-agent.rate}}.[^products.gorgias-ai-agent.rate] {{products.gorgias-ai-agent.overage}}[^products.gorgias-ai-agent.overage]",
+          "when the ai solves it alone, you also use a help desk ticket",
+          "you choose which topics go to staff. if a rep replies within {{products.gorgias-ai-agent.window}}, only the ticket counts[^products.gorgias-ai-agent.window]"
+        ],
+        "src": [
+          28,
+          29,
+          31
+        ]
+      },
+      {
+        "label": "salesforce agentforce",
+        "cells": [
+          "{{products.agentforce.conversation_price}}.[^products.agentforce.conversation_price] or help agent at {{products.agentforce-service.help_agent_resolution}} per resolution[^products.agentforce-service.help_agent_resolution]",
+          "conversation billing counts conversations. help agent counts only cases the ai solves alone",
+          "an omni-channel flow sends the chat and its history to a support queue"
+        ],
+        "src": [
+          4,
+          5,
+          30
+        ]
+      },
+      {
+        "label": "tidio lyro",
+        "cells": [
+          "starter, {{products.tidio-lyro.starter_annual}} for {{products.tidio-lyro.starter_conversations}}[^products.tidio-lyro.starter_annual]",
+          "lyro handles it alone. any reply from lyro or your team uses the quota",
+          "your team continues the chat or gets a ticket"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "chatgpt business for drafts",
+        "cells": [
+          "{{plans.chatgpt.business.month}} per standard seat a month, billed monthly[^plans.chatgpt.business.month]",
+          "no resolution charge. paste a redacted question and ask for a draft",
+          "leave email disconnected. you review and send every reply"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i get charged if i take over the ticket?",
+      "md": "**yes. how the ticket reaches you can decide the bill.**\n\ntake a parcel marked delivered that never arrived. if the buyer asks for a person, fin's normal escalation costs nothing. if your fin procedure collects the order number and hands the case to your claims team, that handoff counts as an outcome.[^2]\n\nhubspot makes a different distinction. a customer asking for a person or triggering a handoff phrase can prevent a resolution. assigning yourself the ticket doesn't. if the agent already shared a help article, you could finish the investigation and still use credits.[^1]\n\nzendesk's tiered model excludes assisted escalations. it also excludes answers that fail its review, even when the customer goes quiet. for email and messaging, the review comes {{products.zendesk-ai-agents.window}}.[^products.zendesk-ai-agents.window]\n\ntraditional zendesk plans count resolutions. on tiered plans, **admin center** shows a shared budget in us dollars based on your plan and seat count.[^36][^24]"
+    },
+    {
+      "h": "what would 1,000 support conversations a month cost?",
+      "md": "**use the share your ai could finish alone, then count any handoffs the vendor bills separately.**\n\nhere's an estimate at the published rates for fin on intercom and hubspot customer agent.[^products.fin.outcome][^products.hubspot-customer-agent.resolution] salesforce sells its agent by the conversation or, with help agent, by the resolution.[^products.agentforce.conversation_price][^30] change the assumed share and handoff count to match your inbox.\n\n```text\nassume 1,000 support conversations in a month\nassume the ai solves 40% without a person\nassume each solution counts once for fin and hubspot\nassume 50 other cases end in billable fin procedure handoffs\nassume no other billable outcomes or resolutions\nassume salesforce counts each of the 1,000 as a conversation\nexclude subscriptions, included credits and taxes\n\ncases the ai solves alone\n1,000 × 40% = 400\n\nhubspot usage at list price\n400 × {{products.hubspot-customer-agent.resolution}} = $200\n\nfin usage without the procedure handoffs\n400 × {{products.fin.outcome}} = $396\n\nfin outcomes including the procedure handoffs\n400 + 50 = 450\n\nfin usage including those handoffs\n450 × {{products.fin.outcome}} = $445.50\n\nsalesforce help agent, by resolution\n400 × {{products.agentforce-service.help_agent_resolution}} = $800\n\nsalesforce on conversation billing\n1,000 × {{products.agentforce.conversation_price}} = $2,000\n```\n\nif you already pay for hubspot {{products.hubspot-customer-agent.editions}}, look at your unused credits first.[^products.hubspot-customer-agent.editions] some subscriptions include monthly credits, so the extra amount on your invoice could be lower.[^11]\n\nfor tidio, count every thread your team or lyro answers.[^7] starter covers {{products.tidio-lyro.starter_conversations}}.[^products.tidio-lyro.starter_conversations] for this example, you'd need the largest growth quota, which covers {{products.tidio-lyro.growth_conversations}}.[^products.tidio-lyro.growth_conversations]"
+    },
+    {
+      "h": "which questions should i let it answer first?",
+      "md": "**start with questions you can settle by pointing to a line in your help centre.**\n\n- **a shop** can start with delivery areas, collection hours and how to find a tracking link. keep a missing parcel with a person.\n- **a software company** can start with how to download an invoice or find a password reset link. keep disputed charges and account recovery with a person.\n\nnever let the agent settle a refund dispute, respond to a legal threat or give health advice. send questions about a cancelled account straight to someone who can inspect its history.\n\ngive the customer a way to ask for a person at any point. pass the original question and the steps already taken to that person. use [inbox triage](/use-cases/customer-support-inbox) if deciding who should reply is the part taking your time."
+    },
+    {
+      "h": "how do i try it for two weeks without sending replies?",
+      "md": "**keep the send button in your hands for both weeks.** use a separate chat with no mailbox connection, or a help desk's reply suggestions.[^9][^13]\n\n**week one.** take a batch of closed tickets. hide your final replies and remove names, addresses and account details. give the assistant the relevant policy and this instruction.\n\n```text\ndraft a reply using only the policy below.\nshow me the line that supports each promise.\nif the policy leaves the question open, tell me who needs to decide.\nkeep that note separate from the customer reply.\n```\n\n**week two.** alternate similar incoming questions between writing from scratch and reviewing a draft. time both, including the time you spend looking up the policy. send every reply yourself.\n\nrecord these numbers by question type each day.\n\n- total incoming conversations, including those you kept away from the ai\n- drafts you could send unchanged, drafts you corrected and drafts you discarded\n- wrong promises and missed requests for a person\n- minutes spent per reply with and without a draft\n- customers who wrote back about the same unresolved issue\n\nonly consider automatic replies for a question type that saved time without a wrong promise or missed handoff. keep [a person in the loop](/glossary/human-in-the-loop) for everything else. an unchanged draft alone doesn't prove the customer got a solution."
+    },
+    {
+      "h": "how do i find out which tickets i paid for?",
+      "md": "**match the vendor's resolution list to the cases your team finished or reopened.**\n\nin zendesk, open **admin center**, then **account** and **usage**. if you see **resolutions**, choose your dates and select **actions**, then **export contributing resolutions**. the file includes the ticket id, tier and cost. send disputed classifications to zendesk support.[^12]\n\nin intercom, go to **Fin AI Agent > Service > Analyze > Performance**. open the conversations behind the performance funnel. separate procedure handoffs from confirmed and assumed resolutions.[^2]\n\nstart with the assumed resolutions. look for a customer who opened a fresh thread about the same parcel. [find intercom conversations still waiting for a reply](/routines/intercom-unanswered-conversations) before counting that parcel as sorted."
+    },
+    {
+      "h": "where do customer messages go, and can they train the ai?",
+      "md": "**look at the storage location and the training setting before connecting your inbox.** a vendor can store messages in one region and process them elsewhere.[^18]\n\n- **fin** can use anonymised customer data to improve its models unless you opt out. intercom offers us, eu and australian hosting. it says fin still processes australian workspace data in the us.[^15][^25]\n- **hubspot** hosts accounts in the us, canada, australia or germany. model training starts on unless you enable sensitive data. a super admin can opt out for future use.[^18][^19]\n- **help scout** hosts data on aws in the us. it can pool de-identified customer data to train its ai. email support to opt out.[^37][^38]\n- **zendesk** offers regional hosting for eligible ai accounts. older accounts have fewer choices. ask support to exclude your subdomains from research and model training.[^16][^17]\n- **gorgias** stores data on google cloud, with eu servers for eu merchants. its ai learns from interactions across brands. its external model providers cannot use your data for training.[^31]\n- **salesforce** stores agentforce audit data, including prompt text, in data 360.[^20] its trust layer agreements prohibit model providers from keeping that data after processing or using it for training.[^26]\n- **tidio** stores data in the european economic area. it lists ai providers in the eu and us. ask support to opt out of training that improves tidio's models.[^21][^22]\n- **chatgpt business** stores conversations on openai's systems. workspace admins control retention. openai excludes business data from model training by default.[^23]\n\nconfirm the settings and current terms with your provider before sharing customer records."
+    },
+    {
+      "h": "who pays if the chatbot promises the wrong refund?",
+      "md": "**air canada had to cover the fare difference after a passenger relied on its chatbot.**[^14]\n\nin moffatt v. air canada, the chatbot said the passenger could apply for a bereavement fare after travelling. the airline's linked policy said otherwise. british columbia's civil resolution tribunal found negligent misrepresentation and awarded damages for the difference, plus interest and fees.[^14]\n\nkeep the actual reply and the policy in force when the customer received it. ask your lawyer how a disputed promise affects your business."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i have to switch help desks to use fin?",
+      "a": "no. fin works with existing help desks including zendesk and salesforce. you keep paying for that help desk, and fin has {{products.fin.minimum}}.[^products.fin.minimum] intercom says fin is intended for {{products.fin.intended_age}}.[^products.fin.intended_age]"
+    },
+    {
+      "q": "can i use hubspot for drafts without paying per resolution?",
+      "a": "only if your admin assigns you {{products.hubspot-customer-agent.draft_seat}}. starter doesn't include reply recommendations.[^products.hubspot-customer-agent.draft_seat]\n\nadd your help articles and enable reply recommendations.[^13] in the ticket's reply editor, press `/` and choose **draft reply**. this uses {{products.hubspot-customer-agent.draft_credits}}.[^products.hubspot-customer-agent.draft_credits] the customer agent can stay off live channels.[^1]"
+    },
+    {
+      "q": "can salesforce charge by action instead of conversation?",
+      "a": "yes. a standard agentforce action uses {{products.agentforce.action_credits}} at a published rate of {{products.agentforce.flex_rate}}.[^products.agentforce.flex_rate] {{products.agentforce.billing_mix}}.[^products.agentforce.billing_mix] ask for the action list behind a typical support request before choosing. [phone support](/guides/ai-voice-agent-for-business) has its own costs."
+    },
+    {
+      "q": "can the same email thread cost me another resolution?",
+      "a": "yes, in hubspot. if a customer replies after the resolution window, the thread reopens. another successful resolution can use more credits.[^1] fin charges at most once per conversation. if the customer asks for further help in that conversation before the window closes, fin removes the earlier resolution charge.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hubspot on customer agent replies, qualifying handoffs and reopened email threads",
+      "url": "https://knowledge.hubspot.com/customer-agent/understand-the-customer-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "intercom on fin resolutions, procedure handoffs and ordinary escalations",
+      "url": "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk on verified resolutions, contained resolutions and assisted escalations",
+      "url": "https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on flat conversation pricing and action-based billing",
+      "url": "https://www.salesforce.com/agentforce/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on routing a chat and its history to a service representative",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/agentforce-deployment-quick-look/set-up-the-messaging-connection",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tidio on lyro resolutions and handoff rules",
+      "url": "https://help.tidio.com/articles/lyro-explained/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tidio on shared conversation quotas and what counts as a reply",
+      "url": "https://www.tidio.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt business seats, pricing and usage",
+      "url": "https://help.openai.com/en/articles/8792828-chatgpt-business-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on asking chatgpt to draft email and customer support replies",
+      "url": "https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fin pricing with intercom or an existing help desk",
+      "url": "https://fin.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hubspot on customer agent subscription requirements and included credits",
+      "url": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk on exporting contributing resolutions and disputing a tier",
+      "url": "https://support.zendesk.com/hc/en-us/articles/10479485915290-Managing-resolution-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hubspot on adding content sources and setting up help desk reply recommendations",
+      "url": "https://knowledge.hubspot.com/customer-agent/set-up-the-customer-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "british columbia civil resolution tribunal, moffatt v. air canada, 2024 bccrt 149, paragraphs 27 to 44",
+      "url": "https://www.thesedonaconference.org/sites/default/files/meeting_paper/Moffet%20v%20AirCanada.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "intercom on regional hosting and opting out of fin model training",
+      "url": "https://www.intercom.com/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk on regional hosting for ai agent interactions",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408883599130-Regional-Data-Hosting-Policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk terms on opting out of research and model training",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408831944730-Supplemental-terms-Zendesk-s-service-specific-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hubspot on account hosting regions and processing outside those regions",
+      "url": "https://knowledge.hubspot.com/account-security/hubspot-cloud-infrastructure-and-data-hosting-frequently-asked-questions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hubspot on training defaults, sensitive data and opting out",
+      "url": "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on agentforce audit data and prompt storage in data 360",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/data-cloud-powered-agentforce/enable-trusted-agents-with-data-cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tidio on where it stores customer data",
+      "url": "https://www.tidio.com/faq/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tidio ai terms on model improvement, opt-outs and provider regions",
+      "url": "https://www.tidio.com/terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt business conversation storage, retention and model training",
+      "url": "https://openai.com/enterprise-privacy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk on resolution allowances, seat plans and overage charges",
+      "url": "https://support.zendesk.com/hc/en-us/articles/10479587390106-Managing-resolution-allowances",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "intercom on fin availability and processing for australian workspaces",
+      "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on trust layer agreements covering model provider retention and training",
+      "url": "https://architect.salesforce.com/docs/architect/well-architected/guide/agentic-enterprise-trust.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk pricing table for included and pay-as-you-go automated resolutions",
+      "url": "https://www.zendesk.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gorgias pricing for help desk tickets and conversations its ai resolves",
+      "url": "https://www.gorgias.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gorgias on ticket charges, automated interactions and human replies",
+      "url": "https://docs.gorgias.com/en-US/how-youre-billed-for-using-gorgias-199385",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce on help agent resolution pricing and handoffs to a person",
+      "url": "https://www.salesforce.com/blog/small-business/meet-your-digital-teammate-for-service-agent/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gorgias on data hosting, learning across brands and external model training",
+      "url": "https://docs.gorgias.com/en-US/security-and-privacy-faq-for-gorgias-ai-agent-1997987",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "freshdesk on freddy ai agent sessions and additional session packs",
+      "url": "https://www.freshworks.com/freshdesk/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "help scout pricing for envoy resolutions",
+      "url": "https://www.helpscout.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "help scout on billable ai resolutions and requests for further help",
+      "url": "https://docs.helpscout.com/article/1746-envoy-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "help scout on envoy resolution criteria and escalation to a person",
+      "url": "https://www.helpscout.com/envoy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk on traditional resolution counts and tiered resolution allowances",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11504709759898-How-can-I-tell-which-pricing-model-I-have",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "help scout on hosting customer data in the us",
+      "url": "https://docs.helpscout.com/article/1263-security-at-help-scout",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "help scout terms on de-identified training data and opting out",
+      "url": "https://www.helpscout.com/company/legal/terms-of-service/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -15,7 +15,8 @@ import { SettingsSelect } from "./SettingsSelect";
 import { TALKING_STYLES, talkingStyleOf } from "../../shared/talking-style";
 import { friendlyError } from "@/lib/plain-error";
 import {
-  parseSidebarBotOrder, setSidebarBotOrder, setSidebarFeedbackHidden, useSidebarBotOrder, useSidebarFeedbackHidden,
+  parseSidebarBotOrder, setSidebarBotOrder, useSidebarBotOrder,
+  setSidebarAppsHidden, setSidebarFeedbackHidden, useSidebarAppsHidden, useSidebarFeedbackHidden,
 } from "@/lib/sidebar-preferences";
 import { setShowPeerReplies, useShowPeerReplies } from "@/lib/peer-replies-preference";
 
@@ -221,6 +222,16 @@ export function BotOrderRow() {
         <option value="recent">{t("settings.botOrder.recent")}</option>
         <option value="custom">{t("settings.botOrder.custom")}</option>
       </SettingsSelect>
+    </SettingRow>
+  );
+}
+
+export function SidebarAppsRow() {
+  const hidden = useSidebarAppsHidden();
+  const title = t("settings.sidebarApps.title");
+  return (
+    <SettingRow icon="plus" title={title}>
+      <Switch checked={!hidden} aria-label={title} onClick={() => setSidebarAppsHidden(!hidden)} />
     </SettingRow>
   );
 }

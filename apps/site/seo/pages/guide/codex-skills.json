@@ -1,0 +1,187 @@
+{
+  "path": "/guides/codex-skills",
+  "type": "guide",
+  "title": "Create a Codex skill from a prompt you keep retyping",
+  "nav": "codex skills",
+  "h1": "how to make a codex skill and call it by name",
+  "description": "Copy a complete SKILL.md for release notes, choose the right Codex skills folder and fix a skill that Codex keeps skipping.",
+  "keyword": "codex skill",
+  "keywords": [
+    "codex skill",
+    "codex skills",
+    "codex skills folder",
+    "codex skill creator",
+    "codex skills directory"
+  ],
+  "tags": [
+    "codex",
+    "skills",
+    "coding agents"
+  ],
+  "related": [
+    "/guides/claude-skills",
+    "/guides/codex-agents-md",
+    "/guides/codex-mcp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "write it down once"
+  },
+  "og_line": "save the steps. next time, type the name.",
+  "answer": "a codex skill saves the instructions you keep typing for one task.[^2] type `$skill-creator` in codex to draft one.[^commands.codex-skills.creator] for personal use, create `~/.agents/skills/write-release-notes/SKILL.md` with `name` and `description` at the top.[^commands.codex-skills.user_folder][^commands.codex-skills.required_fields] to share it, use `.agents/skills` at the project root.[^1] in the codex terminal, type `$` to mention the skill or pick it from the `/skills` menu.[^1]",
+  "table": {
+    "h": "do you need a skill, a rule or a tool?",
+    "cols": [
+      "use",
+      "when you need",
+      "an example from release day"
+    ],
+    "rows": [
+      {
+        "label": "skill",
+        "cells": [
+          "a set of steps for a particular task",
+          "turn rough change notes into a draft for customers"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`AGENTS.md`",
+        "cells": [
+          "instructions that apply every time codex works in the project",
+          "tell codex which tests to run after changing code"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "plugin",
+        "cells": [
+          "a package other people can install",
+          "give the team the writing skill and its issue tracker connection together"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "mcp",
+        "cells": [
+          "access to another system through the model context protocol",
+          "read the original issues in linear to see what changed"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "hook",
+        "cells": [
+          "a command that runs when a configured event occurs",
+          "run a validation script at that point in the codex session"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "a complete release notes skill to paste",
+      "md": "**save the editing rules once. next time, paste only what changed.**\n\ncreate a folder called `write-release-notes` inside `~/.agents/skills` and save the following as a new `SKILL.md` file. the part between the two lines of dashes identifies the skill. the rest tells codex how to write the draft.[^1]\n\n```md\n---\nname: write-release-notes\ndescription: Draft customer release notes from a change list. Skip release planning and code reviews.\n---\n\nUse only the change list in the request. Ask for it if missing.\n\n1. Keep shipped changes that customers will notice. Leave out internal cleanup and future plans.\n2. Combine entries about the same change. Write one bullet per change, starting with what customers can now do or what stopped breaking.\n3. Put the bullets under \"release notes\". Omit this heading if nothing qualifies.\n4. If you can't tell whether something shipped, ask about it under \"questions for the author\". Keep it out of the draft.\n\nReturn the draft in chat. Don't edit files or publish it.\n```\n\nprefer to describe your own routine? enter this in codex to start the built-in skill creator.[^commands.codex-skills.creator]\n\n```text\n$skill-creator\n```\n\ngive it an example of what you start with and what you want back. tell it when to skip the task. the creator defaults to instructions alone, so you can leave scripts out of a writing job.[^1][^2]"
+    },
+    {
+      "h": "which codex skills folder should i use?",
+      "md": "**put the skill where everyone who needs it can find it.**\n\n- **for you**, use `$HOME/.agents/skills` across projects.[^1]\n- **for a project**, use `$REPO_ROOT/.agents/skills` at the top of the git repository. put a skill under a particular module's `.agents/skills` folder if it belongs there alone.[^1]\n- **for an admin**, use `/etc/codex/skills` to share skills across a machine or container.[^commands.codex-skills.admin_folder]\n\ncodex starts in your working directory and looks for `.agents/skills` in every folder on the way up to the repository root.[^commands.codex-skills.project_walk]\n\nsay your project is `shop` and you launch codex inside `shop/apps/web` for the day. here's the search path for project skills.\n\n```text\nshop/apps/web/.agents/skills\nshop/apps/.agents/skills\nshop/.agents/skills\n```\n\nstart in `shop` instead and the walk never reaches the web folder. move a shared skill to the project root if you need it from both places.[^1]"
+    },
+    {
+      "h": "how to call your skill by name",
+      "md": "**pick the skill yourself first. that lets you judge the instructions separately from how codex finds them.**\n\nin the codex terminal or editor extension, type `$` and select `write-release-notes` from the list. in the terminal you can also open `/skills` and choose the skill for your next request.[^1][^4]\n\ntry this sample request with the skill selected.\n\n```text\nwrite release notes from these changes.\n- fixed blank pdf exports.\n- exported pdfs now show the report instead of a blank page.\n- shipped the option to rename saved reports.\n- scheduled exports are planned for next week.\n```\n\nhere's how to count the bullets the draft should contain.\n\n```text\n4 entries\n- 1 duplicate fix\n- 1 planned feature\n= 2 release note bullets\n```\n\nif scheduled exports appear in the draft, tighten the instruction about what qualifies as shipped. if the draft looks right, try the same request without selecting the skill. then try a nearby task it should skip, such as reviewing the export code.[^1][^2]"
+    },
+    {
+      "h": "how does codex choose a skill automatically?",
+      "md": "**put the job in the skill's name.**\n\ncodex can choose a skill when its name matches your request.[^commands.codex-skills.name_match] since codex cli 0.176.0, the model's initial list contains only skill names and locations by default. codex reads the full instructions once it picks a skill.[^commands.codex-skills.cli_list]\n\nthat's why `write-release-notes` gives codex a better clue than `release` alone. the cli skill picker shows the required `description` only if the skill has no `short_description` under `interface` in its `agents/openai.yaml` file.[^1]\n\ndescriptions count toward the same limit as names and locations. including them can push skills off the initial list.[^1]\n\nto give the model descriptions up front again, add this setting under `[features]` in your [codex configuration file](/guides/codex-config-toml) and restart codex.[^1]\n\n```toml\n[features]\nomit_skill_descriptions = false\n```\n\na rule you want followed on every task belongs in [your project's AGENTS.md file](/guides/codex-agents-md). codex reads that guidance before it starts work.[^6]"
+    },
+    {
+      "h": "how to install a skill someone else wrote",
+      "md": "**read the instructions and any scripts before you let a new skill work on your project.**\n\nlook at the repository owner and the exact folder you're getting. read the `SKILL.md` file, then look inside `scripts/` for code codex could run.[^1][^6]\n\nan `agents/openai.yaml` file can list mcp servers the skill needs. by default, codex can prompt you to install missing ones. review the server names and urls before you agree.[^5][^6]\n\nhere's openai's example for installing the curated linear skill. enter it at the codex prompt.[^commands.codex-skills.install_linear]\n\n```text\n$skill-installer linear\n```\n\nyou can also ask `$skill-installer` to download a skill from another repository. point it to the one you reviewed.[^1]\n\nthe first time you run a new skill on your project, open `/permissions` in the terminal and choose **read only** so you can review any edits it proposes.[^4]\n\nfor a plugin, open `/plugins` in the terminal, choose a marketplace tab and inspect the package before installing. start a new session to use its skills.[^3][^4]\n\nreview any bundled commands in the `/hooks` menu before trusting them. if the plugin uses an [mcp connection](/guides/codex-mcp), look at which account it connects and what it can do. the outside service's privacy terms apply to data sent through it.[^3][^4]"
+    },
+    {
+      "h": "how to turn off one skill without deleting it",
+      "md": "**use the full file path if you want to disable one particular copy.**\n\ntwo skills can share a name. codex keeps their instructions separate and can show both in the picker.[^1]\n\nadd this entry to `~/.codex/config.toml` and replace the example path with the absolute path to the file you want to disable.[^1][^5]\n\n```toml\n[[skills.config]]\npath = \"/path/to/skill/SKILL.md\"\nenabled = false\n```\n\nto disable every copy with the same name, use `name` in place of `path` and give it the exact skill name. use one selector per entry. if several entries match, the last one wins.[^commands.codex-skills.disable_scope]\n\nrestart codex after changing the configuration.[^1]"
+    },
+    {
+      "h": "why isn't my codex skill showing up?",
+      "md": "**start with the folder codex is using, then look at the file.**\n\n1. **wrong directory.** run `/pwd` in the terminal to see where you are. make sure the project skill sits on the path back to the repository root.[^4][^commands.codex-skills.project_walk]\n2. **incomplete file.** look for a folder containing `SKILL.md` with both required fields. a description is still required even when the initial list leaves it out.[^commands.codex-skills.required_fields]\n3. **old copy.** codex normally notices local changes automatically. restart it if an edit or installation hasn't appeared.[^commands.codex-skills.refresh]\n4. **disabled skill.** look for a matching name or path in your settings. if it came with a plugin, confirm the plugin is enabled and start a new session.[^5][^3]\n\nif the skill appears in the picker but codex overlooks it, open `/warnings` to look for a shortened skill list.[^4][^1]\n\nopenai gives a space limit for that list, with no fixed number of skills. by default it gets up to 2% of the model's context window, the text it can hold at once.[^commands.codex-skills.list_budget] if codex doesn't know the window size, the limit is 8,000 characters.[^1]\n\ncodex shortens descriptions first, then leaves out skills if needed. that limit doesn't apply to the instructions it reads after choosing one.[^1]\n\nto give the list more room, set `skills.max_context_tokens` in `~/.codex/config.toml` to a higher value, up to 10,000 tokens.[^1][^5] restart codex after changing the configuration.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i make a codex skill run only when i ask?",
+      "a": "yes. set `allow_implicit_invocation: false` under `policy` in the skill's `agents/openai.yaml` file. you can still select it with a `$` mention. automatic selection is on by default.[^commands.codex-skills.manual_only]"
+    },
+    {
+      "q": "why are the codex skill creator and installer missing?",
+      "a": "openai bundles both with codex and enables them by default. a trusted project can turn off all bundled skills. look in the project's `.codex/config.toml` file for `[skills.bundled]` with `enabled = false` beneath it.[^1][^5]"
+    },
+    {
+      "q": "can i use codex skills in my code editor?",
+      "a": "yes. the codex editor extension supports standalone skills. it doesn't support plugins. use the chatgpt desktop app or codex terminal for skills distributed inside a plugin.[^1][^3]"
+    },
+    {
+      "q": "do i need to copy a skill into every project?",
+      "a": "no. keep a personal skill in `~/.agents/skills` to use it across repositories. codex also follows symbolic links, which let a skill folder point to a copy stored elsewhere.[^1][^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on building and using codex skills",
+      "url": "https://learn.chatgpt.com/docs/build-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on skills and plugins",
+      "url": "https://learn.chatgpt.com/docs/skills-and-plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on installing plugins and reviewing permissions",
+      "url": "https://learn.chatgpt.com/docs/plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex terminal commands",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on project instructions and customization",
+      "url": "https://learn.chatgpt.com/docs/customization/overview",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

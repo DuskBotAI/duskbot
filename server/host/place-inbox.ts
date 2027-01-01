@@ -208,7 +208,8 @@ export function createPlaceInbox(deps: PlaceInboxDeps) {
       deps.send({ kind: "mention", botId: bot.id, botName: bot.name, threadId, title: handed ? serverLine(conversationLanguage(threadId), "server.notify.workingFor", { who: bot.name, other: handed.name }) : serverLine(conversationLanguage(threadId), "server.notify.message", { who: bot.name }), body: oneLine(text, 200),
         ...(group ? { groupId: group.id } : {}), ...(bot.avatarUrl ? { avatarUrl: bot.avatarUrl } : {}) });
     }
-    return { status: 200, text: "It is in their Inbox and they were notified. Their answer comes back here, and you carry on from it." };
+    const where = group ? "It is posted in this room, where everyone in it sees it, and in their Inbox, and they were notified" : "It is in their Inbox and they were notified";
+    return { status: 200, text: `${where}. Their answer comes back here, and you carry on from it.` };
   }
 
   /** A routine's report or a failure of work nobody is watching gets a line; the notification about it goes out as it is. */

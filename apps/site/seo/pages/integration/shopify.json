@@ -90,7 +90,7 @@
       "output": "a fulfilment desk note with the matching order records"
     }
   ],
-  "asks": "**keep the stock review read only.** that blocks draft creation, inventory adjustments and order edits. use the specific read actions, since broad graphql queries count as writes here.\n\ninventory edits do not automatically ask first. if you add them later, say “ask me before you change anything” and allow only the actions needed.\n\ncustomer messages and other sends ask first unless you allow a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**keep the stock review read only.** that blocks draft creation, inventory adjustments and order edits. use the specific read actions, since broad graphql queries count as writes here.\n\ninventory edits do not automatically ask first. if you add them later, say “ask me before you change anything” and allow only the actions needed.\n\na new bot starts on **Full access**, where customer messages can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**connect through a ready-made shopify sign-in.** prepare your own composio project key and sign-in configuration first.",
     "**use every broad query with read-only access.** general shopify graphql orders, products and inventory actions count as writes here. use the specific highlighted reads.",

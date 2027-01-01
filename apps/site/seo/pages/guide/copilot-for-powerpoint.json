@@ -1,0 +1,218 @@
+{
+  "path": "/guides/copilot-for-powerpoint",
+  "type": "guide",
+  "title": "Copilot for PowerPoint in three prompts",
+  "nav": "copilot for powerpoint",
+  "h1": "how do i use copilot in powerpoint?",
+  "description": "Find the Copilot button, choose a Microsoft 365 plan and turn a Word file into slides. Copy prompts for a shorter slide and speaker notes.",
+  "keyword": "copilot for powerpoint",
+  "keywords": [
+    "copilot for powerpoint",
+    "copilot in powerpoint",
+    "copilot powerpoint",
+    "how to use copilot in powerpoint"
+  ],
+  "answer": "click **Copilot** at the bottom right of powerpoint to build slides from a word file or a prompt.[^1][^2] microsoft 365 personal, family, premium and pro include it, but only for the person who owns the subscription. people the plan is shared with don't get it in powerpoint.[^4][^7] at work, access depends on your license and company settings.[^4] for a branded deck, open your company template first.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "copilot",
+    "powerpoint",
+    "microsoft 365",
+    "presentations"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/microsoft-365-copilot-add-on-licenses",
+    "/vs/copilot-vs-chatgpt",
+    "/vs/claude-vs-copilot"
+  ],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-folder"
+    ],
+    "bubble": "keep the template",
+    "label": "PowerPoint"
+  },
+  "og_line": "from a word file to slides and speaker notes.",
+  "sections": [
+    {
+      "h": "where's the copilot button and how do i keep my template?",
+      "md": "**open your company's powerpoint template before you ask for slides.** copilot uses the layouts in that file to build the deck.[^1]\n\non {{products.copilot-powerpoint.platforms}}, click the **Copilot** icon in the {{products.copilot-powerpoint.chat_location}}.[^products.copilot-powerpoint.platforms][^products.copilot-powerpoint.chat_location]\n\nbrand kit is available to enterprise users with {{products.copilot-powerpoint.brand_license}}.[^products.copilot-powerpoint.brand_license] if your company requires one, open **Select brand** and choose the kit.[^products.copilot-powerpoint.brand_menu] look for it in the prompt box before you send your request.[^1]\n\nno brand kit at your company? skip that step and use the template file.[^1] if an existing slide has the wrong fonts or colors, ask copilot to restyle that slide to match the rest of the deck.[^6]"
+    },
+    {
+      "h": "how do i make a presentation from a word file or a prompt?",
+      "md": "**give the deck a question to answer.** for a launch review, the question might be whether to ship or wait. keep that decision in view when you read the outline.\n\nfor either route, open powerpoint on your computer or on the web. create a new presentation or open your company template.[^1][^2] start a chat with **Copilot**.[^1][^2]\n\n**from a word document**\n\n1. use heading styles in word to separate the main topics. copilot uses that structure to divide the document into slides.[^1]\n2. remove images you don't have permission to use, including photos of people who haven't consented.[^6] copilot tries to include the remaining images.[^1] for best results, microsoft recommends a word file {{products.copilot-powerpoint.word_size_tip}}.[^products.copilot-powerpoint.word_size_tip]\n3. attach the word document in copilot chat and paste this prompt.[^2]\n\n```\nturn the attached word document into a launch review for team leads. open with the decision to launch or wait. separate forecasts from results. put the source heading beside each number. flag any missing evidence. use the current template and show me the outline first.\n```\n\n**from a prompt alone**\n\n1. you can leave the model on **Auto**.[^1]\n2. describe the topic, audience and length you want.[^1] for the launch review, include the proposed date and the risks you already know about.\n3. answer any follow-up questions about the design or images. if you skip them, copilot decides.[^1]\n\n**before you generate the slides**, read the suggested outline. add missing sections and delete ones you don't need.[^2] if the opening covers project history, ask for the launch decision up front. then generate the draft.[^2]"
+    },
+    {
+      "h": "how do i shorten one slide and add speaker notes?",
+      "md": "**keep the decision on the slide. put the explanation in your notes.**\n\nopen the crowded slide. copilot can edit the presentation directly, so give it a clear boundary.[^6]\n\n```\nrewrite only this slide. make the title the decision we need. keep the strongest evidence and the main risk. move background detail into the speaker notes. preserve dates, units and source labels. leave the other slides alone.\n```\n\nonce the slides read well, ask copilot for speaker notes across the deck. you can also ask it to change the tone for a different audience.[^2]\n\n```\nwrite speaker notes for each slide as if i'm briefing team leads. explain why the evidence matters without reading the bullets aloud. use only facts in the deck. give me a transition to the next slide. end with the decision we need from the room.\n```"
+    },
+    {
+      "h": "what should i check before presenting?",
+      "md": "**trace each number back to the report, including numbers in the speaker notes.** microsoft warns that copilot can produce inaccurate content.[^6]\n\n- **numbers.** compare each chart with the original table. match the units, date range and what each percentage measures. a forecast needs to keep its label.\n- **sources.** open each link and check that the original passage supports the claim on the slide.[^6] for a word file, look up the heading from the first prompt. cut claims you can't trace.\n- **commitments.** if the report gives a target launch date, keep the word “target” on the slide. read the notes aloud to catch any promise the report didn't make.\n\nfor a rehearsal, open **+** in the copilot prompt box, then **Choose skills**.[^products.copilot-powerpoint.skills_menu] select **Prepare for Questions** to find weak spots and anticipate what the audience might ask.[^6]"
+    },
+    {
+      "h": "why is copilot missing from powerpoint?",
+      "md": "**start with the account you used to sign in.** a working copilot chat in your browser doesn't guarantee access inside powerpoint.[^4]\n\n1. **account.** on an individual plan, sign in with the microsoft account that owns the subscription.[^4] at work, sign in to copilot with your work account. scroll to the bottom of the home page and find the label under your name.[^9] match it to the table above.\n2. **license.** if your individual subscription includes copilot, open microsoft's subscription faq and follow **learn how to update your license**.[^7]\n3. **powerpoint settings.** with a personal microsoft account, check that **Enable Copilot** is ticked. on windows, go to **File** > **Options** > **Copilot**. on a mac, open the **PowerPoint** menu, then **Preferences** > **Authoring and Proofing Tools** > **Copilot**.[^10]\n4. **company settings.** ask your admin whether your organization allows copilot inside powerpoint and whether your license covers the app.[^1][^5]\n5. **age requirements.** microsoft can hide ai features if you don't meet your region's minimum age. having ai credits doesn't change that.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can copilot turn a pdf into powerpoint slides?",
+      "a": "yes. attach the pdf in copilot chat in powerpoint for the web. ask for a presentation based on the document, review the outline and generate the slides.[^2]"
+    },
+    {
+      "q": "why did copilot stop generating slides when the button is still there?",
+      "a": "on an individual plan, open **Services & subscriptions** in your microsoft account to see your remaining credits and limits.[^products.copilot-powerpoint.credits_menu] if you've hit a limit, you may need to wait for it to reset.[^3]\n\ndon't buy copilot credits for slides. microsoft's help page lists them for extra cowork and code use, for eligible premium and pro subscribers in the us.[^11]\n\nif you still have allowance, try a smaller deck. {{products.copilot-powerpoint.deck_size_limit}}.[^products.copilot-powerpoint.deck_size_limit]"
+    },
+    {
+      "q": "why won't my interactive slide respond in presenter view on a mac?",
+      "a": "switch to **{{products.copilot-powerpoint.mac_interactive_view}}**. on a mac, powerpoint supports interaction there and leaves it out of presenter view.[^products.copilot-powerpoint.mac_interactive_view] to change the interactive slide itself, send the edit through copilot chat.[^8]"
+    },
+    {
+      "q": "will everyone in teams see the filter i pick on an interactive slide?",
+      "a": "no. in powerpoint live, each attendee controls their own view of the interactive slide.[^products.copilot-powerpoint.teams_interaction] attendees on supported devices can select the region without a copilot license.[^8] {{products.copilot-powerpoint.static_mobile}} show a static image.[^products.copilot-powerpoint.static_mobile] include a separate slide showing the region everyone needs to see."
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft support on creating a presentation with copilot",
+      "url": "https://support.microsoft.com/en-us/powerpoint/copilot/create-a-new-presentation-with-copilot-in-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft powerpoint on documents, outlines and speaker notes",
+      "url": "https://powerpoint.cloud.microsoft/create/en/copilot-in-powerpoint/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft 365 individual plans and ai allowances",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on copilot chat and access inside microsoft 365 apps",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-s-the-difference-between-microsoft-copilot-free-and-copilot-in-microsoft-365",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft learn on copilot licenses and app requirements",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on editing slides and reviewing copilot output",
+      "url": "https://support.microsoft.com/en-us/powerpoint/edit-with-copilot-in-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on subscription settings, licenses and age requirements",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/frequently-asked-questions-about-copilot-in-microsoft-365-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on creating and presenting interactive slides",
+      "url": "https://support.microsoft.com/en-us/powerpoint/copilot/create-interactive-slides-with-copilot-in-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on identifying your copilot license and app access",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on turning copilot on or off in microsoft 365 apps",
+      "url": "https://support.microsoft.com/en-us/office/turn-off-copilot-in-microsoft-365-apps-bc7e530b-152d-4123-8e78-edc06f8b85f1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on ai usage limits and copilot credits",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/ai-credits-and-limits-for-microsoft-365-subscriptions",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which microsoft 365 plan gets me copilot in powerpoint?",
+    "intro": "for work, microsoft also sells copilot separately. make sure you have a license for powerpoint itself before buying [a microsoft 365 copilot add-on](/guides/microsoft-365-copilot-add-on-licenses).[^5]\n\n**Copilot Chat (Basic)** gives you no copilot access inside powerpoint.[^products.copilot-licenses.chat_only_label] **M365 Copilot (Basic)** gives you limited in-app chat.[^products.copilot-licenses.limited_access_label] **M365 Copilot (Premium)** gives you full copilot access.[^products.copilot-licenses.full_access_label]",
+    "cols": [
+      "what you have",
+      "what you get",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "personal copilot chat without microsoft 365",
+        "cells": [
+          "web chat and writing help",
+          "choose an eligible plan for powerpoint"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "microsoft 365 personal",
+        "cells": [
+          "copilot in desktop powerpoint",
+          "start here for individual use"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "microsoft 365 family",
+        "cells": [
+          "in-app ai for the owner",
+          "confirm who owns the plan"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "microsoft 365 premium or pro",
+        "cells": [
+          "higher ai limits for the owner",
+          "compare allowances before upgrading"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "eligible business subscription",
+        "cells": [
+          "copilot chat",
+          "look under your name in copilot"
+        ],
+        "src": [
+          4,
+          9
+        ]
+      },
+      {
+        "label": "microsoft 365 e7 or copilot add-on",
+        "cells": [
+          "copilot with work data",
+          "confirm your powerpoint license"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

@@ -45,6 +45,7 @@ export class ProviderAuthSessions {
   sawSignedIn(instanceId: string): void {
     const flow = this.flows.get(instanceId);
     if (!flow?.flowId || flow.revoked || flow.wasSignedIn) return;
+    flow.expiresAt = 0;
     this.tell(instanceId, flow.flowId, "succeeded");
   }
 

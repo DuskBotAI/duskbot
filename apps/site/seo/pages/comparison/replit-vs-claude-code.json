@@ -1,0 +1,285 @@
+{
+  "path": "/vs/replit-vs-claude-code",
+  "type": "comparison",
+  "title": "Replit vs Claude Code: who hosts your app and what you keep",
+  "nav": "replit vs claude code",
+  "h1": "replit vs claude code: who hosts your app?",
+  "description": "Replit can host the app you build. Claude Code works with the host you choose. See what you keep if you leave and who still gets Replit’s free plan.",
+  "keyword": "replit vs claude code",
+  "keywords": [
+    "claude code vs replit"
+  ],
+  "tags": [
+    "replit",
+    "claude code",
+    "coding agents",
+    "hosting",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/guides/claude-subscription-vs-api",
+    "/guides/what-is-mcp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Replit / Claude Code",
+    "props": [
+      "s-server",
+      "p-folder"
+    ],
+    "bubble": "who hosts it?"
+  },
+  "og_line": "switch coding tools and keep your host.",
+  "answer": "pick replit if you want one place to build and host a web app.[^agents.replit.best_for][^1] pick claude code if you already have a host in mind and want a coding agent in your editor.[^agents.claude-code.what_it_is][^2] you can also keep a live app on replit and use claude code to change it.[^3]",
+  "verdict": {
+    "them_title": "replit",
+    "them": [
+      "you want to share a working link while you keep editing a separate preview.[^1]",
+      "you want to see the records your app saves without setting up a separate database tool.[^7]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want help fixing a bug in files you haven't pushed to github yet.[^4]",
+      "you want to run the build and tests with the tools already on your computer.[^4]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get with replit and claude code?",
+    "cols": [
+      "Replit",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "fact": "agents.what_it_is",
+        "of": [
+          "replit",
+          "claude-code"
+        ],
+        "label": "what it is",
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "who hosts the live app",
+        "cells": [
+          "replit hosts the version you publish",
+          "you choose the host for an app that needs a server"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "what you pay for after launch",
+        "cells": [
+          "publishing uses core or pro credits, then replit bills for extra use",
+          "budget for hosting separately from claude code"
+        ],
+        "src": [
+          14,
+          16,
+          2
+        ]
+      },
+      {
+        "label": "what rights you keep",
+        "cells": [
+          "you keep your rights to code you submit. replit pro counts its agent's output as customer content",
+          "if you follow the terms, anthropic gives you any rights it holds in the code claude writes"
+        ],
+        "src": [
+          10,
+          12,
+          11,
+          13
+        ]
+      },
+      {
+        "label": "what to save before you leave",
+        "cells": [
+          "push the code to github and export the live database separately",
+          "local edits stay in your folder. push cloud changes before the session expires"
+        ],
+        "src": [
+          6,
+          7,
+          4,
+          19
+        ]
+      },
+      {
+        "label": "what can go offline",
+        "cells": [
+          "when your paid plan ends, replit disconnects custom domains and may take apps offline",
+          "the cloud session can expire while your app keeps running on its own host"
+        ],
+        "src": [
+          5,
+          19,
+          2
+        ]
+      },
+      {
+        "label": "free access for new users",
+        "cells": [
+          "starter closed to new users in november 2026. eligible users can try core for 3 days",
+          "claude's free plan doesn't include claude code"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can claude code host my app's server?",
+      "md": "no. a claude code cloud session gives the coding agent a temporary machine.[^agents.claude-code.runs_where] your live app needs a host of its own.[^2]\n\nclaude code can share an interactive page called an artifact on claude.ai. on pro, max or ultra, you need to sign in with your claude account to publish one.[^2]\n\na booking calendar can show sample appointment times in an artifact. to reserve a real slot, the calendar needs to save the booking. the artifact can't send that request directly to your server.[^2]\n\nreplit hosts the version you publish at a separate address. the preview link is temporary, so give customers the published link. they'll see your next round of edits when you publish again.[^1]"
+    },
+    {
+      "h": "what happens to my app if i cancel?",
+      "md": "if you cancel replit, your published app may go offline at the end of the billing period. that's when replit disconnects custom domains and cuts your storage allowance.[^5]\n\nto keep your custom address, get the app running on the new host and point your domain there. moving the registration is a separate decision. replit requires a 60-day wait after purchase to transfer a domain you bought through replit to another registrar.[^20]\n\ncanceling claude leaves your separate hosting account alone. what you can lose is work saved only in a claude code cloud session. when anthropic reclaims the machine, edits you never pushed can disappear.[^agents.claude-code.runs_where]"
+    },
+    {
+      "h": "who owns the code if i leave?",
+      "md": "you keep your rights to code you bring to replit or claude code.[^10][^11] the terms differ on what the ai writes.\n\nreplit's standard terms don't spell out who owns code the agent generates.[^10] replit pro has a separate agreement that counts output from replit's own ai features as customer content.[^12]\n\ntraining is a separate setting. replit pro and claude's consumer plans both let the maker train on your work unless you opt out.[^12][^11]\n\nanthropic transfers any rights it has in claude code's output to you if you follow its consumer terms.[^11] under anthropic's commercial terms, those rights go to the customer, which can be your employer.[^13] read the current terms for your account before promising a client exclusive rights."
+    },
+    {
+      "h": "how do i move a replit project to claude code?",
+      "md": "push the project from replit to github and open a local copy in claude code.[^6][^4] the live app can stay on replit while you work.[^1]\n\nif you're moving the hosting too, here's what a copy of the code leaves behind.\n\n- **live records.** in replit's database tool, choose production database, then my data. export each table you need. look for a recent entry from the live app in the download so you know you got the right database.[^7]\n- **uploads.** if your app uses replit app storage, download your users' files from there.[^8]\n- **keys and passwords.** set up the secrets your app needs at the new host. keep them out of github.[^9]"
+    },
+    {
+      "h": "can i still sign up for replit's free plan?",
+      "md": "no. replit closed the free starter plan to new users in november 2026.[^agents.replit.free_way_in] existing starter users keep their plan. eligible new users can try replit core for 3 days.[^14]\n\nfree mode is a limited allowance for prompts. replit includes it on core and pro as well as existing starter accounts.[^15]\n\nclaude's free plan doesn't include claude code.[^agents.claude-code.free_way_in] individual [claude code subscriptions](/ai-plans/claude-code) start at pro. you can also [pay for api usage instead](/guides/claude-subscription-vs-api) through claude console.[^agents.claude-code.sign_in]\n\nif you need a free account you can open today and keep using after a trial, neither fits."
+    }
+  ],
+  "method": "we compared what replit and anthropic say happens when you publish a web app, change coding tools or leave a plan. we read their product guides, billing pages and terms on 28 december 2026.",
+  "faq": [
+    {
+      "q": "can i use claude code and replit together?",
+      "a": "yes. connect claude code to replit's [mcp server](/guides/what-is-mcp) and sign in to the replit workspace you want to use. when you request an update through that connection, replit agent makes the change. you can also ask claude code for the published address.[^3]"
+    },
+    {
+      "q": "can replit work on an app i already host somewhere else?",
+      "a": "yes. replit cloud agents can preview changes to a github or gitlab project while the live app stays on your host. cloud agents are in early access, so availability varies by workspace.[^agents.replit.git_and_pr]"
+    },
+    {
+      "q": "why am i still using replit credits after i finish coding?",
+      "a": "on replit core and pro, paid agent work, publishing and database use all draw on your plan's credits.[^14] replit autoscale charges for serving requests. a reserved virtual machine costs money even while idle.[^16]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "replit on preview links and publishing a live app",
+      "url": "https://docs.replit.com/build/publish-your-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude code artifacts and apps that need a server",
+      "url": "https://code.claude.com/docs/en/artifacts",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on connecting claude code to the replit mcp server",
+      "url": "https://docs.replit.com/platforms/mcp-server",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on how claude code works with local files and tools",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on what happens when you cancel",
+      "url": "https://docs.replit.com/help/subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on moving code between replit and github",
+      "url": "https://docs.replit.com/learn/projects-and-artifacts/version-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on exporting your production database",
+      "url": "https://docs.replit.com/features/data-and-storage/work-with-your-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on downloading files from app storage",
+      "url": "https://docs.replit.com/features/data-and-storage/object-storage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on storing keys and passwords separately",
+      "url": "https://docs.replit.com/core-concepts/project-editor/app-setup/secrets",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit terms of service, content and ownership",
+      "url": "https://replit.com/terms-of-service",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic consumer terms, rights to inputs and outputs",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit pro agreement, ownership and rights",
+      "url": "https://replit.com/pro-agreement",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic commercial terms, customer content",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on shared credits and charges beyond the allowance",
+      "url": "https://docs.replit.com/category/billing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on free mode allowances by plan",
+      "url": "https://docs.replit.com/chat/free-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit publishing costs by hosting type",
+      "url": "https://docs.replit.com/billing/deployment-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on the november change to starter and the core trial",
+      "url": "https://docs.replit.com/billing/plans/starter-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on which accounts include claude code",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on what survives an expired claude code cloud session",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "replit on pointing a domain elsewhere and transferring registration",
+      "url": "https://docs.replit.com/build/domain-purchasing",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

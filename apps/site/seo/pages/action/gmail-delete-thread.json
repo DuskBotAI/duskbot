@@ -28,8 +28,9 @@
   ],
   "related": [
     "/integrations/gmail",
-    "/integrations/gmail/send-draft",
-    "/use-cases/email-triage"
+    "/integrations/gmail/create-email-draft",
+    "/use-cases/email-triage",
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",
@@ -45,7 +46,7 @@
     "toolkit": "gmail",
     "slug": "GMAIL_DELETE_THREAD"
   },
-  "what": "**read back to the first reply before saying goodbye.** a search may match the last message, while the signed file sits further back. the bot needs the thread's id, so it [searches your mail](/integrations/gmail/fetch-emails) and reads the match back. have it show the subject, people and message count, then open the whole conversation.\n\nfor an ordinary inbox clear-out, [move the message to trash](/integrations/gmail/move-to-trash) instead. permanent deletion is for the conversation you have decided must go.",
+  "what": "**read back to the first reply before saying goodbye.** a search may match the last message, while the signed file sits further back. the bot needs the thread's id, so it [searches your mail](/integrations/gmail/fetch-emails) and reads the match back. have it show the subject, people and message count, then open the whole conversation.\n\nfor an ordinary inbox clear-out, [move the message to trash](/integrations/gmail/batch-modify-gmail-messages) instead. permanent deletion is for the conversation you have decided must go.",
   "uses": [
     "**a secret sent by mistake:** remove a thread containing a password or bank details after you decide it must go.",
     "**the wrong file:** delete the named conversation after checking every reply.",
@@ -109,7 +110,7 @@
     },
     {
       "mistake": "expecting to restore it later",
-      "fix": "this skips trash and has no undo. trash keeps [a way back](/integrations/gmail/untrash-message) until it empties."
+      "fix": "this skips trash and has no undo. trash keeps [a way back](/integrations/gmail/batch-modify-gmail-messages) until it empties."
     }
   ],
   "tip": {

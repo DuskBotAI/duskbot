@@ -27,7 +27,9 @@
   "related": [
     "/guides/what-is-mcp",
     "/guides/claude-connectors",
-    "/guides/claude-code-for-non-developers"
+    "/guides/claude-code-for-non-developers",
+    "/guides/claude-design-skill",
+    "/guides/best-claude-skills"
   ],
   "art": {
     "label": "Claude",

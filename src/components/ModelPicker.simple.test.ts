@@ -467,17 +467,9 @@ describe("the model picker in Simple mode", () => {
     });
   });
 
-  it("says nothing of where models run on the person's own computer", () => {
-    expect(pane(open(bot()))!.props.where).toBeUndefined();
-  });
-
-  it("says a dusk cloud's list is the cloud's own AIs, above the current model", () => {
+  it("opens on the current model on a dusk cloud too, with no line above it about where models run", () => {
     fixture.cloudHome = true;
-    const opened = open(bot());
-    expect(pane(opened)!.props.where).toBe("These run on your dusk cloud, not on your computer.");
-    const html = menu(opened.html);
-    expect(html).toContain("These run on your dusk cloud, not on your computer.");
-    expect(html.indexOf("data-picker-where")).toBeLessThan(html.indexOf("data-current-model"));
+    expect(menu(open(bot()).html)).not.toContain("on your dusk cloud");
   });
 
   it("still updates defaults for the Cloud owner", () => {

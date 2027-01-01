@@ -1,0 +1,252 @@
+{
+  "path": "/guides/openclaw-mac-mini",
+  "type": "guide",
+  "title": "Do you need a Mac mini for OpenClaw? Hardware and costs",
+  "nav": "openclaw on a mac mini",
+  "h1": "do you need a mac mini for openclaw?",
+  "description": "OpenClaw needs a Mac for iMessage and Mac-only tools. Compare a mini with a small server and see which sleep and login settings keep the gateway running.",
+  "keyword": "openclaw mac mini",
+  "keywords": [
+    "mac mini openclaw",
+    "mac mini for openclaw",
+    "openclaw hardware"
+  ],
+  "tags": [
+    "openclaw",
+    "mac mini",
+    "self-hosting",
+    "always-on",
+    "cost"
+  ],
+  "related": [
+    "/alternatives/openclaw-hosting",
+    "/tools/always-on-cost",
+    "/guides/best-model-for-openclaw",
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-macos-app"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-computer",
+      "s-server"
+    ],
+    "bubble": "use the spare"
+  },
+  "og_line": "a sleeping mac can miss a job.",
+  "answer": "no, you don't need a mac mini for openclaw, an ai assistant you can run yourself. openclaw only needs a mac for imessage or a tool that runs on macos alone, like its apple notes skill.[^commands.openclaw-hardware-and-mac-mini.when_a_mac_is_needed][^2] start with your laptop. for telegram replies while your laptop sleeps, a small server or a raspberry pi will do.[^commands.openclaw-hardware-and-mac-mini.mac_mini_needed][^4]",
+  "table": {
+    "h": "where should i run openclaw?",
+    "intro": "use a computer that stays awake when you need openclaw. openclaw's gateway keeps your chats connected and runs your scheduled jobs.[^4][^5]",
+    "cols": [
+      "what you need",
+      "where to run openclaw",
+      "what to know"
+    ],
+    "rows": [
+      {
+        "label": "help while you work",
+        "cells": [
+          "your laptop running {{commands.openclaw-system-requirements.operating_systems}}",
+          "the gateway goes offline when the laptop sleeps"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "overnight chats and scheduled jobs",
+        "cells": [
+          "a home server or a rented linux server",
+          "openclaw recommends {{commands.openclaw-system-requirements.recommended_server}} for a rented virtual server"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "imessage",
+        "cells": [
+          "the mac you use for messages, or a server",
+          "the server still needs a connection to a mac signed in to messages"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "apple notes or reminders",
+        "cells": [
+          "a mac, or a linux server with a paired mac",
+          "the mac needs the tool installed and permission to run it"
+        ],
+        "src": [
+          2,
+          16
+        ]
+      },
+      {
+        "label": "a mini that works overnight",
+        "cells": [
+          "the mini, with automatic sleep off and the gateway running in the background",
+          "the screen can go dark. after a restart, sign in again to start the gateway"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "the lower two-year cost",
+        "cells": [
+          "rent if the server bill is less than the mini's drop in value plus power",
+          "in our example, the mini costs $275.04 over two years"
+        ],
+        "src": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when is a mac mini worth buying for openclaw?",
+      "md": "a mini makes sense if openclaw needs to send imessages while your only mac is asleep or in your bag. if you already have a mac that stays online, even a gateway on another computer can use it.[^commands.openclaw-hardware-and-mac-mini.imessage_mac]\n\n- **imessage.** openclaw's official plugin runs on the gateway. the `imsg` tool runs on the mac where you signed in to messages. if those are different computers, a script on the server calls `imsg` over ssh, a secure remote connection.[^commands.openclaw-imessage.other_hosts]\n- **mac-only tools.** for apple notes or reminders, you can pair a mac with a linux gateway. openclaw calls the paired mac a node. pairing can let the assistant run commands on that mac. set **node run commands** to **always ask** to review each request.[^2][^16]"
+    },
+    {
+      "h": "is a mac mini cheaper than a small server?",
+      "md": "a spare mac mini can be cheaper if you'd keep it anyway. count only the extra electricity openclaw uses. if you're buying a mini for openclaw, include the difference between what you pay and what you expect to get back at resale.\n\napple lists 4 watts at idle for the current m6 mac mini with 16 gb of memory and a 256 gb drive.[^8] that's with only finder open. for a working mini, use your own average power draw.\n\nour two-year example uses these assumptions.\n\n- a $240 drop in the mini's value, which is our guess. new minis start at $899 in the us, so put in your own figure[^19]\n- an average draw of 10 watts over 730 days\n- electricity at 20 cents per kilowatt-hour\n\n```text\n730 days × 24 hours = 17,520 hours\n10 watts ÷ 1,000 = 0.01 kilowatts\n0.01 kilowatts × 17,520 hours = 175.2 kwh\n175.2 kwh × $0.20 = $35.04 for power\n$240 + $35.04 = $275.04 to own and run the mini\nmonthly cost of the mini = $275.04 ÷ 24 = $11.46\n```\n\nrenting costs less if the small server's full bill for those two years falls below $275.04. include any renewal when you [compare hosting offers](/alternatives/openclaw-hosting). leave out model charges if your usage and provider stay the same.[^15]\n\nto count the time you spend on upkeep, put your numbers in the [always-on cost calculator](/tools/always-on-cost)."
+    },
+    {
+      "h": "how much memory does openclaw need?",
+      "md": "a virtual private server (vps) running the openclaw gateway with a hosted model needs {{commands.openclaw-system-requirements.minimum_server}}.[^commands.openclaw-system-requirements.minimum_server] give the server more room for browser automation, media tools or several chat apps.[^commands.openclaw-system-requirements.recommended_server]\n\non a small server, use openclaw's prebuilt package. {{commands.openclaw-system-requirements.source_build_memory}}.[^commands.openclaw-system-requirements.source_build_memory]\n\nif you want the mac mini to run the ai too, [choose the model](/guides/best-model-for-openclaw) before buying memory. a model can fit on disk and still be too big to run. openclaw lists about 5.7 gb for the `Qwen3.5 9B Q4_K_M` download and a minimum of 16 gib of memory to run it.[^14]"
+    },
+    {
+      "h": "how do i keep openclaw running overnight on a mac mini?",
+      "md": "keep the mini awake and stay signed in. you can still let the display turn off.[^6][^7]\n\n- **sleep.** in **system settings → energy**, turn on “prevent automatic sleeping when the display is off”. **wake for network access** helps other devices reach shared resources. a scheduled job needs the gateway running when the job is due.[^6][^5]\n- **quitting the app.** on a fresh install, quitting the openclaw mac app stops its gateway. in the dashboard's device settings, turn on the option to keep openclaw running after you quit. this option appears for gateways the app manages.[^9]\n- **login.** lock the screen when you leave. logging out ends the session that runs openclaw's background service, called a launchagent. if openclaw stops after a period of inactivity, look for automatic logout under **system settings → privacy & security → advanced**.[^7][^10]\n\nthe gateway needs you signed in.[^7] a locked screen interrupts tasks that need the mouse or keyboard. sign back in and restart any interrupted desktop task. openclaw's **keep computer awake** setting works only while the mac is connected and hosting the gateway. your screen lock settings still apply.[^12]"
+    },
+    {
+      "h": "will openclaw come back after a power cut?",
+      "md": "the standard openclaw service starts again once you log in to the mac account that runs it.[^7] in **system settings → energy**, choose **after power failure** under the startup options if available. that gets the mini as far as the login screen.[^6]\n\nanyone who restarts a mac with automatic login can get into that account. leave automatic login off under **system settings → users & groups**. if you use filevault, keep it on. macos then requires a manual login.[^11]\n\nif nobody will be there to sign in, a linux server is a better home for scheduled jobs. openclaw's linux setup can keep the gateway running after you log out.[^7]\n\nafter signing in on the mini, open a new terminal to see whether the gateway came back. this command is from the docs, read 28 december 2026.[^13]\n\n```sh\nopenclaw gateway status\n```\n\nlook for `Runtime: running` and a successful connection.[^13] then let the display go dark and send a message from your phone through a chat app you've connected."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i run openclaw on an older mac mini?",
+      "a": "yes. the openclaw mac app requires macos 26.2 or later as of release 2026.10.10.[^17] the 2020 m1 mac mini meets that requirement, while the 2018 intel mini stops at macos sequoia.[^18] on the intel mini, use the command-line gateway with a supported version of node on macos 13.5 or later.[^17]"
+    },
+    {
+      "q": "does openclaw need a dedicated computer?",
+      "a": "no. openclaw recommends a separate machine to keep personal files and accounts out of reach.[^commands.openclaw-hardware-and-mac-mini.dedicated_machine] a spare mini offers little separation if you sync all your personal files to it. decide [what openclaw can access](/guides/is-openclaw-safe) before connecting your accounts."
+    },
+    {
+      "q": "do i still need bluebubbles for imessage?",
+      "a": "no. openclaw removed bluebubbles support. the official imessage plugin handles ordinary texts with the required mac permissions. keep system integrity protection on. features such as tapbacks and editing a sent message require turning off that macos safeguard.[^commands.openclaw-imessage.bluebubbles]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on mac minis, hosting and server requirements",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on using mac-only skills from linux",
+      "url": "https://docs.openclaw.ai/help/faq/skills-and-automation",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on imessage and the removal of bluebubbles",
+      "url": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the openclaw gateway connects chat apps",
+      "url": "https://docs.openclaw.ai/concepts/architecture",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw runs scheduled jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on sleep, network wake and restarting after a power failure",
+      "url": "https://support.apple.com/guide/mac-help/change-energy-settings-mchlp1168/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on background services and login requirements",
+      "url": "https://docs.openclaw.ai/start/wizard-cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's power figures for each mac mini",
+      "url": "https://support.apple.com/en-us/103253",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's built-in mac gateway and background setting",
+      "url": "https://docs.openclaw.ai/platforms/mac/bundled-gateway",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on logging out after inactivity",
+      "url": "https://support.apple.com/guide/mac-help/set-your-mac-to-log-out-when-not-in-use-mchlp2443/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on automatic login and filevault",
+      "url": "https://support.apple.com/en-us/102316",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on locked desktops and keeping a mac awake",
+      "url": "https://docs.openclaw.ai/platforms/mac/permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway status and connection checks",
+      "url": "https://docs.openclaw.ai/gateway",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's local model downloads and memory requirements",
+      "url": "https://docs.openclaw.ai/plugins/llama-cpp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on model usage charges",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on running skills on a connected mac",
+      "url": "https://docs.openclaw.ai/tools/skills",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw mac app and command-line requirements",
+      "url": "https://docs.openclaw.ai/platforms/macos",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's list of mac mini models and compatible systems",
+      "url": "https://support.apple.com/en-us/102852",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's us store page for the mac mini",
+      "url": "https://www.apple.com/shop/buy-mac/mac-mini",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

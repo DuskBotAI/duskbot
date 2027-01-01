@@ -1,0 +1,236 @@
+{
+  "path": "/guides/openclaw-hooks",
+  "type": "guide",
+  "title": "How to set up OpenClaw hooks and limit who can trigger them",
+  "nav": "openclaw hooks",
+  "h1": "what are openclaw hooks and who can trigger them?",
+  "description": "Set up an OpenClaw hook, decide which webhook routes an app can call and see how an email sender can start a run without your token.",
+  "keyword": "openclaw hooks",
+  "keywords": [
+    "openclaw webhook",
+    "openclaw hooks setup"
+  ],
+  "tags": [
+    "openclaw",
+    "automation",
+    "webhooks",
+    "email",
+    "security"
+  ],
+  "related": [
+    "/guides/openclaw-gateway-token",
+    "/guides/restart-openclaw",
+    "/guides/is-openclaw-safe",
+    "/use-cases/email-triage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-key",
+      "s-mailbox"
+    ],
+    "bubble": "who can trigger this?"
+  },
+  "og_line": "an email sender needs no webhook token.",
+  "answer": "openclaw hooks run code when a chat resets or a message arrives.[^commands.openclaw-hooks.what][^5] choose an internal hook for those events, a webhook for requests from another app, or a mail trigger for new email.[^2][^commands.openclaw-gmail.method] a webhook caller needs network access and the hook token.[^6] a sender who reaches your watched gmail inbox can start a run without knowing the token.[^3]",
+  "table": {
+    "h": "which openclaw hook do i need?",
+    "cols": [
+      "what you want",
+      "what to use",
+      "who can trigger it"
+    ],
+    "rows": [
+      {
+        "label": "record a chat reset",
+        "cells": [
+          "the `command-logger` internal hook",
+          "a person or app with permission to reset the session"
+        ],
+        "src": [
+          5,
+          8
+        ]
+      },
+      {
+        "label": "react to incoming chat messages",
+        "cells": [
+          "an internal hook for `message:received`",
+          "a sender whose message openclaw accepts. the hook can read the message but can't block it"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "post an alert in the main chat",
+        "cells": [
+          "the `/hooks/wake` webhook",
+          "anyone who can reach this route with the hook token. openclaw treats the alert as a system event"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "give an agent a task from another app",
+        "cells": [
+          "the `/hooks/agent` webhook",
+          "anyone with the hook token and access to this route. you choose which agents they can use"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "summarise new mail in gmail",
+        "cells": [
+          "the gmail trigger via google pub/sub",
+          "anyone whose email reaches the watched inbox. the mail watcher provides the token"
+        ],
+        "src": [
+          3,
+          7
+        ]
+      },
+      {
+        "label": "watch a mailbox without a public url",
+        "cells": [
+          "the imap mail trigger",
+          "a sender who matches `allowedSenders` and passes authentication. an empty list disables that account"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i set up my first internal hook?",
+      "md": "start with the built-in `command-logger`. it records chat resets without calling a model or opening a webhook.[^commands.openclaw-hooks.what]\n\nuse the same computer and profile as the gateway, the openclaw service that connects your chats.[^1][^12] you can list a server's hooks from your laptop. enabling one changes only the computer you're on.[^commands.openclaw-hooks.list]\n\nthe commands below are from the docs, read 28 december 2026.[^1]\n\n```sh\nopenclaw hooks list\nopenclaw hooks info command-logger\n```\n\ninspect the file path and code first. a hook in `~/.openclaw/hooks/` can replace a built-in hook of the same name.[^11] internal hooks run without a sandbox. they share the gateway's access to files, network and environment variables.[^commands.openclaw-hooks.sandboxing]\n\n- keep the log private. it records sender and session ids across agents, even with `--agent`.[^8][^commands.openclaw-hooks.list]\n- if openclaw loads all eligible hooks, naming one can exclude others. list the ones you need in `hooks.internal.entries` first.[^11]\n\n```sh\nopenclaw hooks enable command-logger\n```\n\nthis turns on `hooks.internal.enabled` and takes effect immediately by default.[^commands.openclaw-hooks.list] if you turned reloading off, [restart the gateway](/guides/restart-openclaw) first. send this in a chat you can safely start over.[^1]\n\n```text\n/new\n```\n\nthe logger stays quiet in chat. read the default log on the gateway computer.[^8][^1]\n\n```sh\ntail -n 5 ~/.openclaw/logs/commands.log\n```\n\nlook for `\"action\":\"new\"`, a fresh timestamp and your chat's `sessionKey` together. that line tells you the hook ran. `ready` only means the hook can load.[^1]\n\nthe log keeps growing. stop recording here if you only wanted to try the hook.[^8][^1]\n\n```sh\nopenclaw hooks disable command-logger\n```"
+    },
+    {
+      "h": "can anyone with my openclaw webhook url call it?",
+      "md": "no. openclaw requires a token that works across all enabled webhook routes.[^6][^7]\n\nsay a monitoring app uses `/hooks/wake` to post alerts. if it can reach `/hooks/agent` too, the same token lets it start an agent run.[^2][^7]\n\nfor a local app, keep `gateway.bind` on `loopback`. regular hosts default to loopback. containers default to listening on all interfaces.[^9]\n\nfor a remote app, use a trusted https proxy that forwards only the required path. forwarding the whole gateway port exposes the dashboard too.[^2][^9]"
+    },
+    {
+      "h": "how do i set up an openclaw webhook?",
+      "md": "turn on `hooks.enabled` for incoming http requests. webhooks default to off, independently of internal hooks.[^commands.openclaw-hooks.webhooks][^2]\n\nedit the gateway's config, usually `~/.openclaw/openclaw.json` on the host.[^10]\n\n- give `hooks.token` a long random secret of its own. never reuse your [gateway token](/guides/openclaw-gateway-token) here.[^6]\n- list only the agents your webhooks need in `hooks.allowedAgentIds`. omitting this gateway-wide list allows all agents. `[]` allows none.[^6]\n- leave `hooks.allowRequestSessionKey` at `false` so callers can't choose a session. set `hooks.enabled` to `true` last.[^2][^6]\n\nvalidate the settings on the gateway computer. fix any errors before restarting.[^2][^10]\n\n```sh\nopenclaw config validate\n```\n\nrestart the service and watch the log. for a foreground gateway, restart it in its terminal and skip the first line.[^2]\n\n```sh\nopenclaw gateway restart\nopenclaw logs --follow\n```\n\nsend a `POST` with `Content-Type: application/json` and your hook secret in `Authorization: Bearer <token>`. openclaw rejects tokens in the url.[^2]\n\n- use `/hooks/wake` for a short notice you write yourself. the `text` field goes into the main conversation as a system event. never put raw email there.[^2]\n- send tasks to `/hooks/agent` with `message` and the permitted `agentId`. each request starts a fresh conversation by default. the agent keeps its tools.[^2][^6]\n\non `/hooks/agent` the `deliver: false` setting silences success notices. to stop the agent sending messages itself, remove its messaging tools too.[^2]"
+    },
+    {
+      "h": "can a stranger start an openclaw run by emailing me?",
+      "md": "yes, if the message reaches the gmail inbox you watch. even a private bot can read [instructions hidden in email](/guides/is-openclaw-safe).[^3][^13]\n\ngoogle's pub/sub service alerts `gog`, the mail watcher, using `hooks.gmail.pushToken`. the watcher forwards mail to openclaw with `hooks.token`. neither secret proves who wrote the email.[^commands.openclaw-gmail.method]\n\nby default, mail goes to your usual agent with all its tools. for [email triage](/use-cases/email-triage), {{commands.openclaw-gmail.restricted_reader}}. deny access to files, shell and browser.[^commands.openclaw-gmail.restricted_reader]\n\n- under `hooks.mappings`, set `match.path` to `gmail` and `agentId` to the reader's id. list only that id in `hooks.allowedAgentIds`, plus any your other webhooks need.[^3][^6]\n- check the spelling of `agentId`. an unknown id falls back to your default agent.[^6]\n- copy `forEach` and `messageTemplate` from openclaw's reader example. a mapping with an empty message can't start a run.[^3][^6]\n- agents can message each other by default. set `tools.agentToAgent.enabled` to `false` if you don't need that.[^3]\n- give the rule a fixed `sessionKey` to keep `hooks.allowRequestSessionKey` off. openclaw processes emails with that key one at a time.[^6]\n\nyou need google's `gcloud` command line tool, `gog` signed in to gmail, http hooks and an https address google can reach. the reader needs a working sandbox.[^commands.openclaw-gmail.prerequisites]\n\nthe wizard makes the watcher's address public through tailscale funnel by default. keep the gateway local.[^commands.openclaw-gmail.public_endpoint][^7] set up the reader and session rules first, since the wizard won't. replace the sample address with yours.[^3]\n\n```sh\nopenclaw webhooks gmail setup --account reader@example.com\n```\n\nsend mail from another account. the watcher skips sent mail. confirm the restricted reader handled the message. if the transcript shows any attempt to follow links or run commands, review the reader's permissions.[^3]"
+    },
+    {
+      "h": "can i watch email without a public webhook?",
+      "md": "yes. openclaw's imap plugin reads the mailbox directly, even with webhooks off. webhook restrictions don't apply. choose your restricted reader in the imap account settings.[^4]\n\nlist trusted addresses in `allowedSenders`. openclaw checks `From` and verifies the sender's domain with dmarc by default. display names and `Reply-To` don't count.[^4]\n\ntest with fresh mail. the plugin skips messages already in the inbox when monitoring starts.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why did my openclaw webhook return 200 without a reply?",
+      "a": "by default, http `200` from `/hooks/agent` means openclaw accepted the task.[^2] find its `runId` in the completion log. `status=ok` with `deliveryError` means the agent finished but delivery failed. direct delivery needs both `channel` and `to`.[^2]"
+    },
+    {
+      "q": "where do i put a custom openclaw hook?",
+      "a": "give the hook a folder under `<workspace>/hooks/` with `HOOK.md` and either `handler.js` or `handler.ts` inside. list events in `HOOK.md` and enable the hook by name. restart the gateway after code edits.[^14][^11]"
+    },
+    {
+      "q": "why does my openclaw webhook say unauthorized?",
+      "a": "http `401` means a missing or incorrect hook token.[^6] compare the sender's secret with `hooks.token` and confirm your proxy forwards the authorization header. a token in the url gives you `400`.[^2][^6]"
+    },
+    {
+      "q": "can an internal hook block a tool call?",
+      "a": "no. an internal hook can't cancel a tool call by returning a value. an openclaw plugin can use `before_tool_call` to block the call or ask for approval.[^14][^15]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw internal hooks",
+      "url": "https://docs.openclaw.ai/automation/hooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw inbound webhooks and response codes",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/webhooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gmail triggers and restricted reader setup",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw imap triggers and sender verification",
+      "url": "https://docs.openclaw.ai/automation/imap.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw hook events and command permissions",
+      "url": "https://docs.openclaw.ai/automation/hooks/event-types.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw webhook tokens, agents and sessions",
+      "url": "https://docs.openclaw.ai/gateway/config-hooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gmail setup and token access",
+      "url": "https://docs.openclaw.ai/cli/webhooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw built-in hooks and command logs",
+      "url": "https://docs.openclaw.ai/automation/hooks/bundled-hooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway network access",
+      "url": "https://docs.openclaw.ai/gateway/security/network-exposure.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway configuration files",
+      "url": "https://docs.openclaw.ai/gateway/configuration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw selects internal hooks",
+      "url": "https://docs.openclaw.ai/automation/hooks/configuration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the openclaw gateway connects chats",
+      "url": "https://docs.openclaw.ai/concepts/architecture.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on instructions hidden in email",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how to write an openclaw hook",
+      "url": "https://docs.openclaw.ai/automation/hooks/writing-hooks.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw plugin hooks for tool calls",
+      "url": "https://docs.openclaw.ai/plugins/hooks/tool-policy.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

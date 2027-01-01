@@ -285,3 +285,42 @@ test("Open in browser goes to main and leaves the panel open", () => {
   assert.deepEqual(f.sent.at(-1), { type: "browser", id: ID });
   assert.equal(f.panel.shown(), ID);
 });
+
+/** A top navigation the page starts, as Electron 43 reports it: did-start-navigation first, then will-navigate. */
+const startTop = (contents, url) => { contents.emit("did-start-navigation", { url, isMainFrame: true, isSameDocument: false }); return navigate(contents, url); };
+
+test("an ask the panel answers or an address it refuses leaves the drawn page in place, so its buttons keep working", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const [view] = f.views;
+  await drawn(view.webContents);
+  assert.deepEqual(f.children, [view]);
+  assert.equal(startTop(view.webContents, `${BASE}/__panel/browser`), true);
+  assert.equal(startTop(view.webContents, `${BASE}/__panel/browser`), true);
+  assert.deepEqual(f.sent.filter((event) => event.type === "browser"), [{ type: "browser", id: ID }, { type: "browser", id: ID }]);
+  assert.deepEqual(f.children, [view], "Open in browser, twice, keeps the page over the app");
+  assert.equal(startTop(view.webContents, `${BASE}/__panel/fix?v=1&text=boom`), true);
+  assert.equal(startTop(view.webContents, "https://evil.example/"), true);
+  assert.deepEqual(f.children, [view], "fix and a refused address keep it too");
+
+  startTop(view.webContents, `${BASE}/__panel/close`);
+  await sleep(PAGE_FADE_OUT_MS + 60);
+  assert.deepEqual(f.children, []);
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  assert.deepEqual(f.children, [view], "opened again after a close, the same page comes straight back");
+});
+
+test("a navigation that starts and is then stopped before it lands shows the page that stayed", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const [view] = f.views;
+  await drawn(view.webContents);
+  view.webContents.emit("did-start-navigation", { url: `${BASE}/elsewhere`, isMainFrame: true, isSameDocument: false });
+  assert.deepEqual(f.children, [], "another document is coming: the page goes at once");
+  view.webContents.emit("will-redirect", { preventDefault() {} }, "https://evil.example/", false, true);
+  view.webContents.emit("did-stop-loading");
+  await sleep(200);
+  assert.deepEqual(f.children, [view], "the redirect was refused, so the page that stayed comes back");
+});

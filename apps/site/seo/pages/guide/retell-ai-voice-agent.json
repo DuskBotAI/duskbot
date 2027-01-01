@@ -1,0 +1,305 @@
+{
+  "path": "/guides/retell-ai-voice-agent",
+  "type": "guide",
+  "title": "Retell AI voice agent pricing and setup for a US phone line",
+  "nav": "retell ai voice agent",
+  "h1": "what does a retell ai voice agent cost?",
+  "description": "See the bill for 1,000 US call minutes, set up a Retell AI receptionist and learn which transfers need a real phone test.",
+  "keyword": "retell ai voice agent",
+  "keywords": [
+    "retell ai",
+    "retell ai pricing",
+    "retell voice agent",
+    "retell ai review",
+    "retell ai alternatives"
+  ],
+  "tags": [
+    "retell ai",
+    "voice agents",
+    "phone calls",
+    "ai receptionist",
+    "business automation"
+  ],
+  "related": [
+    "/guides/ai-voice-agent-for-business",
+    "/guides/ai-booking-agent",
+    "/guides/ai-customer-service-agent",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-phone",
+      "p-receipt"
+    ],
+    "bubble": "what costs extra?",
+    "label": "Retell AI"
+  },
+  "og_line": "the bill for a thousand phone minutes.",
+  "answer": "a retell ai voice agent can answer business calls, call customers, book appointments and transfer callers to a person.[^1] as of 29 december 2026, retell quotes {{products.retell.us_example}} a minute for tell-1 with a retell voice, us telephony and a knowledge base.[^products.retell.us_example] the phone number costs extra.[^2]",
+  "table": {
+    "h": "what goes into retell's price per minute?",
+    "intro": "retell lists {{products.retell.voice_range}} on pay as you go.[^products.retell.voice_range] the rows below price the same us call, using retell's published rates as of 29 december 2026. we read the pricing pages and docs. we didn't place a call.",
+    "cols": [
+      "charge",
+      "what this example uses",
+      "per minute"
+    ],
+    "rows": [
+      {
+        "label": "voice engine",
+        "cells": [
+          "retell voice infra for speech recognition and turn taking",
+          "{{products.retell.voice_infra}}[^products.retell.voice_infra]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "language model",
+        "cells": [
+          "tell-1 to decide what to say",
+          "{{products.retell.tell_1}}[^products.retell.tell_1]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "text to speech",
+        "cells": [
+          "a retell platform voice",
+          "{{products.retell.platform_voice}}[^products.retell.platform_voice]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "phone connection",
+        "cells": [
+          "a standard us line through retell and twilio",
+          "{{products.retell.us_telephony}}[^products.retell.us_telephony]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "optional extra",
+        "cells": [
+          "knowledge base for answers from your documents",
+          "{{products.retell.knowledge_usage}}[^products.retell.knowledge_usage]"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how much would 1,000 minutes cost me?",
+      "md": "**a standard us number adds {{products.retell.number_month}} a month, even if nobody calls.**[^products.retell.number_month] here's a full month using the rates above.\n\n```text\nassume 1,000 inbound minutes on one standard us number\nuse tell-1, a retell voice and a knowledge base\nassume no transfers, long prompts or other paid extras\nexclude trial credits and taxes\n\nper minute, in table order\n{{products.retell.voice_infra}} + {{products.retell.tell_1}} + {{products.retell.platform_voice}} + {{products.retell.us_telephony}} + {{products.retell.knowledge_usage}} = {{products.retell.us_example}}\n\ncall charges\n1,000 × {{products.retell.us_example}} = $125\n\nfull month including number rental\n$125 + {{products.retell.number_month}} = $127\n\ncost per minute including rental\n$127 ÷ 1,000 = $0.127\n```\n\nretell charges for silence and time on hold. after a standard warm transfer, the agent charge stops when it leaves. the phone connection keeps costing money until the call ends.[^2][^28]\n\nonce you have calls of your own, open **billing → usage**. compare **avg call cost / min** with your estimate. select **view all** for the breakdown, then look under **subscription items** for recurring charges.[^3]"
+    },
+    {
+      "h": "is retell ai free to try?",
+      "md": "**new accounts get {{products.retell.trial_credit}}, once per email address.**[^products.retell.trial_credit] you can start in the browser without a card. buying a phone number needs a payment method, and the rental comes out of your card separately.[^6][^4]\n\nas of 29 december 2026, a pay-as-you-go workspace includes capacity for {{products.retell.concurrency}}.[^products.retell.concurrency] extra capacity costs {{products.retell.extra_concurrency}}.[^products.retell.extra_concurrency]\n\nthat's how many callers can be on the line at once. they can all speak to the same agent. if you also run outbound campaigns, reserve some capacity for people calling in.[^5]"
+    },
+    {
+      "h": "how do i build my first retell voice agent?",
+      "md": "**start with a single prompt and decide when a person should take over.** a bike shop can answer questions about opening hours from a document. whether a particular bike is ready takes a different answer.\n\n1. open **agents → create an agent → single prompt → build from scratch**.[^6]\n2. choose **tell-1** in the model menu. open **select voice → platform voices** and play a sample. under **welcome message**, choose **ai speaks first → custom message** for a fixed greeting.[^7]\n3. open **knowledge base** and click **add** in the top right. enter the shop's hours and repair policies. back in the editor, open **knowledge base & memory → add** and select the shop's knowledge base.[^8]\n4. under **functions**, choose **+ add → call transfer**. name the function `transfer_call` to match the prompt below. enter the workshop's phone number in e.164 format as the transfer number.[^9]\n\nput this in the prompt box.\n\n```text\nyou answer the phone for a bike shop.\nuse the shop notes for opening hours and repair policies.\nif someone asks about their own bike, say you can't see its repair status.\noffer to put them through to the workshop.\nif they agree, use transfer_call.\nnever promise a collection time.\n```\n\nif callers should also reserve a repair slot, connect a calendar booking tool.[^29] the [ai booking agent guide](/guides/ai-booking-agent) covers that job."
+    },
+    {
+      "h": "does retell record calls, and where does it keep them?",
+      "md": "**by default, retell keeps recordings, transcripts and call logs indefinitely.**[^11] before taking customer calls, open **security & fallback settings → data storage settings** in the agent editor.[^10]\n\n- **everything** keeps the call content. use **retention** to schedule permanent deletion.[^11]\n- **everything except pii** removes the personal information categories you select. leave the selection empty and retell keeps everything.[^10]\n- **zero data retention** keeps metadata. your webhook can still receive the recording and transcript, so look at what your own system saves too.[^10]\n\nretell says it stores and processes data in the us, with exceptions for international routing or arrangements you agree in writing.[^12]\n\nits security page says it uses de-identified, aggregated data to improve models and excludes personal information from training.[^12] its privacy policy also lists model training among uses of personal information.[^13] ask retell which terms cover your calls before sharing sensitive data."
+    },
+    {
+      "h": "how do i test the agent and put it on a phone number?",
+      "md": "**test the conversation in your browser, then test the transfer on a phone.** the browser can't transfer a caller to the workshop's number.[^16]\n\n1. click **test → manual test → audio → run test**. allow microphone access.[^16]\n2. ask when the shop closes. then ask if your bike will be ready by closing. look for the shop's hours in the first reply and an offer to transfer in the second.\n3. select your draft, click **publish** and confirm. publishing freezes that version. retell also lets you attach a draft to a number, so choose the published version deliberately.[^18]\n4. open **phone numbers → add number → buy new number**. add a payment method and choose your provider, country and number type. complete identity verification if prompted.[^19][^21]\n5. choose the published version under **inbound call agent**. the number can take calls immediately. dial it yourself, accept the transfer and have someone answer at the workshop.[^6][^20]\n\nretell's quickstart calls the browser test free.[^6] its testing rate card says audio tests use your voice minutes and skip the phone charge. budget for those minutes.[^17]"
+    },
+    {
+      "h": "can i use retell to call customers in the us?",
+      "md": "**the fcc says covered calls need prior express consent unless an emergency purpose or exemption applies.** in february 2024, it ruled that ai-generated voices count as artificial voices under the telephone consumer protection act, or tcpa.[^22]\n\nfor advertising or telemarketing calls, the fcc requires prior express written consent. it also requires a way to opt out of those calls.[^22]\n\nretell puts responsibility for collecting and keeping consent records on you. its terms also require recording disclosure and any necessary recording consent before or at the start of the call.[^15] ask a us telecom lawyer about your script, destinations and recording rules.\n\nretell requires identity verification for outbound calling.[^21] once you're ready, assign an **outbound call agent** under **phone numbers**. choose **make an outbound call** and enter your own number with the country code for the first call.[^6]"
+    },
+    {
+      "h": "which retell ai alternatives should i look at?",
+      "md": "**look at vapi if you already have provider contracts, or bland if you want speech and model costs together.**[^23][^25] these alternatives cover different ways to pay for a business phone line. prices are from the makers as of 29 december 2026.\n\n- **vapi** charges {{products.vapi.hosting}}.[^products.vapi.hosting] add transcription, model, voice and any carrier charges. you can bring provider keys to keep negotiated rates.[^24][^23]\n- **bland ai** bundles the language model, transcription and speech into {{products.bland.start_rate}} on start.[^products.bland.start_rate] phone service costs extra, and transfer time has its own rate.[^25]\n- **elevenlabs elevenagents** suits a small monthly call allowance. starter's regular price is {{products.elevenagents.starter_month}}.[^products.elevenagents.starter_month] it includes {{products.elevenagents.starter_minutes}}.[^products.elevenagents.starter_minutes] model usage and telephony cost extra.[^26]\n- **synthflow** suits a contact center that wants engineers to help with launch. core enterprise uses {{products.synthflow.enterprise_price}}.[^products.synthflow.enterprise_price] synthflow publishes no per-minute rate for new deployments.[^27]\n\nif you're still deciding which calls to hand over, compare [voice agents for business](/guides/ai-voice-agent-for-business) by job."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i keep my existing business number?",
+      "a": "yes. import an existing number or connect your carrier through sip trunking.[^19] your carrier then bills the phone connection directly. retell sells its own managed numbers in {{products.retell.number_countries}}.[^28][^products.retell.number_countries]"
+    },
+    {
+      "q": "why did retell bill more time than the call lasted?",
+      "a": "retell scales billed duration when the prompt exceeds {{products.retell.prompt_threshold}}. the count includes the transcript, tool results and material from your knowledge base.[^products.retell.prompt_threshold] if the ai speaks first with a dynamic greeting, short calls have a minimum charge of {{products.retell.short_call_minimum}}.[^products.retell.short_call_minimum]"
+    },
+    {
+      "q": "is retell ai hipaa compliant?",
+      "a": "retell says it supports hipaa-covered work and requires a signed business associate agreement before you send protected health information. its compliance docs link to the agreement.[^14] ask your privacy officer to review the recording settings and every system that receives call data."
+    },
+    {
+      "q": "how do i send incoming calls back to my staff?",
+      "a": "open **phone numbers**, select the line and save your staffed line under **fallback number**. turn on **backup mode** to route new calls straight there. retell charges for the phone connection once someone answers. turn backup mode off to resume normal routing.[^20]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "retell ai on inbound calls, outbound calls, booking and human transfers",
+      "url": "https://www.retellai.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell pay-as-you-go rates, optional features and call billing",
+      "url": "https://www.retellai.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell usage reports and subscription charges",
+      "url": "https://docs.retellai.com/accounts/usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell trial credits and charges billed separately to your card",
+      "url": "https://docs.retellai.com/accounts/billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell workspace concurrency and reserved inbound capacity",
+      "url": "https://docs.retellai.com/deploy/concurrency",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell quickstart for creating, testing and connecting a phone agent",
+      "url": "https://docs.retellai.com/get-started/quick-start",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell model selector, platform voices and welcome messages",
+      "url": "https://docs.retellai.com/build/single-multi-prompt/configure-basic-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell knowledge base setup and attachment to an agent",
+      "url": "https://docs.retellai.com/build/knowledge-base.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell call transfer function and transfer number format",
+      "url": "https://docs.retellai.com/build/single-multi-prompt/transfer-call.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell recording, personal information and webhook storage settings",
+      "url": "https://docs.retellai.com/accounts/privacy-disable",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell default data retention and permanent deletion",
+      "url": "https://docs.retellai.com/accounts/data-retention",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell security statements on us data storage and model training",
+      "url": "https://www.retellai.com/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell privacy policy on recordings and uses of personal information",
+      "url": "https://www.retellai.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell hipaa requirements and business associate agreements",
+      "url": "https://docs.retellai.com/general/compliance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell calling and recording terms in addendum 1",
+      "url": "https://www.retellai.com/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell manual audio tests and phone transfer restrictions",
+      "url": "https://docs.retellai.com/test/manual-testing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell billing for browser audio and phone tests",
+      "url": "https://docs.retellai.com/test/testing-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell draft versions, publishing and phone assignments",
+      "url": "https://docs.retellai.com/agent/version",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell phone number purchases, imports and recurring fees",
+      "url": "https://docs.retellai.com/deploy/purchase-number",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell inbound call routing, fallback numbers and backup mode",
+      "url": "https://docs.retellai.com/deploy/inbound-call",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell identity verification for phone service",
+      "url": "https://docs.retellai.com/accounts/kyc",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fcc declaratory ruling 24-17 on ai voices, consent and telemarketing",
+      "url": "https://docs.fcc.gov/public/attachments/FCC-24-17A1.pdf#page=4",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vapi on bringing provider keys and direct provider billing",
+      "url": "https://docs.vapi.ai/customization/provider-keys",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vapi hosting, model, speech and carrier costs",
+      "url": "https://vapi.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bland start pricing, included speech services and transfers",
+      "url": "https://www.bland.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "elevenlabs agent plans, call allowances and external provider charges",
+      "url": "https://elevenlabs.io/pricing/agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "synthflow core enterprise agreements and launch support",
+      "url": "https://synthflow.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell billing adjustments for transfers, greetings and long prompts",
+      "url": "https://docs.retellai.com/accounts/billing-exceptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell integration tools for calendar bookings",
+      "url": "https://docs.retellai.com/build/single-multi-prompt/integration-tools",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

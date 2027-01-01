@@ -16,6 +16,7 @@
 # ~/.config/duskbot/dusk.env by deploy/env.mjs in the Dusk Bot repo; LANDING_ENV sends a ready env file instead. with
 # neither, the env already on the server stays. the preview app keeps the env already on the server.
 set -euo pipefail
+[ -z "${DUSK_SEO_DRAFT:-}" ] || { echo "error: DUSK_SEO_DRAFT is for checking words, never for a deploy" >&2; exit 1; }
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DUSK_REPO="${DUSK_REPO:-$(cd "$HERE/../.." && pwd)}"
@@ -54,6 +55,19 @@ for row in "${SITES[@]}"; do
   dir="$stage/$name"
   mkdir -p "$dir/public"
   cp "$HERE/server.js" "$HERE/release-mirror.js" "$HERE/waitlist-store.js" "$HERE/waitlist-mongo.js" "$HERE/unsubscribe.js" "$HERE/package.json" "$HERE/package-lock.json" "$dir/"
+  # the live status pages: what the server runs, not the build's half or the tests
+  mkdir -p "$dir/status" "$dir/seo"
+  cp "$HERE"/status/{index,poller,reader,parse,compute,catalog,render}.js "$dir/status/"
+  cp "$HERE/seo/page-markdown.mjs" "$dir/seo/"
+  # the pages made from data (catalog/README.md): the engine's server half, and each family without its tests and build scripts
+  mkdir -p "$dir/catalog"
+  cp "$HERE"/catalog/{index,config,worker,host,page,state,news}.js "$HERE/catalog/pace.json" "$dir/catalog/"
+  cp "$HERE/seo/indexnow-key.txt" "$dir/seo/"
+  for family in statusbook models mcpbook; do
+    [ -f "$HERE/$family/index.js" ] || continue
+    cp -R "$HERE/$family" "$dir/$family"
+    find "$dir/$family" \( -name '*test*' -o -name '*.md' -o -name '*.map' \) -prune -exec rm -rf {} +
+  done
   cp -R "$HERE/public/landing" "$dir/public/landing"
   cp "$INSTALLER" "$dir/public/landing/install.sh"
   cp "$HERE/install-mac.sh" "$dir/public/landing/install-mac.sh"
@@ -74,8 +88,13 @@ for row in "${SITES[@]}"; do
       printf '</urlset>\n'; } > "$pub/sitemap.xml"
     vars="DUSK_HOME_ONLY=1"
   fi
+  # one data folder for both, outside the app folder so a deploy keeps it, and never the one of the shell that deploys. only dusk.bot fills it; the preview reads along
+  # and asks nobody. DUSK_CATALOG=0 in the app's env turns these pages off
+  [ "$waitlist" = 1 ] || vars="DUSK_CATALOG_DIR=/var/lib/dusk-catalog"
+  # only dusk.bot tells search engines of a big outage (catalog/news.js)
+  [ "$which" = landing ] && [ "$waitlist" = 0 ] && vars="$vars DUSK_CATALOG_NEWS=1"
   # the preview is a staging copy: search engines only see dusk.bot
-  [ "$which" = preview ] && vars="DUSK_NO_INDEX=1"
+  [ "$which" = preview ] && vars="$vars DUSK_NO_INDEX=1 DUSK_CATALOG=still"
   envargs=()
   if [ "$useenv" = 1 ]; then
     env="$LANDING_ENV"

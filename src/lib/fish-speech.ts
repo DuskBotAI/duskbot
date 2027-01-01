@@ -102,7 +102,7 @@ type Mic = { stream: MediaStream; context: AudioContext; source: MediaStreamAudi
 type Session =
   | { phase: "idle" }
   | { phase: "opening" }
-  | { phase: "listening"; mic: Mic; clip: ReturnType<typeof createClip> }
+  | { phase: "listening"; mic: Mic; clip: ReturnType<typeof createClip>; locale?: string }
   | { phase: "transcribing"; abort: AbortController };
 
 const transcriptListeners = new Set<(line: Line) => void>();
@@ -137,9 +137,9 @@ function micFailure(error: unknown): End {
   return { code: 1, reason: "microphone-failed" };
 }
 
-async function upload(gen: number, frames: Float32Array[], abort: AbortController) {
+async function upload(gen: number, frames: Float32Array[], abort: AbortController, locale?: string) {
   try {
-    const { text } = await api<{ text?: string }>("/api/tts/transcribe", {
+    const { text } = await api<{ text?: string }>(`/api/tts/transcribe${locale ? `?language=${encodeURIComponent(locale)}` : ""}`, {
       method: "POST",
       body: encodeWav(frames),
       headers: { "content-type": "audio/wav" },
@@ -160,7 +160,7 @@ async function upload(gen: number, frames: Float32Array[], abort: AbortControlle
 
 function finishCapture(gen: number) {
   if (gen !== generation || session.phase !== "listening") return;
-  const { mic, clip } = session;
+  const { mic, clip, locale } = session;
   release(mic);
   if (!clip.spoke) {
     session = { phase: "idle" };
@@ -168,7 +168,7 @@ function finishCapture(gen: number) {
   }
   const abort = new AbortController();
   session = { phase: "transcribing", abort };
-  void upload(gen, clip.frames(), abort);
+  void upload(gen, clip.frames(), abort, locale);
 }
 
 export const fishSpeech: SpeechBridge = {
@@ -210,7 +210,7 @@ export const fishSpeech: SpeechBridge = {
     mic.source.connect(mic.processor);
     mic.processor.connect(mic.context.destination);
     void mic.context.resume().catch(() => {});
-    session = { phase: "listening", mic, clip };
+    session = { phase: "listening", mic, clip, ...(options?.locale ? { locale: options.locale } : {}) };
   },
   async speechStop() {
     teardown();

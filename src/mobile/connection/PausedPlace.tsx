@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { accountDashboardUrl } from "@/lib/account-dashboard";
 import { t } from "@/lib/i18n";
-import { pausedLine, type PausedKind } from "@/lib/paused-cloud";
+import { pausedLine, trialHoldWords, type PausedKind } from "@/lib/paused-cloud";
+import { TrialHoldHelp } from "@/components/TrialHoldHelp";
 import type { MobileConnectionRecord } from "../../../shared/mobile-link";
 import { useMobileAccount } from "../account/AccountGate";
 import { HEADLINE, LINE, PRIMARY, QUIET, Screen, TONAL } from "../onboarding/parts";
@@ -10,11 +11,11 @@ import { savedCloud, type AccountClouds } from "./places";
 
 export type PausedPlaceCloud = { kind: PausedKind; deleteAt: number | null };
 
-/** What the account a saved place belongs to says of it when it is a paused cloud: ended, unpaid or its trial over. */
+/** What the account a saved place belongs to says of it when it is a paused cloud: ended, unpaid, its trial over or paused early. */
 export function pausedOf(record: Parameters<typeof savedCloud>[0], lists: readonly AccountClouds[]): PausedPlaceCloud | null {
   const cloud = savedCloud(record, lists);
   if (cloud?.status === "ended") return { kind: "ended", deleteAt: cloud.deleteAfter ?? null };
-  if (cloud?.status === "payment_problem") return { kind: cloud.payment?.trial ? "trial" : "payment", deleteAt: cloud.payment?.fixBy ?? null };
+  if (cloud?.status === "payment_problem") return { kind: cloud.payment?.trialHold ? "hold" : cloud.payment?.trial ? "trial" : "payment", deleteAt: cloud.payment?.fixBy ?? null };
   return null;
 }
 
@@ -55,16 +56,24 @@ export function PausedPlace({ paused, onRetry, onRemove, onAddPlace }: { paused:
   const platform = usePlatform();
   useEffect(() => platform.onResume?.(onRetry), [platform, onRetry]);
   const buy = platform.native ? null : () => void accountDashboardUrl().then((url) => platform.openExternal(url));
-  const label = paused.kind === "payment" ? t("cloudAccount.updateCard") : paused.kind === "trial" ? t("cloudHome.upgrade") : t("pausedCloud.buyBack");
+  const held = paused.kind === "hold" ? trialHoldWords(paused.deleteAt, { plain: platform.native }) : null;
+  const label = held ? t("trialHold.start") : paused.kind === "payment" ? t("cloudAccount.updateCard") : paused.kind === "trial" ? t("cloudHome.upgrade") : t("pausedCloud.buyBack");
   return (
     <main data-paused-place={paused.kind} className="dusk-mobile relative flex size-full flex-col overflow-hidden bg-app text-ink">
-      <Screen actions={<>
+      <Screen align={held ? "top" : "center"} actions={<>
         {buy && <button type="button" data-paused-buy className={PRIMARY} onClick={buy}>{label}</button>}
         {onAddPlace && <button type="button" className={TONAL} onClick={onAddPlace}>{t("mobile.unreachable.otherPlace")}</button>}
         {onRemove && <button type="button" className={QUIET} onClick={onRemove}>{t("mobile.gone.remove")}</button>}
       </>}>
-        <h1 className={HEADLINE}>{t("pausedCloud.title")}</h1>
-        <p className={LINE}>{pausedLine(paused.kind, paused.deleteAt, { plain: platform.native })}</p>
+        {held ? <div className="my-auto">
+          <h1 className={`${HEADLINE} text-balance`}><span className="block">{held.title}</span> <span className="block">{held.calm}</span></h1>
+          <p className={LINE}>{held.why}</p>
+          <p className={LINE}>{held.kept}</p>
+          <TrialHoldHelp className="mx-auto mt-6 max-w-[310px] pb-2 text-[15px] leading-[1.5] text-ink-secondary" linkClassName="mobile-press inline-block py-2.5 -my-2.5" />
+        </div> : paused.kind !== "hold" && <>
+          <h1 className={HEADLINE}>{t("pausedCloud.title")}</h1>
+          <p className={LINE}>{pausedLine(paused.kind, paused.deleteAt, { plain: platform.native })}</p>
+        </>}
       </Screen>
     </main>
   );

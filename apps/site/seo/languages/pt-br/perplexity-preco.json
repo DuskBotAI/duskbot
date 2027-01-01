@@ -1,0 +1,110 @@
+{
+ "path": "/pt-br/perplexity-preco",
+ "title": "Quanto custa o Perplexity Pro no Brasil?",
+ "nav": "Preços do Perplexity",
+ "h1": "Quanto custa o Perplexity Pro e quando vale a pena assinar?",
+ "description": "Compare os preços do Perplexity Pro no site e na App Store brasileira. Veja os limites do plano grátis, os créditos do Max e o desconto para estudantes.",
+ "keywords": [
+  "Perplexity Pro",
+  "preço do Perplexity Pro",
+  "planos do Perplexity",
+  "Perplexity Pro em reais",
+  "Perplexity grátis",
+  "Perplexity Max",
+  "Perplexity Education Pro"
+ ],
+ "answer": "Em dezembro de 2026, no site, o Perplexity Pro custa {{perplexity.pro.month}} por mês ou {{perplexity.pro.year}} por ano.[^perplexity-hub] Mesmo no Brasil, a página mostra os preços em dólares.[^perplexity-pricing] A App Store brasileira lista valores em reais, mas não identifica a mensalidade.[^perplexity-app-br] O plano grátis permite 3 buscas Pro por dia e 1 pesquisa Research por mês.[^perplexity-plans]",
+ "sections": [
+  {
+   "h": "Preços dos planos Free, Pro e Max no site",
+   "md": "**O preço em destaque para o Pro já considera a cobrança anual.**\n\nNa página em português, o valor de {{perplexity.pro.year_month}} aparece com a observação “quando cobrado anualmente”. É a média mensal arredondada de quem assina por um ano.[^perplexity-pricing][^perplexity-hub]\n\n| Plano | Mensal | Anual |\n| --- | --- | --- |\n| Free | Grátis | Sem cobrança[^perplexity-pricing] |\n| Pro | {{perplexity.pro.month}} | {{perplexity.pro.year}}[^perplexity-hub] |\n| Max | {{perplexity.max.month}} | {{perplexity.max.year}}[^perplexity-max] |\n\nSe você pagar o Pro mês a mês durante um ano, as 12 mensalidades vão somar {{year12 perplexity.pro}}. Com a assinatura anual, a economia é de {{save perplexity.pro}}.[^perplexity-hub]\n\nPara um projeto de três meses, vale ficar no mensal. Nesse caso, o total sai por {{times perplexity.pro.month 3}}.[^perplexity-hub] Se você escolher o Max, a opção de pagamento anual só está disponível no site.[^perplexity-plans]"
+  },
+  {
+   "h": "Quanto custa o Perplexity Pro em reais no iPhone?",
+   "md": "**Confira o período de cobrança na tela de compra antes de assinar.**\n\nEm dezembro de 2026, na App Store brasileira, a seção “Compras dentro do app” traz três itens com o nome “Perplexity Pro”. Os dois menores valores são {{local.br.perplexity_app.pro.other}} e {{times local.br.perplexity_app.pro.month 1}}. O terceiro é {{times local.br.perplexity_app.pro.year 1}}. A lista também tem um item “Perplexity Max” pelo mesmo valor.[^perplexity-app-br]\n\nA lista não diz qual dos dois valores menores corresponde à mensalidade nem quem pode assinar por cada preço. Também não identifica o período de cobrança do terceiro item.[^perplexity-app-br]\n\nNo iPhone, confira qual valor aparece para a sua conta e se a renovação é mensal ou anual. Só então compare o custo com o do site para o mesmo período."
+  },
+  {
+   "h": "O que dá para fazer de graça e quando o Pro compensa",
+   "md": "**Se você só quer pesquisar e conferir as fontes, o Free já resolve.**\n\nO plano gratuito cita as fontes das respostas, guarda o histórico e permite buscas básicas praticamente ilimitadas. O próprio Perplexity escolhe o modelo de IA.[^perplexity-pricing][^perplexity-plans]\n\nHá duas cotas separadas para pesquisas mais elaboradas.[^perplexity-plans]\n\n- **Pro Search** permite 3 buscas por dia para perguntas que exigem várias etapas de pesquisa.[^perplexity-plans][^perplexity-pro]\n- **Research** permite 1 consulta por mês e gera um relatório aprofundado sobre o assunto.[^perplexity-plans][^perplexity-pro]\n\nPara descobrir o prazo de inscrição de um concurso e conferir o edital, comece pela busca básica. Já se você compara editais em PDF toda semana e precisa organizar vagas e prazos em uma planilha, o Pro faz mais sentido. Ele amplia o limite de envio de arquivos e permite criar planilhas e relatórios.[^perplexity-pro]\n\nMesmo pagando, você tem limites. No Pro individual, a cota do Pro Search é semanal e a do Research é mensal. A tabela oficial não informa quantas consultas cabem em cada período.[^perplexity-plans]\n\nSe você usa IA principalmente para escrever e revisar textos, compare também [os recursos do ChatGPT grátis](/pt-br/chatgpt-gratis) antes de assumir outra mensalidade."
+  },
+  {
+   "h": "Como funcionam os créditos do Perplexity Computer",
+   "md": "**Separe os créditos de bônus dos que entram todo mês.**\n\nO Pro inclui {{perplexity.pro.bonus_credits}} créditos de bônus para o Computer.[^perplexity-pricing] O bônus é pago uma única vez por conta, na primeira assinatura, e expira em cerca de 30 dias. Depois dele, o Pro inclui uma cota semanal de uso do Computer, sem créditos mensais.[^ppl-credits]\n\nO Max inclui {{perplexity.max.credits}} créditos mensais e mais {{perplexity.max.bonus_credits}} créditos de bônus.[^perplexity-pricing] Esse bônus também é único e dura cerca de 30 dias.[^ppl-credits]\n\nConsidere o Max se você já esbarra nos limites do Pro ao criar relatórios, apresentações, painéis ou aplicativos. Ele amplia os limites dessas ferramentas e oferece o nível mais alto de suporte.[^perplexity-plans]"
+  },
+  {
+   "h": "Education Pro para estudantes e professores",
+   "md": "**Confira se você tem direito ao desconto antes de assinar o Pro comum.**\n\nO Education Pro custa US$ {{perplexity.facts.edu}} por mês para estudantes e professores verificados pela SheerID.[^perplexity-plans]\n\nO plano inclui os recursos do Pro, como acesso ao Computer, modelos avançados e envio de arquivos. Também dá acesso ao modo de aprendizado, chamado Learn Mode, e traz sugestões de estudo.[^perplexity-plans]\n\nSe você precisa de ajuda só em época de provas, vale conferir outras opções de [IA grátis e descontos para estudantes](/pt-br/ia-para-estudantes)."
+  },
+  {
+   "h": "Como cancelar o Perplexity Pro ou Max",
+   "md": "**Cancele pelo mesmo canal em que fez a assinatura.**\n\nSe você assinou por uma loja de aplicativos, o botão de cancelamento não aparece nas configurações do Perplexity.[^perplexity-cancel]\n\n- **Site** (menus em inglês). Abra “All settings” > “Account”. Em “Your subscription”, clique em “Manage”, abra o menu “Manage” e escolha “Cancel subscription”.[^perplexity-cancel]\n- **iPhone ou iPad**. Abra “Ajustes” > seu nome > “Assinaturas” > “Perplexity” > “Cancelar assinatura”.[^perplexity-cancel]\n- **Google Play**. Toque na foto do perfil e abra “Pagamentos e assinaturas” > “Assinaturas” > “Perplexity” > “Cancelar assinatura”.[^perplexity-cancel]\n- **Samsung Galaxy Store**. Entre na conta Samsung usada na compra, abra “Menu” > “Assinaturas”, selecione o Perplexity e cancele a assinatura.[^perplexity-cancel]\n\nSe aparecer uma oferta no site, clique em “Decline” para continuar o cancelamento. No Max, escolha “No thanks, cancel my subscription”. Aceitar a oferta mantém a renovação automática.[^perplexity-cancel]\n\nVocê mantém o acesso até o fim do período pago. Excluir a conta não interrompe a cobrança, então cancele primeiro.[^perplexity-cancel]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Como conseguir o Perplexity Pro grátis pela operadora?",
+   "a": "O Perplexity tem promoções com parceiros, mas as fontes consultadas não citam operadoras brasileiras. Se a sua operadora oferecer o Pro, saiba que é preciso cadastrar um cartão de crédito ou débito válido. Se você não cancelar antes do fim da promoção, a assinatura se renova pelo preço normal do plano.[^perplexity-plans]"
+  },
+  {
+   "q": "Dá para usar GPT, Claude e Gemini no Perplexity Pro?",
+   "a": "Sim. Você pode escolher entre modelos dessas famílias na caixa de busca do Perplexity e trocar de modelo na mesma conversa. As consultas aos modelos avançados contam para o limite semanal do Pro Search.[^perplexity-pro]"
+  },
+  {
+   "q": "Paguei o Perplexity Pro, mas minha conta continua no Free. O que faço?",
+   "a": "Antes de assinar de novo, confira se entrou com o e-mail usado na compra e se o pagamento foi aprovado. Se assinou pelo celular, verifique também a opção de restaurar a compra na loja em que fez a assinatura.[^perplexity-pro] Não atualize a forma de pagamento pela App Store ou pela Google Play: isso cria uma assinatura nova e separada, que também é cobrada.[^perplexity-plans]"
+  },
+  {
+   "q": "A assinatura do Perplexity Pro inclui créditos para a API?",
+   "a": "A API tem cobrança separada por uso e não inclui créditos gratuitos. Para integrar o Perplexity a um aplicativo, você precisa comprar créditos da API ou configurar a recarga automática.[^perplexity-plans]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "perplexity-pricing": {
+   "label": "Preços e créditos dos planos individuais do Perplexity no Brasil",
+   "url": "https://www.perplexity.ai/hub/pricing",
+   "checked": "2026-12-29"
+  },
+  "perplexity-hub": {
+   "label": "Preços das assinaturas mensal e anual do Perplexity Pro (em inglês)",
+   "url": "https://www.perplexity.ai/hub",
+   "checked": "2026-12-29"
+  },
+  "perplexity-max": {
+   "label": "Preços e recursos do Perplexity Max (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max",
+   "checked": "2026-12-29"
+  },
+  "perplexity-plans": {
+   "label": "Comparação dos planos, limites de uso e desconto do Education Pro (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "checked": "2026-12-29"
+  },
+  "perplexity-pro": {
+   "label": "Recursos, modelos de IA e modos de pesquisa do Perplexity Pro (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10352901-what-is-perplexity-pro",
+   "checked": "2026-12-29"
+  },
+  "perplexity-cancel": {
+   "label": "Como cancelar a assinatura do Perplexity em cada plataforma (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+   "checked": "2026-12-29"
+  },
+  "perplexity-app-br": {
+   "label": "Perplexity na App Store brasileira e preços das compras dentro do app",
+   "url": "https://apps.apple.com/br/app/perplexity-ask-anything/id1668000334",
+   "checked": "2026-12-29"
+  },
+  "ppl-credits": {
+   "label": "Perplexity: como funcionam os créditos e o bônus de novos assinantes (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

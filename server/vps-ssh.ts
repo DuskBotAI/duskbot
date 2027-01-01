@@ -4,6 +4,8 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, 
 import { homedir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 
+import { guardsPrograms, hostPath } from "./host-programs.ts";
+
 export const VPS_SSH_DIR = "ssh";
 
 function shellQuote(value: string): string {
@@ -44,6 +46,21 @@ function writeIfChanged(path: string, content: string, mode: number): void {
   renameSync(temp, path);
 }
 
+/** Settings of a ~/.ssh/config that only say where and as whom to connect: none names a program or another file. */
+const PLAIN_SSH_SETTINGS = new Set(["host", "hostname", "user", "port", "identityfile", "identitiesonly", "hostkeyalias", "addressfamily", "stricthostkeychecking"]);
+
+/** The person's ~/.ssh/config with only those settings, for a Cloud home: bots write to that file too, and ssh runs what
+ * a ProxyCommand or a `Match exec` there names. Whatever follows a Match line is left out with it. */
+export function plainSshConfig(text: string): string {
+  let skipping = false;
+  return text.split(/\r?\n/).filter((line) => {
+    const keyword = /^\s*"?([A-Za-z]+)"?(?:\s|=)/.exec(line)?.[1]?.toLowerCase();
+    if (keyword === "match") skipping = true;
+    else if (keyword === "host") skipping = false;
+    return keyword !== undefined && !skipping && PLAIN_SSH_SETTINGS.has(keyword);
+  }).join("\n");
+}
+
 /** ssh keeps the first value it sees, so the person's file goes first; -F skips the system file, so it goes last. */
 export function vpsSshConfigText(sshDir: string, userConfig = join(homedir(), ".ssh", "config"), systemConfig = "/etc/ssh/ssh_config"): string {
   return [
@@ -75,7 +92,15 @@ export function prepareVpsSsh(dataDir: string, pathValue: string, platform: Node
   mkdirSync(binDir, { recursive: true, mode: 0o700 });
   chmodSync(sshDir, 0o700);
   const configPath = join(sshDir, "config");
-  writeIfChanged(configPath, vpsSshConfigText(controlDirectory(sshDir)), 0o600);
+  let userConfig: string | undefined;
+  if (guardsPrograms()) {
+    let own = "";
+    try { own = readFileSync(join(homedir(), ".ssh", "config"), "utf8"); } catch {}
+    userConfig = join(sshDir, "user-config");
+    writeIfChanged(userConfig, `${plainSshConfig(own)}\n`, 0o600);
+    pathValue = hostPath(pathValue);
+  }
+  writeIfChanged(configPath, vpsSshConfigText(controlDirectory(sshDir), userConfig), 0o600);
   const realSsh = findExecutable("ssh", pathValue, binDir);
   if (!realSsh) return { configPath, path: pathValue };
   const shim = [

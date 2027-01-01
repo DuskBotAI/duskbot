@@ -1,0 +1,334 @@
+{
+  "path": "/vs/deepseek-vs-chatgpt",
+  "type": "comparison",
+  "title": "DeepSeek vs ChatGPT: where chats go and what the API costs",
+  "nav": "deepseek vs chatgpt",
+  "h1": "deepseek vs chatgpt: which should you use?",
+  "description": "Compare DeepSeek and ChatGPT for long documents, images and privacy. See where each stores chats, what you can run yourself and the API cost per job.",
+  "keyword": "deepseek vs chatgpt",
+  "keywords": [
+    "chatgpt vs deepseek",
+    "is deepseek better than chatgpt"
+  ],
+  "tags": [
+    "deepseek",
+    "chatgpt",
+    "privacy",
+    "api pricing",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/deepseek",
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/api-or-plan",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "deepseek",
+    "name": "DeepSeek",
+    "url": "https://chat.deepseek.com"
+  },
+  "art": {
+    "label": "DeepSeek / ChatGPT",
+    "props": [
+      "s-server",
+      "s-clock"
+    ],
+    "bubble": "where's my chat?"
+  },
+  "og_line": "where your chats go and what one job costs.",
+  "answer": "pick deepseek to read a long document in one chat or to run the model yourself.[^products.deepseek.context_window][^models.deepseek-flash.open_weights] pick chatgpt if you make images or want several chats to share files and instructions.[^products.chatgpt.image_generation][^products.chatgpt.projects_or_workspaces] deepseek stores personal chat data in china.[^1] openai can store chatgpt data in the us or other countries.[^2] if your files must stay on your computer, neither chat app fits.",
+  "verdict": {
+    "them_title": "deepseek",
+    "them": [
+      "you'd rather ask follow-up questions about the full text than work from a summary.[^products.deepseek.context_window]",
+      "you can run a model on your own server and want to keep prompts there.[^models.deepseek-flash.open_weights]",
+      "you can schedule api calls for the weekend, when deepseek charges half its peak rate.[^models.deepseek-flash.api_input_per_mtok]"
+    ],
+    "dusk_title": "chatgpt",
+    "dusk": [
+      "you want to change part of a photo or make a new image from a description.[^products.chatgpt.image_generation]",
+      "you want a new chat to follow the same instructions as the rest of a project.[^products.chatgpt.projects_or_workspaces]",
+      "you want to set a recurring reminder right in the chat.[^products.chatgpt.scheduled_tasks]"
+    ]
+  },
+  "compare": {
+    "h": "what's the difference between deepseek and chatgpt?",
+    "cols": [
+      "DeepSeek",
+      "ChatGPT"
+    ],
+    "rows": [
+      {
+        "label": "can you chat without paying?",
+        "fact": "products.free_use",
+        "of": [
+          "deepseek",
+          "chatgpt"
+        ]
+      },
+      {
+        "label": "web search",
+        "fact": "products.web_search",
+        "of": [
+          "deepseek",
+          "chatgpt"
+        ]
+      },
+      {
+        "label": "images",
+        "cells": [
+          "reads uploaded images. deepseek describes image search, but doesn't list image creation",
+          "creates and edits images on every plan in supported countries, with usage limits"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "room in one chat",
+        "cells": [
+          "deepseek lists {{products.deepseek.context_window}} for v4",
+          "27,000 tokens on free with instant, up to 400,000 on pro with reasoning"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "working across chats",
+        "cells": [
+          "deepseek shows workspaces in harness, its separate desktop app",
+          "projects keep chats, instructions and files together. up to 5 files per project on free"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "where personal chat data goes",
+        "cells": [
+          "china",
+          "the us or countries where openai's affiliates, partners or service providers operate"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "training on chats",
+        "cells": [
+          "deepseek can use your chats for training unless you opt out",
+          "on by default with an opt-out on free, go, plus and pro. off by default on business, enterprise and edu"
+        ],
+        "src": [
+          1,
+          6,
+          9
+        ]
+      },
+      {
+        "label": "can you run the model yourself?",
+        "cells": [
+          "yes, deepseek v4.1 flash and v4 pro both have downloadable weights",
+          "no for gpt-6.2 sol. gpt-oss is a separate family you can download"
+        ],
+        "src": [
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "label": "our api example, 100,000 uncached tokens in and 10,000 billed tokens out",
+        "cells": [
+          "v4.1 flash costs 2.1¢ off-peak or 4.2¢ at peak. v4 pro costs 8.58¢ off-peak or 17.16¢ at peak",
+          "gpt-6.2 sol costs 30¢ at standard rates or 15¢ on openai's batch api at any hour"
+        ],
+        "src": [
+          13,
+          14,
+          18
+        ]
+      },
+      {
+        "label": "peak api hours",
+        "cells": [
+          "01:00 to 04:00 and 06:00 to 10:00 utc, monday through friday except chinese public holidays",
+          "no peak hours for gpt-6.2 sol"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      },
+      {
+        "label": "age rules in the us",
+        "cells": [
+          "if you're under 18, read the terms with a legal guardian and get their consent",
+          "at least 13, with a parent or guardian's permission if you're under 18"
+        ],
+        "src": [
+          15,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do deepseek and chatgpt store your chats?",
+      "md": "deepseek stores your personal data in china, including prompts, uploaded files and chat history.[^1] openai's us policy says chatgpt data can stay in the us or go to countries where its partners or providers operate.[^2] neither personal chat app guarantees us-only storage.\n\na us order published in october 2026 tells federal civilian agencies to remove deepseek from government systems. the order also covers outside products built with deepseek technology.[^21] check your employer's rules before using it for work.\n\nboth companies call the training switch “improve the model for everyone”.[^15][^9] turning it off doesn't change where your chats go.\n\n- deepseek says it may use your prompts and its replies for training after removing identifying details. its terms say to turn off that switch to opt out.[^1][^15]\n- chatgpt turns sharing on by default for personal free, plus and pro accounts. you can turn it off under settings, then data controls, and keep your chat history.[^9]\n\nif you rate a chatgpt reply after opting out, openai may still use the whole conversation for training.[^9]\n\nads may appear on chatgpt free and go. openai says it doesn't share your chats with advertisers.[^20]"
+    },
+    {
+      "h": "can you use deepseek without sending your files to china?",
+      "md": "yes, if you run deepseek on your own machine outside china. deepseek publishes the open weights for v4.1 flash and v4 pro under the mit license.[^models.deepseek-flash.open_weights][^models.deepseek-v4-pro.open_weights] those are the files you need to run the model yourself.\n\nthe catch is size. hugging face lists 510 gb for deepseek's full v4.1 flash release from 14 december.[^17][^3] that's before you make room for the converted copy in deepseek's setup instructions.[^16]\n\nlook at where the app sends your prompt. if a desktop app calls deepseek's api, deepseek still receives the text.[^19] to keep a document on your machine, use the local model, keep logs there and leave external tools like web search off.\n\nopenai doesn't offer a download of gpt-6.2 sol, one of the models in chatgpt.[^models.gpt-6.2-sol.open_weights][^products.chatgpt.default_model] you can download openai's separate gpt-oss models.[^products.chatgpt.open_weights]"
+    },
+    {
+      "h": "which is better for long documents?",
+      "md": "deepseek gives you more room in one chat.[^5][^6] chatgpt projects help when you want to keep using the same files in new conversations.[^8]\n\nthe context window is how much text the model can use at once. your questions and the replies take up room too.[^products.chatgpt.free_use] chatgpt free on instant has room for 27,000 tokens.[^6] deepseek announced a million tokens across its services with v4.[^5]\n\nthe comparison flips on the api. deepseek v4.1 flash has a window of {{models.deepseek-flash.context_window}} on the api.[^models.deepseek-flash.context_window] openai lists {{models.gpt-6.2-sol.context_window}} for gpt-6.2 sol on its api.[^models.gpt-6.2-sol.context_window]\n\nchatgpt free also has two separate [file limits](/ai-plans/chatgpt-limits). a chatgpt free project holds up to 5 files.[^8] chatgpt free allows up to 3 uploads a day. openai may lower that cap at busy times.[^products.chatgpt.file_uploads] an empty slot in a project doesn't give you another upload today."
+    },
+    {
+      "h": "how much does one api job cost at peak and off-peak hours?",
+      "md": "deepseek v4.1 flash costs 2.1¢ off-peak or 4.2¢ at peak for our example study guide.[^13] openai charges 30¢ for gpt-6.2 sol at standard rates for the same token counts.[^14] these [api charges](/ai-plans/api-or-plan) apply when software calls the models directly.\n\nour example turns a book into a chapter-by-chapter study guide. we chose 100,000 uncached input tokens and 10,000 billable output tokens, with no tools. the rates below are in us dollars.[^13][^14]\n\n| api model | per million uncached input tokens | per million output tokens |\n| --- | --- | --- |\n| deepseek v4.1 flash | {{models.deepseek-flash.api_input_per_mtok}} | {{models.deepseek-flash.api_output_per_mtok}} |\n| deepseek v4 pro | {{models.deepseek-v4-pro.api_input_per_mtok}} | {{models.deepseek-v4-pro.api_output_per_mtok}} |\n| gpt-6.2 sol, standard | {{models.gpt-6.2-sol.api_input_per_mtok}} | {{models.gpt-6.2-sol.api_output_per_mtok}} |\n\n```text\ninput share    100,000 / 1,000,000 = 0.10\noutput share    10,000 / 1,000,000 = 0.01\n\nflash off-peak input   0.10 × $0.15 = $0.015\nflash off-peak output  0.01 × $0.60 = $0.006\n\ninput cost + output cost = cost per job\nflash off-peak   $0.015 + $0.006  = $0.021\nflash peak       $0.030 + $0.012  = $0.042\npro off-peak     $0.066 + $0.0198 = $0.0858\npro peak         $0.132 + $0.0396 = $0.1716\nsol standard     $0.20  + $0.10   = $0.30\nsol batch        $0.30  / 2       = $0.15\n```\n\nopenai's batch api gives {{models.gpt-6.2-sol.batch_discount}} on gpt-6.2 sol with a 24-hour completion window.[^14][^18] for this job, sol on batch beats deepseek v4 pro at peak hours. v4 pro costs less off-peak.[^13][^14]\n\nif price decides it, consider openai's gpt-6 luna too. for this job, luna's standard rates are lower than deepseek v4.1 flash's off-peak rates.[^13][^14]"
+    },
+    {
+      "h": "when are deepseek's off-peak hours?",
+      "md": "the [deepseek api](/ai-plans/deepseek) charges half price all weekend and all day on chinese public holidays.[^13] on other weekdays, deepseek charges peak rates from 01:00 to 04:00 and 06:00 to 10:00 utc.[^13] the two-hour gap in the middle is off-peak.\n\nfor gpt-6.2 sol, watch the length of the request instead. above 272,000 input tokens, including cached input, openai charges the higher rate on every token in that request.[^14] even the output costs more."
+    }
+  ],
+  "method": "we read both companies' privacy policies, product guides and api price lists on 28 december 2026. the storage comparison covers personal chats in the us. we held the token counts constant to compare prices. the models can split the same book into different numbers of tokens.",
+  "faq": [
+    {
+      "q": "is deepseek better than chatgpt for research?",
+      "a": "deepseek has more room for a long source text.[^5][^6] for web research, both can point you to sources.[^products.deepseek.sources_shown][^products.chatgpt.sources_shown] open the link and find the passage before quoting it. deepseek warns that answers can leave things out, and openai says chatgpt can invent a citation.[^products.deepseek.known_limit][^products.chatgpt.known_limit]"
+    },
+    {
+      "q": "does temporary chat keep my messages off openai's servers?",
+      "a": "no. while a chat stays temporary, chatgpt leaves it out of history and training. openai can keep a copy for up to 30 days for safety, or longer for legal or safety reasons.[^9][^2]"
+    },
+    {
+      "q": "can deepseek set reminders like chatgpt?",
+      "a": "deepseek offers experimental scheduling in harness, a separate app.[^products.deepseek.scheduled_tasks] you can set [scheduled tasks in chatgpt](/guides/chatgpt-scheduled-tasks) directly in a conversation. chatgpt free allows 3 active tasks, and a recurring task can run at most once a day.[^products.chatgpt.scheduled_tasks] on free you pick a time window instead of an exact time."
+    }
+  ],
+  "sources": [
+    {
+      "label": "deepseek privacy policy, user input and storage",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai us privacy policy, retention and storage locations",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek change log, file input and image search",
+      "url": "https://api-docs.deepseek.com/updates",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on creating and editing images in chatgpt",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek's v4 announcement and context window",
+      "url": "https://api-docs.deepseek.com/news/news260424",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt plans, context windows and training choices",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek harness workspaces and scheduling",
+      "url": "https://www.deepseek.com/en/harness/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt projects and file limits",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on training, feedback and temporary chats",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4.1 flash weights and license",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4 pro weights and license",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai model list and open weights",
+      "url": "https://developers.openai.com/api/docs/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek api rates and peak hours",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai api pricing by model and request length",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek terms, age rules and training opt-out in section 4.3",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek's instructions for running flash locally",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/inference/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4.1 flash december release files and size",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai batch api completion window",
+      "url": "https://developers.openai.com/api/docs/guides/batch",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek api guide, where an app sends your messages",
+      "url": "https://api-docs.deepseek.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai: ads in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001047-ads-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "techcrunch: us order on deepseek in federal agencies",
+      "url": "https://techcrunch.com/2026/10/20/us-orders-federal-agencies-to-remove-chinas-deepseek-ai-from-their-systems/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -1,0 +1,458 @@
+{
+  "path": "/guides/ai-design-agent",
+  "type": "guide",
+  "title": "AI design agents by price and what you can edit",
+  "nav": "ai design agents",
+  "h1": "which ai design agent gives you a file you can edit?",
+  "description": "Compare Canva, Figma, Lovart and more by free limits, editable layers and commercial terms. Copy a design brief and see what to review before print.",
+  "keyword": "ai design agent",
+  "keywords": [
+    "ai design agents",
+    "ai agent for design",
+    "best ai design agent",
+    "ai graphic design agent"
+  ],
+  "tags": [
+    "ai design",
+    "graphic design",
+    "canva",
+    "figma",
+    "marketing"
+  ],
+  "related": [
+    "/guides/best-ai-for-web-design",
+    "/guides/best-ai-for-powerpoint",
+    "/integrations/canva",
+    "/integrations/figma",
+    "/guides/ai-marketing-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-palette",
+      "p-folder"
+    ],
+    "bubble": "can i edit that?"
+  },
+  "og_line": "keep the headline on its own layer.",
+  "answer": "an ai design agent turns a brief into a layout and revises it as you give feedback.[^1] pick canva’s cora for layered social posts and the figma agent for editable app screens.[^2][^3] if you only need the illustration, use chatgpt images and add the headline separately.[^4]",
+  "table": {
+    "h": "which ai design agent should i use for each job?",
+    "intro": "we chose one example per job using makers’ pages and forum replies on features, starting prices, limits and licences as of 29 december 2026. nobody here ran them side by side. we left out gemini because it overlaps with chatgpt for illustrations.[^38] microsoft designer overlaps with canva for social posts.[^39]",
+    "cols": [
+      "what you need",
+      "start with",
+      "price and free allowance",
+      "what you can edit",
+      "what the maker says about rights"
+    ],
+    "rows": [
+      {
+        "label": "social posts and brand assets",
+        "cells": [
+          "canva ai, now cora",
+          "{{products.canva.free_price}}. {{products.canva.free_allowance}}.[^products.canva.free_price][^products.canva.free_allowance]",
+          "individual text, image and layout layers",
+          "you own the output, subject to library licences"
+        ],
+        "src": [
+          2,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "flyers and promotional graphics",
+        "cells": [
+          "adobe express ai assistant",
+          "the web beta is available on individual free and premium plans.[^8] {{products.adobe-express.free_android}}, with {{products.adobe-express.design_prompts}}.[^products.adobe-express.design_prompts] adobe is rolling out mobile access gradually.[^7]",
+          "text and layout. separate layers in the web editor",
+          "adobe treats generated output as your content.[^41] some third-party assets are for personal use only.[^9]"
+        ],
+        "src": [
+          7,
+          8,
+          9,
+          41
+        ]
+      },
+      {
+        "label": "a full campaign",
+        "cells": [
+          "lovart",
+          "{{products.lovart.free_start}}.[^products.lovart.free_start] the subscription faq lists {{products.lovart.starter_credits}} for starter, but no price or free credit count.[^products.lovart.starter_credits] lovart’s guides disagree on plan prices.[^37][^46] confirm the price at checkout.",
+          "campaign assets. separate an image into layers",
+          "you own the output. members can use it commercially under model and platform terms. coverage for free accounts is unclear.[^37]"
+        ],
+        "src": [
+          11,
+          12,
+          13,
+          37
+        ]
+      },
+      {
+        "label": "app screens for a designer",
+        "cells": [
+          "figma agent",
+          "{{products.figma.starter_price}} with {{products.figma.starter_credits}}.[^products.figma.starter_credits]",
+          "layers directly in a figma design file",
+          "the customer keeps rights to the output"
+        ],
+        "src": [
+          3,
+          14,
+          23
+        ]
+      },
+      {
+        "label": "a working app prototype",
+        "cells": [
+          "figma make",
+          "{{products.figma.starter_price}}. shares the figma allowance.[^products.figma.starter_price]",
+          "code and app properties. copying layers needs an eligible plan",
+          "the customer keeps output rights. outside assets have separate terms"
+        ],
+        "src": [
+          14,
+          15,
+          16,
+          23
+        ]
+      },
+      {
+        "label": "screen ideas and front-end code",
+        "cells": [
+          "google stitch",
+          "a forum reply lists {{products.stitch.price}} and {{products.stitch.daily_credits}}.[^products.stitch.daily_credits] another reply on the same forum says you need {{products.stitch.account_age}}.[^products.stitch.account_age]",
+          "interactive mockups, figma export and code",
+          "google claims no ownership of original generated content"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      },
+      {
+        "label": "slides and a matching one-pager",
+        "cells": [
+          "claude slides and claude design",
+          "{{plans.claude.free.month}} with {{plans.claude.free.usage}}.[^plans.claude.free.usage]",
+          "slide contents and design layers. decks export to powerpoint",
+          "anthropic assigns you its rights in the output"
+        ],
+        "src": [
+          19,
+          20,
+          21,
+          45
+        ]
+      },
+      {
+        "label": "a standalone illustration",
+        "cells": [
+          "chatgpt images",
+          "{{plans.chatgpt.free.month}} with {{products.chatgpt.free_images}}.[^products.chatgpt.free_images]",
+          "one picture. select an area and describe an edit",
+          "you own the output as far as the law allows"
+        ],
+        "src": [
+          4,
+          22
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how is a design agent different from an image generator?",
+      "md": "**a design agent makes decisions about how the parts fit together. an image generator gives you a picture.**[^1]\n\nsay your bakery moves saturday pickup to sunday. in cora, you can click the date and type the correction.[^2] in chatgpt images, you can point to the date and request a change. openai warns that edits can spread beyond your selection.[^4]\n\nfor a campaign, ask lovart to carry the same product photo and brand colours across the ads and social posts.[^11] for a single drawing of a loaf, skip the campaign tools."
+    },
+    {
+      "h": "what should i put in a design brief?",
+      "md": "**give the agent the exact words, the files it can use and the decisions it can make.**\n\nhere’s an example brief for a bakery. replace the details and attach your own reference before sending it.\n\n```text\nwe’re a neighbourhood bakery taking weekend bread orders.\npeople should know when to order and where to collect.\n\nmake a square post, 1080 × 1080 pixels,\nand a story, 1080 × 1920 pixels.\n\nuse this exact copy:\nweekend sourdough\norder by thursday\nsaturday pickup at the bakery\nreserve a loaf\n\nuse our attached logo unchanged and our own loaf photo.\nuse the navy and cream from our attached menu.\nborrow the menu’s spacing, not its wording.\n\nkeep the bread in view. avoid stock photos, badges and extra claims.\nshow me a photo-led layout and a type-led layout.\nwait for my choice before making the second size.\nkeep each line of text editable and the logo separate.\n```\n\nonce you pick a layout, ask for a small revision. change the pickup day in both sizes and leave everything else alone. open each design and select the date yourself."
+    },
+    {
+      "h": "how many designs can i make before i have to pay?",
+      "md": "**a credit buys a different amount of work in each tool.** even within figma, the model and the size of the request change the cost.[^23]\n\nfigma estimates {{products.figma.checkout_example}} to design a five-screen mobile checkout.[^products.figma.checkout_example] starter includes {{products.figma.starter_credits}}.[^products.figma.starter_credits] that example exceeds the daily allowance. start with the payment screen if that’s the part you need to settle.\n\n- **adobe express on android** separates design requests from image generation. the latter gets {{products.adobe-express.image_prompts}}.[^products.adobe-express.image_prompts] editing a design also uses credits.[^7]\n- **canva** shows your remaining allowance under **settings**, **billing**, **ai usage**. a multi-page revision in premium mode uses more than a standard design request.[^6]\n- **lovart** shows your balance beside your avatar. the model and task determine how much each request costs.[^13]\n- **chatgpt** shows when you can try again after a limit. the percentage remaining doesn't give you an image count.[^4]\n\nclaude design draws from the same allowance as your other claude work.[^19] if you need a whole deck, compare [ai tools for powerpoint](/guides/best-ai-for-powerpoint) before buying more usage."
+    },
+    {
+      "h": "can i turn a figma make prototype into editable layers?",
+      "md": "**yes, but the copy captures one screen in its current state. the interactions stay in make.**[^16]\n\nif your designer wants layers from the start, open a draft in figma design and ask the agent there.[^3] choose make when you want to click through a working prototype.[^15]\n\nthe built-in copy tool requires {{products.figma.make_copy_plans}}.[^products.figma.make_copy_plans] a professional full seat costs {{products.figma.professional_full}}.[^products.figma.professional_full]\n\n1. in make, open the preview and navigate to the exact state you want, such as a declined payment.\n2. in the browser tab, choose **edit**, **copy designs**, then **whole page**.\n3. paste into a figma design file you can edit. repeat for the successful payment screen.[^16]\n\ngoogle stitch can also export screen designs to figma or give a developer front-end code.[^17] for a live site, see [ai tools for web design](/guides/best-ai-for-web-design)."
+    },
+    {
+      "h": "can i use an ai design in a paid ad or a logo?",
+      "md": "**read the terms for both the generated work and anything the tool put inside it.** check your provider’s current terms before a commercial launch.\n\ncanva gives a useful example. you can own a presentation while holding a licence to the individual library photos inside it.[^5] canva bars its library content from trademarks, apart from fonts, simple shapes and lines.[^24]\n\nlovart says you own the output. its commercial licence for members also depends on the underlying model’s terms.[^12][^13] lovart’s guide gives conflicting answers about commercial use on free accounts.[^37] ask lovart before using a free design in an ad.\n\nin adobe express, confirm the template licence with adobe before running an ad. some third-party content is for personal use only.[^9] for a stock asset, select it and open **source info**. the express limited licence lets you publish the project but bars using the stock file alone outside express.[^40]\n\nopenai and lovart warn that someone else could receive similar output.[^22][^12] adobe says another user could generate the same design.[^41] figma and canva also warn that a design may not be exclusive to you.[^14][^2]\n\ngoogle claims no ownership of original generated content.[^18] anthropic assigns its rights in your output to you under its consumer terms.[^21]\n\nfor a us logo, the trademark office recommends searching its records and the wider web for similar marks. it says you can hire an experienced us-licensed attorney to interpret the results.[^26]"
+    },
+    {
+      "h": "where does a client’s design brief go?",
+      "md": "**start with a public reference and sample copy until the client agrees to the tool’s data settings.**\n\n- **canva** lists storage and processing in the us, australia and other countries.[^28] canva says it excludes uploads and design text from model training by default. review your privacy settings for canva and its partners.[^42][^5]\n- **figma** stores personal information in the us. content training starts on for starter and professional teams. an admin can switch it off.[^29][^30]\n- **lovart** stores personal information in the us and can send prompts, images and results to model providers.[^31] in a blog post for personal trainers, lovart says it doesn’t train models on customer content.[^43] ask whether the provider does before uploading confidential work.\n- **adobe** stores files on its servers and its providers’ servers. it excludes customer content from generative model training, with an exception for adobe stock submissions.[^32][^10]\n- **claude** transfers personal data to the us or other countries. consumer accounts can opt out of model training, with exceptions for safety reviews and feedback.[^33]\n- **chatgpt** stores personal data in the us and other countries.[^34] training data sharing starts on for personal free, plus and pro workspaces. you can turn it off or use temporary chat.[^44]\n- **stitch** links to its privacy notice from the menu beside your profile photo.[^36] google operates servers worldwide. its general privacy policy gives no training default for stitch.[^35] read the notice for your account before sharing a client file."
+    },
+    {
+      "h": "what should i check before printing or publishing?",
+      "md": "**open the exported file and compare it with the approved copy, line by line.**\n\n- **words.** read the name, price, date and address aloud. follow the link or scan the code on the finished artwork.\n- **layout.** view each crop on a phone. look for clipped letters and a logo that disappears against the photo.\n- **fonts.** ask the foundry what the licence covers. adobe fonts distinguishes a finished pdf from an editable file. a client who needs direct access to the font needs a licence too.[^25]\n- **print.** ask the printer for the finished dimensions, bleed and colour profile. in adobe express, choose **pdf print** and set the crop marks and colour mode to match.[^27]\n\nkeep the approved export beside the editable source. the [canva file guide](/integrations/canva) covers working with designs and exports."
+    },
+    {
+      "h": "when is a human designer worth the money?",
+      "md": "**hire a designer when the decision will outlive the campaign.** a permanent logo, a packaging range or the first version of an app’s design system deserves a person who can challenge the brief.\n\nfor the bakery, pay a designer to settle the wordmark and build a reusable menu. hand the weekly flavour changes to the agent.\n\nask the designer for editable originals, a list of fonts and their licences, and examples of how the layout handles longer names. you’ll need that last one the week you introduce rosemary and caramelised onion sourdough."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do i still see canva ai instead of cora?",
+      "a": "canva is rolling out cora gradually. once it reaches your account, look for the c button at the top left of the editor. cora links to your previous canva ai chats when you first open it.[^2][^6]"
+    },
+    {
+      "q": "where did claude design go?",
+      "a": "it’s inside claude now. select **output**, then **design** in the message box. for a presentation, choose the slides template instead. you can edit slides directly and export the deck to powerpoint.[^19][^20]"
+    },
+    {
+      "q": "can i make more canva designs by asking through chatgpt?",
+      "a": "connecting canva to chatgpt uses the same canva allowance for designs and images. open canva’s billing settings to see what remains.[^6]"
+    },
+    {
+      "q": "why does google stitch say my account is unavailable?",
+      "a": "one possible cause is age verification. a reply on google’s ai developers forum says stitch requires {{products.stitch.account_age}}.[^products.stitch.account_age] a saved birthday alone may be insufficient."
+    }
+  ],
+  "sources": [
+    {
+      "label": "img.ly on design briefs, independent decisions and revision",
+      "url": "https://img.ly/blog/what-is-a-design-agent/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on cora replacing canva ai and producing editable layers",
+      "url": "https://www.canva.com/canva-cora/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on working with the agent in design files and drafts",
+      "url": "https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on making, editing and saving chatgpt images",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva ai terms on ownership, licensed content and privacy settings",
+      "url": "https://www.canva.com/policies/ai-product-terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on usage, cora modes and connected assistants",
+      "url": "https://www.canva.com/help/ai-access/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express mobile assistant availability and prompt allowances",
+      "url": "https://helpx.adobe.com/express/mobile/ai-assistant-mobile/ai-assistant-mobile-faq.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express on editing generated designs and rearranging layers",
+      "url": "https://helpx.adobe.com/express/web/ai-assistant/get-started-with-the-adobe-express-ai-assistant.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express terms on third-party content and stock licence restrictions",
+      "url": "https://wwwimages2.adobe.com/content/dam/cc/en/legal/servicetou/Adobe-Express-Product-Specific-Terms-en_US-20241007.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe general terms on customer content and generative ai training",
+      "url": "https://www.adobe.com/legal/terms.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart on campaign kits, brand assets and separating image layers",
+      "url": "https://www.lovart.ai/marketers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart terms on output ownership and third-party licences",
+      "url": "https://www.lovart.ai/statement/terms-of-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart subscription faq on credits and commercial use",
+      "url": "https://www.lovart.ai/statement/lovart-subscribe-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma ai terms on ownership and similar outputs",
+      "url": "https://www.figma.com/legal/ai-terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma make on prototype editing, generated code and outside assets",
+      "url": "https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on copying a make preview and losing its interactions",
+      "url": "https://help.figma.com/hc/en-us/articles/35060759685015-Copy-a-Figma-Make-preview-as-design-layers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on stitch mockups, figma export and front-end code",
+      "url": "https://support.google.com/nonprofits/answer/18866058?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google terms on ownership of original generated content",
+      "url": "https://policies.google.com/terms?hl=en-US",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on using claude design inside claude and sharing usage limits",
+      "url": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on editable slides and export formats",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic consumer terms on rights in outputs",
+      "url": "https://assets.claude.com/ed7f1f94a2ecb7657fb4be5af6f66c66b38fb148.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai individual terms on ownership and similarity of output",
+      "url": "https://openai.com/policies/row-terms-of-use/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on variable credit costs and example design requests",
+      "url": "https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on library content in logos and trademarks",
+      "url": "https://www.canva.com/licensing-explained/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe fonts on client licences for finished and editable files",
+      "url": "https://helpx.adobe.com/fonts/web/font-licensing/font-licensing.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us patent and trademark office on searching for similar marks",
+      "url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express on print pdf settings, bleed and colour profiles",
+      "url": "https://helpx.adobe.com/express/web/print-and-export/export-pdfs-with-cmyk-color-profile.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva privacy policy on storage and international processing",
+      "url": "https://www.canva.com/policies/privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma privacy policy on storage of personal information",
+      "url": "https://www.figma.com/legal/privacy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on content training defaults and admin controls",
+      "url": "https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart privacy policy on storage and model providers",
+      "url": "https://www.lovart.ai/statement/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe privacy policy on file storage and processing",
+      "url": "https://www.adobe.com/privacy/policy.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy policy on transfers and model training choices",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai us privacy policy on storage and training controls",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google privacy policy on worldwide servers and processing",
+      "url": "https://policies.google.com/privacy?hl=en-US",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google ai developers forum reply on finding the stitch privacy notice",
+      "url": "https://discuss.ai.google.dev/t/is-there-official-terms-and-conditions-to-use-stitch-google-com-if-yes-please-share-the-links/142714",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart’s guide on plan prices and conflicting commercial use terms for free output",
+      "url": "https://www.lovart.ai/blog/complete-guide-free-ai-design-tools-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on generating and editing images in gemini",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on designing social posts with designer",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/microsoft-designer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe stock on the express limited licence and finding an asset’s licence",
+      "url": "https://stock.adobe.com/uk/license-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe generative ai terms on customer content and similar outputs",
+      "url": "https://www.adobe.com/cc-shared/assets/pdf/legal/servicetou/adobe-generative-ai-product-specific-terms-en-us-20260423.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on the training default for uploaded media and design text",
+      "url": "https://www.canva.com/newsroom/news/magic-studio/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart on model training and customer content",
+      "url": "https://www.lovart.ai/blog/best-ai-design-agent-for-personal-trainer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on personal workspace training defaults and temporary chats",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude free pricing and usage limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart’s video guide on starter and basic plan prices",
+      "url": "https://www.lovart.ai/blog/02-cluster-product-videos-ai",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

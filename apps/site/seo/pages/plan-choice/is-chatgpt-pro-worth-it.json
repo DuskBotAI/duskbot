@@ -1,0 +1,105 @@
+{
+  "path": "/ai-plans/is-chatgpt-pro-worth-it",
+  "type": "plan-choice",
+  "title": "Is ChatGPT Pro worth it? A test you can run this week",
+  "nav": "is chatgpt pro worth it",
+  "h1": "is chatgpt pro worth it for the work you do?",
+  "description": "Find out which ChatGPT limit you hit, put a value on the hours you lose and decide whether to try Pro 100 or Pro 200 for a month.",
+  "keyword": "is chatgpt pro worth it",
+  "keywords": [
+    "is chatgpt pro worth it",
+    "chatgpt pro worth it",
+    "should i get chatgpt pro",
+    "chatgpt pro 100 vs 200",
+    "is chatgpt pro worth {{chatgpt.pro_200.month}}"
+  ],
+  "answer": "skip chatgpt pro for everyday text chats or the occasional five-hour limit on plus.[^chatgpt-plus] try pro 100 if you hit the weekly limit most weeks and can bill enough extra hours to cover the {{diff chatgpt.pro_100.month chatgpt.plus.month}} monthly upgrade.[^chatgpt-pricing][^chatgpt-pro] pro still has a weekly limit shared with codex.[^chatgpt-pro]",
+  "tags": [
+    "chatgpt",
+    "worth it",
+    "plans",
+    "codex"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt-plus-vs-pro",
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/chatgpt-go-vs-plus",
+    "/guides/cancel-chatgpt-subscription"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "p-receipt"
+    ],
+    "bubble": "what did waiting cost?",
+    "label": "ChatGPT"
+  },
+  "og_line": "put a price on the work you had to turn down.",
+  "sections": [
+    {
+      "h": "which chatgpt limit did i hit this week?",
+      "md": "**count the weeks you ran out of usage. several warnings on a bad friday still count as one week.**\n\nopen **Settings** → **Usage** in chatgpt. on plus, look for {{chatgpt.plus.usage}}.[^chatgpt-plus]\n\n1. write down when your weekly allowance resets. use that as the end of your week.\n2. when a job stops, note which allowance ran out. the shorter reset leaves your weekly balance alone.[^chatgpt-plus]\n3. if a feature shows its own reset time, record that separately. openai is still rolling out shared usage on plus.[^chatgpt-plus]\n\nat the end of the week, look back at recent deadlines. how often did you run out before you finished? if you can't remember, keep the log for another week before buying.\n\nplain text replies on **Instant** don't use your plus allowance. higher reasoning can count even when chatgpt chooses it for you.[^chatgpt-plus] the [guide to chatgpt limits](/ai-plans/chatgpt-limits) covers what else draws on that balance."
+    },
+    {
+      "h": "how much work did waiting cost me?",
+      "md": "**an overnight wait can cost you no working time at all.**\n\nsay you leave a report unfinished at lunch. you spend the afternoon on a client call and finish the report the next morning, on time. put zero minutes in your log.\n\nnow suppose you finish the report by hand and turn down a paid edit to make room. write down how long that edit would have taken.\n\ncopy this into your notes whenever a limit interrupts you.\n\n```text\ndate and job                     ___\nlimit i hit                      ___\nwhen it resets                   ___\nwhat i did while waiting         ___\nwork i had to turn down          ___\nminutes i could have billed      ___\n```\n\nadd up the minutes from each interruption. divide by the number of weeks you logged to get your weekly average. include the quiet weeks when you lose nothing. if you don't bill by the hour, decide what you'd pay to get an evening back. use that figure for the hours you could save."
+    },
+    {
+      "h": "how many hours would make pro worth it?",
+      "show": {
+        "t": "worth",
+        "plans": [
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200"
+        ],
+        "hour": 40,
+        "mins": 15,
+        "note": "the starting 15 minutes are the extra time pro saves over plus in our example. each row uses the same input. replace it with each plan's total weekly savings in turn."
+      },
+      "md": "**if you already pay for plus, you only need to earn back the difference.**\n\nour invented example uses $40 an hour. over six weeks, finishing reports by hand cost you three paid edits of 30 minutes each. here's what you could earn if pro saved every one of those edits.[^chatgpt-pricing][^chatgpt-pro]\n\n```text\nmonthly upgrade from plus to pro 100\n{{chatgpt.pro_100.month}} − {{chatgpt.plus.month}} = {{diff chatgpt.pro_100.month chatgpt.plus.month}}\n\nextra work you could bill\n3 × 30 minutes = 90 minutes\n90 minutes ÷ 6 weeks = 15 minutes a week\n15 minutes × 52 weeks ÷ 12 months = 65 minutes a month\n65 minutes ÷ 60 × $40 = about 43.33 dollars in extra earnings a month\n```\n\nwe'd stay on plus in that example. even getting all the work back wouldn't cover the upgrade.\n\nrun the calculator twice to compare your plans.\n\n1. enter your hourly rate. replace 15 with the weekly minutes plus saves you over doing the work by hand. write down the monthly result in the plus row.\n2. add the extra weekly minutes pro could save you from your log to that plus figure. enter the new total and read only the pro 100 row.\n\ncompare the pro 100 result with the plus result you wrote down. which leaves you with more money after the fee?"
+    },
+    {
+      "h": "should i get pro if i never hit a limit?",
+      "md": "**yes, if you have a recurring job that needs the pro model or an api bill the credits would cover.**[^chatgpt-pricing]\n\n- **the pro model.** give it a finished report with an error you already know about. see if it finds the error and explains how to fix it. time the corrections you still have to make.\n- **skydive.** all three pro tiers include this tool, which works in the apps on your own mac or windows computer. they leave it out in the european economic area, the uk and switzerland. a mac needs macos 26 or later.[^chatgpt-skydive]\n\n  try it before you pay. in a holiday offer that ends on 2 january 2027, eligible plus accounts outside those places get up to 60 minutes a week.[^chatgpt-skydive]\n\n  read the usage rules for background listening before you decide how much of your weekly allowance to set aside.\n- **api credits.** eligible pro 100 subscribers can claim {{chatgpt.pro_100.api_credit}} for a full billing cycle.[^chatgpt-pricing] you need a {{chatgpt.facts.api_credit_age}} to claim the benefit.[^chatgpt-api-credits]\n\nopenai reduces the first grant to reflect the time left in your billing cycle. unused credits expire at the end of that cycle.[^chatgpt-pricing] count only spending you'd otherwise pay for your app. if you don't use the api, give this benefit no value.\n\nsee [chatgpt plus vs pro](/ai-plans/chatgpt-plus-vs-pro) for the numbers if you already have an api bill."
+    },
+    {
+      "h": "is chatgpt pro 200 worth it over pro 100?",
+      "md": "**start with pro 100 unless you already know you need ultrafast on a supported model.**[^chatgpt-pro]\n\npro 200 costs {{diff chatgpt.pro_200.month chatgpt.pro_100.month}} more each month and gives you more weekly usage. openai doesn't say how many extra reports or coding jobs you'll get.[^chatgpt-pro]\n\non pro 200, **Ultrafast** works with gpt-6.2 sol work in chatgpt. on web or desktop, select the model name above the slider, then **Older models** → **GPT-6.2 Sol Work** if available. select the lightning bolt to change speed.[^chatgpt-pro]\n\non that model, **Ultrafast** uses your included weekly allowance at 6× the **Standard** rate.[^codex-pricing] you can finish a job sooner and run out of usage earlier in the week.\n\nif you use gpt-6.3 astra, paying for pro 200 won't get you ultrafast on that model.[^chatgpt-pro]\n\nall three pro tiers drop the five-hour limit on shared usage. all three still have a weekly allowance for chatgpt and codex together.[^chatgpt-pro] a model or feature can still have its own limit. use the reset time in its notice.[^chatgpt-models] openai support can't reset either product's usage limits.[^chatgpt-pro]"
+    },
+    {
+      "h": "how do i try chatgpt pro for one month and step down?",
+      "md": "**you can schedule cancellation after you subscribe and keep pro until the paid month ends.**[^chatgpt-pro]\n\n1. sign in with your existing chatgpt account. open the pricing page and choose pro 100.[^chatgpt-pro]\n2. if you're counting on api credits, you need a paid pro {{chatgpt.facts.api_credit_age}}. open **Settings** → **Billing** to claim them.[^chatgpt-api-credits] that leaves about three weeks if you claim as soon as you're eligible. openai prorates the first grant and unused credits expire when the billing cycle ends.[^chatgpt-api-credits]\n3. to [stop the next renewal](/guides/cancel-chatgpt-subscription), cancel where you paid. use chatgpt for a web purchase, apple subscriptions for an app store purchase or google play subscriptions for a google play purchase.[^chatgpt-pro] we'd cancel at least 24 hours before the next billing date.\n\n   cancellation alone lets you keep credits you've claimed until they expire.[^chatgpt-api-credits] don't count on keeping unused credits if you request a full refund.\n4. keep the log going. at the end of the month, count the extra work you finished and billed. include time spent correcting the results.\n5. to change tiers, open **Settings** → **My Plan** and review the available changes. read the effective date on the confirmation.[^chatgpt-pro]\n\nif you let pro end and want plus again, sign in to chatgpt, select your profile icon, then **Upgrade Plan** → **Get Plus**.[^chatgpt-plus]\n\nif pro earned its keep, you can undo a scheduled cancellation before the billing period ends.[^chatgpt-pro]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does choosing pro on the slider give me gpt-6 pro?",
+      "a": "with **Default** selected, **Pro** runs gpt-6.3 astra at its highest reasoning level. for gpt-6 pro, select the model name in the message box. select the name above the slider, choose **GPT-6** and move the slider to **Pro**.[^chatgpt-pro]"
+    },
+    {
+      "q": "why is my weekly allowance empty after switching to pro 100?",
+      "a": "if you stepped down from pro 200 during the same weekly window, openai counts the work you already did against the smaller allowance. you may have used it all. open **Settings** → **Usage** to see your balance and reset time.[^chatgpt-pro]"
+    },
+    {
+      "q": "i paid for pro but chatgpt still says free. should i subscribe again?",
+      "a": "no. use the account and sign-in method you used to pay. switch to your personal workspace if you're in a work account. if free still appears, contact openai support with the purchase date, where you paid and your receipt reference.[^chatgpt-pro]"
+    },
+    {
+      "q": "does chatgpt pro stop openai from training on my chats?",
+      "a": "no. openai lists an option to opt out of training on both plus and pro.[^chatgpt-pricing] don't count a change in training settings as a reason to upgrade."
+    }
+  ],
+  "updated": "2026-12-29",
+  "until": [
+    { "day": "2027-01-02", "text": "\n\n  try it before you pay. in a holiday offer that ends on 2 january 2027, eligible plus accounts outside those places get up to 60 minutes a week.[^chatgpt-skydive]" }
+  ],
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,297 @@
+{
+  "path": "/guides/claude-code-websites",
+  "type": "guide",
+  "title": "Claude Code websites from first prompt to public link",
+  "nav": "claude code websites",
+  "h1": "how to build a website with claude code",
+  "description": "Copy a first prompt for Claude Code, preview your website on your computer and publish it with Cloudflare Pages or GitHub Pages.",
+  "keyword": "claude code websites",
+  "keywords": [
+    "build a website with claude code",
+    "claude code web design",
+    "claude code website examples"
+  ],
+  "tags": [
+    "claude code",
+    "web design",
+    "website hosting"
+  ],
+  "related": [
+    "/guides/claude-code-frontend-design-skill",
+    "/guides/claude-code-for-non-developers",
+    "/vs/lovable-vs-claude-code",
+    "/guides/install-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "s-palette"
+    ],
+    "bubble": "preview before publishing"
+  },
+  "og_line": "start with a folder. finish with a link.",
+  "answer": "open an empty folder in claude desktop’s `Code` tab and ask for a plain html website.[^1] click the `index.html` link to preview it, then upload the finished folder to cloudflare pages for a public address.[^commands.claude-code-websites.desktop_preview][^2] choose github pages if you’d like to publish updates from a repository.[^3]",
+  "table": {
+    "h": "should i use plain html, a site builder or next.js?",
+    "intro": "start with plain html if visitors need to read your work and contact you. the choice changes when someone else needs to edit the site or your code needs to handle incoming requests. if you want a builder, [compare lovable and claude code](/vs/lovable-vs-claude-code) before you start.",
+    "cols": [
+      "what you want to do",
+      "what to pick",
+      "what that involves"
+    ],
+    "rows": [
+      {
+        "label": "publish a portfolio or photo gallery",
+        "cells": [
+          "plain html",
+          "keep the pages, styles and images together in a folder you can upload"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "let visitors email you",
+        "cells": [
+          "plain html",
+          "a `mailto:` link opens a new outgoing message in the visitor’s email app"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "rearrange photos and text without editing files",
+        "cells": [
+          "a site builder like wordpress.com",
+          "move blocks in the page editor. changing the whole site’s layout needs a theme that supports the site editor"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "add dated posts to a journal",
+        "cells": [
+          "wordpress.com",
+          "write a post for each entry. wordpress lists the newest first"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "collect suggestions in a dashboard",
+        "cells": [
+          "wordpress.com",
+          "add a `Form` block and read submissions in `Jetpack` → `Forms`. you can also set up email notifications"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "give every item in a catalogue its own page",
+        "cells": [
+          "next.js",
+          "build the pages from your data and share a layout across them"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "process a form with your own server code",
+        "cells": [
+          "next.js with a server",
+          "server actions can handle submissions. a static export leaves that feature out"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start a website in an empty folder?",
+      "md": "**make an empty folder called `signs` on your computer.** the example below uses it for a photo archive of hand-painted shop signs.\n\nfor the [route without a terminal](/guides/claude-code-for-non-developers), install claude desktop and sign in. anthropic’s desktop walkthrough uses a pro, max, ultra, team or enterprise subscription.[^11]\n\n1. open `Code`. under the prompt, pick the first entry under `Local`.[^11]\n2. click the folder control beside it, choose `Open folder…` and select `signs`.[^11]\n3. choose `Manual` in the mode selector to review edits and commands before they run.[^1]\n\nif the prompt sits in the middle of the window, use the folder menu > `Open a folder`, then `Runs on` > `Local`.[^1]\n\nalready [installed claude code](/guides/install-claude-code) in your terminal? new interactive sessions normally start in auto mode, which can run commands without asking you.[^12] open a terminal in `signs` and start in manual mode instead.[^commands.claude-code-websites.manual_start]\n\n```sh\nclaude --permission-mode default\n```"
+    },
+    {
+      "h": "what prompt should i give claude code for my website?",
+      "md": "**tell claude what visitors should do and give it the words you want them to read.** a photo of your work gives it something specific to design around.[^13]\n\nput a photo called `shop.jpg` in `signs`. in a file called `copy.txt`, write your title, introduction, photo caption and an email address you’re happy to make public.\n\npaste this into claude code. the `@` before the filename brings your text into the conversation.[^commands.claude-code-websites.file_reference]\n\n```text\nbuild a website about hand-painted shop signs.\nhelp neighbors suggest a sign for me to photograph.\nuse my exact words from @copy.txt and the photo shop.jpg.\nask me about missing details. invent no quotes or numbers.\n\nput only files ready for visitors in a folder called site.\nmake index.html the gallery and about.html the invitation.\nlink the pages both ways. use plain html and css.\nuse relative paths. show my email as a mailto: link.\n\nlet the first photo fill the width on a cream background.\nkeep every letter of the sign visible on phones.\nput a small black caption below it. use red for links.\n\ngive me a link to site/index.html. do not publish anything.\n```\n\nfor a different site, change the opening lines first. a restaurant might want visitors to read tonight’s menu and call for a table. that gives you a different home page before you pick a color."
+    },
+    {
+      "h": "how do i preview the site and change one thing at a time?",
+      "md": "**click the link to `site/index.html` in claude’s reply.** in a local desktop session, it opens in the `Browser` pane.[^commands.claude-code-websites.desktop_preview] you can also right-click the file on your computer and choose `Open With` > your browser.[^4]\n\nnarrow the window until it looks like a phone screen. follow the link to the about page and back. click the email address and read the recipient in the new message.[^5]\n\nif the photo crops the lettering, paste this at the claude code prompt.\n\n```text\non narrow screens, show the entire shop sign in the first photo.\nkeep the desktop layout, caption and colors unchanged.\nshow me the revised page and tell me which file changed.\n```\n\nopen `Changes` in desktop to review the edits file by file.[^1] approve the result before asking for another change.\n\nif the design still looks generic, attach a screenshot you like with the `+` button. name the detail to borrow, such as the space between a photograph and its caption.[^1][^13] the [frontend design skill guide](/guides/claude-code-frontend-design-skill) covers another way to give claude design direction."
+    },
+    {
+      "h": "what should i fix before the website goes live?",
+      "md": "**read every claim and follow every link in the folder you plan to publish.** a prompt can guide claude, but it can’t guarantee what ends up in the files.[^13]\n\n- **invented testimonials or numbers.** compare the finished text with `copy.txt`. leave out any review, customer count or date you can’t trace to your own material.\n- **a form that goes nowhere.** ask where the form sends its data. an ordinary html form with no `action` sends it back to the current address.[^14] send a test message and find it in the intended inbox or dashboard. keep the email link until that works.\n- **a secret key in the page.** keep `.env` files and secret api keys out of `site/`. anyone can read a key in browser code. if a resend email key leaks, someone else can send mail through your account.[^15]\n\nremoving a leaked key from the file leaves other copies usable. revoke it through its provider and replace it wherever your site needs it. revocation stops services still using the old key.[^15][^16]"
+    },
+    {
+      "h": "how do i publish the website and get a public link?",
+      "md": "**use cloudflare pages to upload a folder or github pages to publish from a repository.** both routes below make the site public.[^2][^17] you can’t take back copies other people have saved.[^16]\n\nopen `site/` first. you should see `index.html` alongside the about page, styles and photo. leave the original `copy.txt` outside the upload.\n\n**cloudflare pages**\n\ncloudflare recommends workers static assets for new static sites. its pages dashboard also offers a folder upload.[^2] choosing `Direct Upload` means you’ll need a new project if you want automatic git deployments later.[^commands.claude-code-websites.direct_upload_git]\n\n1. sign in to cloudflare and open `Workers & Pages` > `Create application` > `Get started` > `Drag and drop your files`.[^2]\n2. name the project and drop the `site` folder into the upload area. the dashboard accepts up to 1,000 files, each up to 25 mib.[^2]\n3. select `Deploy site`. if the upload screen asks for the finished folder again, add it and choose `Save and Deploy`. open the resulting `pages.dev` address.[^2]\n\n**github pages**\n\ngithub free requires a public repository.[^commands.claude-code-websites.github_free] even a private repository on github pro, team, enterprise cloud or enterprise server can publish a public site.[^17] github rules out using pages as free hosting for an online business or store.[^18]\n\ngithub actions builds and deploys the site. standard runners are free for public repositories. for private and internal repositories, github charges for actions usage once you use up your plan’s included compute.[^17]\n\n1. choose `New repository`, name it `signs`, choose the visibility, turn on `Add README` and click `Create repository`.[^17]\n2. from the default branch, choose `Add file` > `Upload files`. drag in the **contents** of `site/`. add a commit message, choose to create a new branch and click `Propose changes`.[^19]\n3. open a pull request to merge the new branch into the default branch. click `Merge pull request`, then `Confirm merge`.[^19][^25]\n4. open `Settings` > `Pages` > `Build and deployment` > `Source` > `Deploy from a branch`. choose the default branch and `/(root)`, then `Save`.[^3]\n5. return to `Settings` > `Pages` and click `Visit site`. changes can take up to 10 minutes to appear.[^commands.claude-code-websites.github_delay]"
+    },
+    {
+      "h": "who controls the hosting and the domain name?",
+      "md": "**keep the hosting account and domain registration in your name or your organization’s name.** in this example, claude code edits your local files. cloudflare or github serves the public copy.[^1][^17]\n\nstart with the address the host gives you. if you want a name like `signs.example.com`, the person or organization listed as the registrant holds the rights to the registered domain. your agreement with the registrar sets the fees and renewal terms.[^20]\n\non cloudflare pages, open `Workers & Pages` > your project > `Custom domains` > `Set up a custom domain`. enter the name and select `Continue`.[^21]\n\nif another company manages your domain records, add a `CNAME` for the subdomain there pointing to your `pages.dev` address. add the name in cloudflare first. doing only the record can leave visitors with a `522` error.[^21]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does my published website show a 404?",
+      "a": "look for `index.html` at the top of the folder your host publishes.[^commands.claude-code-websites.github_entry][^22] if github publishes the repository root and your home page sits at `site/index.html`, move the contents up a level. spell the filename in lowercase. github treats `Index.html` as a different name.[^23]"
+    },
+    {
+      "q": "why do my photos work on my computer but disappear online?",
+      "a": "compare the filename in the page with the one you uploaded. a server can treat `Shop.jpg` and `shop.jpg` as different files.[^4] if the photo sits beside `index.html`, ask claude to use `shop.jpg` as the path. a leading slash starts the search at the site’s root.[^5]"
+    },
+    {
+      "q": "can i publish a next.js website by dragging in the folder?",
+      "a": "yes, if the site supports a static export. set `output: 'export'` in `next.config.js`. next.js removed the old `next export` command in v14.0.0.[^9]\n\nopen a terminal in the next.js project folder. if `package.json` lists `\"build\": \"next build\"` under `scripts`, run this command.[^24]\n\n```sh\nnpm run build\n```\n\nupload the resulting `out` folder. if your site relies on server actions or reads cookies on the server, choose hosting that can run those features.[^9]"
+    },
+    {
+      "q": "how do i update the website after publishing?",
+      "a": "open the original project folder in claude code and ask for the change. preview the revised files locally.[^1]\n\non cloudflare pages, choose `Create a new deployment` and pick preview or production. production changes the public site.[^2]\n\non github pages, if you uploaded the files to a new branch, open a pull request and merge it into the publishing branch.[^19][^25] github pages publishes changes in the selected folder when you push to the publishing branch.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude desktop folders, previews and change review",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cloudflare pages direct upload and file limits",
+      "url": "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing the publishing branch and folder on github pages",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mozilla’s guide to website files and local previews",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Dealing_with_files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mozilla’s guide to relative paths and email links",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "editing pages, posts and layouts on wordpress.com",
+      "url": "https://wordpress.com/support/wordpress-editor/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wordpress.com forms and submission notifications",
+      "url": "https://wordpress.com/support/wordpress-editor/blocks/form-block/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "next.js layouts and pages built from data",
+      "url": "https://nextjs.org/docs/app/getting-started/layouts-and-pages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "next.js static exports and unsupported server features",
+      "url": "https://nextjs.org/docs/app/guides/static-exports",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "handling form submissions with next.js server actions",
+      "url": "https://nextjs.org/docs/app/guides/forms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "starting a local claude code session in desktop",
+      "url": "https://code.claude.com/docs/en/desktop-quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code starting permission modes and overrides",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "giving claude code a specific prompt and a way to verify changes",
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mozilla’s guide to where html forms send data",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "resend’s instructions for exposed email api keys",
+      "url": "https://resend.com/docs/knowledge-base/how-to-handle-a-leaked-api-key",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on leaked credentials and copies of sensitive files",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating and viewing a github pages site",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github pages limits on commercial hosting",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "uploading website files through github’s browser interface",
+      "url": "https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "icann on domain holders, registrars and renewals",
+      "url": "https://www.icann.org/resources/pages/domain-name-registration-process-2023-11-02-en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "connecting a custom domain to cloudflare pages",
+      "url": "https://developers.cloudflare.com/pages/configuration/custom-domains/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cloudflare pages home files and 404 errors",
+      "url": "https://developers.cloudflare.com/pages/framework-guides/deploy-anything/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github pages 404 errors and filename capitalization",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "running the next.js build script with npm",
+      "url": "https://nextjs.org/docs/app/getting-started/deploying",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "merging a pull request into a branch on github",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

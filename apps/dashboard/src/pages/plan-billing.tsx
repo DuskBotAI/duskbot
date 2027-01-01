@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download } from "@/icons";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { LicenseId, PlanCatalog } from "../data/contracts";
 import { bundleOf, desktopOf, licenseMonthly, licenseOf } from "../data/pricing";
 import { useCart } from "../data/quote";
@@ -42,7 +43,7 @@ function useRestart(catalog: PlanCatalog) {
     setBusy(true); setError(null);
     track({ name: "plan_chosen", props: { plan: ended.bundle ?? "custom", period: ended.selection.interval } });
     checkout({ source: "dash_billing", kind: "plan", selection: ended.selection, bundle: ended.bundle })
-      .then((ok) => { if (ok) { toast(checkoutDone(catalog, ended.selection.desktop)); navigate("/cloud"); } else setError("checkout didn't open. try again."); })
+      .then((ok) => { if (ok) { toast(checkoutDone(catalog, ended.selection.desktop)); navigate("/cloud"); } else setError(checkoutProblem()); })
       .finally(() => setBusy(false));
   };
   return { ended, busy, error, go };
@@ -93,7 +94,7 @@ function Billing({ catalog }: { catalog: PlanCatalog }) {
       <dl className="">
         <Row k="plan" action={restart.ended ? <button type="button" className={quiet} disabled={restart.busy} onClick={restart.go}>{restart.busy ? "opening checkout" : "restart plan"}</button> : undefined}>
           {restart.ended && <span className="num block truncate max-sm:whitespace-normal">{planName(catalog, restart.ended.bundle)}<span className="text-ink-3"> ended {longDate(restart.ended.endedAt)}</span></span>}
-          {restart.error && <span role="alert" className="block text-13 text-bad">{restart.error}</span>}
+          {restart.error && <span role={problemLook(restart.error).role} className={`block text-13 ${problemLook(restart.error).tone}`}>{restart.error}</span>}
           {!restart.ended && <span className="block truncate max-sm:whitespace-normal">{plan}{desk && sel ? <span className="text-ink-3">, {clouds?.[0]?.name ?? desk.name} in {regionName(catalog, sel.region)}</span> : <span className="text-ink-3">, your bots run on your mac</span>}</span>}
           {sub && <span className="num block truncate text-13 text-ink-3 max-sm:whitespace-normal">{cart ? `${cartText(cart, sub.selection.interval)}${renews ? " · " : ""}` : ""}{renews}{applied && !sub.cancelAt ? ` · ${applied.percent}% off for ${applied.cycles} months` : ""}</span>}
         </Row>

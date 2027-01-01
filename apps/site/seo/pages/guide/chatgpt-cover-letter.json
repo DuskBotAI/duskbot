@@ -1,0 +1,117 @@
+{
+  "path": "/guides/chatgpt-cover-letter",
+  "type": "guide",
+  "title": "ChatGPT cover letter prompt and a half-page example",
+  "nav": "chatgpt cover letter",
+  "h1": "how do i write a cover letter with chatgpt that sounds like me?",
+  "description": "Get ChatGPT to ask three questions before it writes. Copy two prompts, see a half-page cover letter and learn what employers can tell from the text.",
+  "keyword": "chatgpt cover letter",
+  "keywords": [
+    "chatgpt cover letter",
+    "chatgpt cover letter prompt",
+    "how to write a cover letter with chatgpt",
+    "can employers tell if you use chatgpt for a cover letter"
+  ],
+  "answer": "**paste the job posting into chatgpt[^1] and ask it to interview you before drafting a half-page cover letter.** in your own words, give it a reason you chose this employer, one story with a result and one honest gap. if another employer’s name fits just as well, rewrite the opening.",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "cover-letter",
+    "job-applications",
+    "writing",
+    "prompts"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-resume-prompts",
+    "/guides/chatgpt-grammar-check",
+    "/guides/chatgpt-watermark",
+    "/guides/chatgpt-email",
+    "/use-cases/job-applications"
+  ],
+  "art": {
+    "props": [
+      "p-briefcase",
+      "s-notebook"
+    ],
+    "bubble": "why this job?"
+  },
+  "og_line": "one good story fits on half a page.",
+  "sections": [
+    {
+      "h": "what chatgpt cover letter prompt should i use?",
+      "md": "**use a prompt that makes chatgpt wait for your answers.** include the employer, job title and duties from the posting.[^1] keep any instructions about what the letter should cover.\n\nif the employer asks you to write without ai help, write it yourself.\n\n```\ninterview me before you write my cover letter.\n\nin your first reply, ask me these three questions and nothing else. then stop and wait.\n\n1. what caught your eye about this employer? why does that matter to you personally?\n\n2. tell me about one time you did something this job calls for. what was the problem, what did you do yourself and what changed?\n\n3. which part of the job would be new to you? what’s the closest thing you’ve done?\n\nwait until i’ve answered all three. if a detail is missing, ask for it instead of guessing.\n\nthen write a cover letter that fits on half a page. use three or four short paragraphs and normal capitalization. keep the words i use when i tell the story.\n\nopen with why i chose this employer. tell the story and give the result. close with something i’d be glad to discuss in an interview.\n\nuse the gap to keep my claims honest. mention it only if it matters to the job or the employer asks about it.\n\ndon’t invent experience, figures or praise for the company. follow the application instructions below.\n\njob posting:\n[paste the posting here]\n```\n\nsave the full work history for your resume. the [chatgpt resume prompts](/guides/chatgpt-resume-prompts) cover how to turn that history into short entries for each job."
+    },
+    {
+      "h": "what should i tell chatgpt about myself?",
+      "md": "**give it the details you’d tell a friend who asked why you wanted the job.** rough notes are fine.\n\nhere’s our invented example. pine ferry library wants a gear desk assistant to handle camping equipment returns. experience scheduling volunteers is a bonus.\n\n| question | too vague | useful notes |\n| --- | --- | --- |\n| why this employer? | i love the outdoors. | i borrowed everything but my socks for my first camping trip. at pine ferry, a family can borrow a whole camping kit with a library card. |\n| what did you change? | i improved customer service. | a dad called our campus gear desk from a campsite. we’d forgotten his tent poles. i made photo cards showing what belonged in each bag. volunteers caught four incomplete kits the next month. |\n| what’s the gap? | i’m a quick learner. | i trained volunteers to use the cards. i’ve never put together their shift schedule. |\n\nthe last answer does useful work even if it stays out of the letter. training volunteers gives you a story to tell. claiming you managed their schedules gives you a question you can’t answer."
+    },
+    {
+      "h": "what does a good half-page cover letter look like?",
+      "md": "**open with the reason you remember this particular job posting.** here’s how we’d rewrite the opening in our invented example.\n\n**before**\n\n“i am writing to express my interest in the gear desk assistant position at pine ferry library. my proven track record in customer service makes me an ideal candidate for this role.”\n\n**after**\n\n“i borrowed everything but my socks for my first camping trip. that’s why i want to work at pine ferry’s gear desk, where a library card gets a family a whole camping kit.”\n\n**the rest of our letter**\n\n“at the campus gear desk, i once took a call from a dad who’d reached his campsite without tent poles. we’d left them out of his bag.\n\ni made a photo card for each kit and showed our volunteers how to match the returned gear to the picture. the next month, they caught four incomplete kits before they went back on the shelf.\n\ni’d be glad to walk you through how we handled returns and hear how your team does it. thank you for considering me.”\n\nthe first opening spends one sentence saying the applicant wants the job and another on claims anyone could make. the second gives you something to ask them about."
+    },
+    {
+      "h": "how do i make a chatgpt cover letter sound less like ai?",
+      "md": "**cut the praise and keep the parts you can picture.** these are our nine picks for phrases to cut. none proves who wrote a letter.\n\nsend this in the same chat as your draft.\n\n```\nrewrite my letter using my original answers as your guide to how i speak.\n\ncut these phrases and close variations:\n- i am writing to express my interest\n- i am thrilled to apply\n- a proven track record\n- a unique blend of skills\n- aligns perfectly with\n- your esteemed organization\n- an ideal candidate\n- hit the ground running\n- make a meaningful impact\n\nif a sentence has nothing left to say, delete it. if my notes contain a concrete example, use that instead.\n\nkeep my strongest line in my own words. leave the result exactly as i gave it. don’t turn a team effort into something i did alone.\n\nreturn the revised letter. underneath, list any claims in the original draft you couldn’t trace to my answers or the job posting.\n```\n\nread the result aloud. when you find a sentence you’d never say, look away from the screen. explain that part of the story out loud and write down what you said."
+    },
+    {
+      "h": "what if the draft still runs over half a page?",
+      "md": "**cut the paragraph that repeats your resume first.** keep the detail that explains how you got the result.\n\n1. put the letter in its final layout with your greeting and signature. see how much room you have left.\n2. drop the second story, the list of skills and any sentence that repeats the job description.\n3. if the closing repeats why you want the job, end with a short thank you.\n\non the web, if your draft appears in a writing block, select the passage you want to shorten. choose **Ask for changes** in the toolbar, describe the cut and send it. use **Undo** if you lose a detail you wanted.[^2]\n\navailable controls depend on your device, plan, model and workspace. openai doesn’t list the plans for each action.[^2] if the button is missing, quote the passage in chat and ask for a shorter version.[^1]\n\nfor a final [grammar check](/guides/chatgpt-grammar-check), ask for corrections only. you’ve already settled the wording."
+    },
+    {
+      "h": "can employers tell if you use chatgpt for a cover letter?",
+      "md": "**an employer can suspect it. openai offers no reliable public text detector that can tell them you used chatgpt.**[^3][^4]\n\nan employer using a third-party tool like pangram could see your letter flagged as possibly ai-written based on word choice, even without a watermark.[^4]\n\non 2 december 2026, openai confirmed that eligible chatgpt text in the european union carries an invisible watermark. the rollout covers all plans in the eu. openai didn’t make it a global default.[^3]\n\nthe [chatgpt text watermark](/guides/chatgpt-watermark) is a pattern in word choices. it adds no hidden spaces or unusual punctuation.[^4]\n\nas of 29 december 2026, openai limits its text detector to approved research and similar organizations. it can miss a watermark or flag text that has none. even a match reveals neither your identity nor how much you wrote yourself.[^3][^4]\n\nfor us, the real giveaway is a letter that could go to any employer. cover the company name. can you still tell which job the opening answers? if you can’t, go back to your first interview answer."
+    }
+  ],
+  "faq": [
+    {
+      "q": "when should i skip the cover letter?",
+      "a": "skip it if the employer says not to send one. if it’s optional, send it when you can explain something your resume leaves out, such as why you’re changing careers or what drew you to this particular team."
+    },
+    {
+      "q": "what if i don’t have a result i can put a number on?",
+      "a": "describe what someone could do afterward that they couldn’t do before. in our camping example, a new volunteer could spot a missing tent pole without asking an experienced coworker. that’s a useful result even without a count."
+    },
+    {
+      "q": "can an employer tell more from a pdf than from plain text?",
+      "a": "yes, in some cases. pdfs exported from supported openai tools include content credentials. openai’s public verification tool can look for those signals in a supported pdf. a match suggests an openai tool processed the file. it can’t tell an employer how much of the letter you wrote.[^4]"
+    },
+    {
+      "q": "how do i keep my application details out of chatgpt training?",
+      "a": "on personal free, plus and pro workspaces, data sharing is on by default. signed in on the web, open your profile → **Settings** → **Data controls** and turn off **Improve the model for everyone** before starting. regular chats stay in your history.[^5] if you submit feedback on a reply, openai may use the whole conversation for training.[^5]\n\nyou can also use **Temporary Chat**. openai won’t use the chat for training while it stays temporary. if you save it, your usual training settings apply.[^5] on business and enterprise workspaces, openai doesn’t use your chats for training by default.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on writing and revising a cover letter with chatgpt",
+      "url": "https://chatgpt.com/use-cases/cover-letter",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on editing drafts in chatgpt writing blocks",
+      "url": "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the eu text watermark rollout and detection errors",
+      "url": "https://openai.com/index/eu-text-provenance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on text detector access, watermarks and pdf credentials",
+      "url": "https://help.openai.com/en/articles/8912793-provenance-signals-in-content-processed-by-openai-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt data controls and model training",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

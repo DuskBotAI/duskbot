@@ -26,7 +26,7 @@ export interface HearModelInfo {
 }
 
 export interface LocalVoiceDeps {
-  available(): Promise<boolean>;
+  unavailable(): string | null;
   status(): DownloadState;
   /** Starts the download if needed, then loads the models. */
   prepare(): Promise<void>;
@@ -76,13 +76,14 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
   return async ({ req, res, path, method, url, json, readBody }) => {
     if (!path.startsWith("/api/voice/local")) return PASS;
     if (method === "GET" && path === "/api/voice/local/hear") {
-      const available = await deps.available();
+      const available = !deps.unavailable();
       return json(res, 200, { available, models: deps.hearModels().map((entry) => (available ? entry : { ...entry, state: MISSING })) });
     }
     if (method === "POST" && path === "/api/voice/local/hear/prepare") {
       const body = await readBody(req);
       if (!isHearModel(body.model)) return json(res, 400, { error: "unknown hearing model" });
-      if (!(await deps.available())) return json(res, 409, { error: "The built-in voice can't run on this computer." });
+      const reason = deps.unavailable();
+      if (reason) return json(res, 409, { error: reason });
       const model = body.model;
       const waiting = prepareHear(model);
       waiting.catch(() => undefined);
@@ -108,16 +109,18 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
       return json(res, 200, { state: hearState(model) });
     }
     if (method === "GET" && path === "/api/voice/local") {
-      const available = await deps.available();
+      const reason = deps.unavailable();
       return json(res, 200, {
-        available,
-        model: available ? deps.status() : { phase: "missing", hear: false, speak: false },
+        available: !reason,
+        ...(reason ? { reason } : {}),
+        model: reason ? { phase: "missing", hear: false, speak: false } : deps.status(),
         voices: BUILT_IN_VOICES,
         defaultVoice: DEFAULT_VOICE,
       });
     }
     if (method === "POST" && path === "/api/voice/local/prepare") {
-      if (!(await deps.available())) return json(res, 409, { error: "The built-in voice can't run on this computer." });
+      const reason = deps.unavailable();
+      if (reason) return json(res, 409, { error: reason });
       const waiting = prepare();
       waiting.catch(() => undefined);
       const body = await readBody(req);
@@ -135,6 +138,8 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
       const text = redactSecretsInText(String(body.text ?? "")).trim();
       if (!text) return json(res, 400, { error: "text required" });
       if (text.length > LOCAL_SPEAK_MAX_CHARS) return json(res, 413, { error: `spoken lines are limited to ${LOCAL_SPEAK_MAX_CHARS} characters` });
+      const reason = deps.unavailable();
+      if (reason) return json(res, 409, { error: reason });
       const voice = isBuiltInVoice(body.voice) ? body.voice : DEFAULT_VOICE;
       const speed = typeof body.speed === "number" && Number.isFinite(body.speed) ? Math.min(1.4, Math.max(0.7, body.speed)) : 1;
       if (!deps.status().speak) return json(res, 409, { error: "The built-in voice is still getting ready.", model: deps.status() });
@@ -153,6 +158,11 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
       if (mime !== "audio/wav") {
         req.resume();
         return json(res, 400, { error: "content-type must be audio/wav" });
+      }
+      const reason = deps.unavailable();
+      if (reason) {
+        req.resume();
+        return json(res, 409, { error: reason });
       }
       // unnamed (a call's turn): the most accurate model on this computer hears it
       const model = url.searchParams.get("model") || (hearState("parakeet-v3").phase === "ready" ? "parakeet-v3" : DEFAULT_HEAR_MODEL);

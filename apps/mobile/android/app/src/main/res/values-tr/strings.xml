@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">Mesajlar</string>
+    <string name="notification_channel_messages_desc">Botlarınızdan doğrudan mesajlar, bahsetmeler ve özetler</string>
+    <string name="notification_channel_approvals">Yanıtınız gerekiyor</string>
+    <string name="notification_channel_approvals_desc">Sizi bekleyen onaylar, sorular, oturum açmalar ve kimlik bilgileri</string>
+    <string name="notification_channel_alerts">Rutinler ve uyarılar</string>
+    <string name="notification_channel_alerts_desc">Başarısız rutinler, hatalar, harcama uyarıları ve bildirimler</string>
+    <string name="notification_action_reply">Yanıtla</string>
+    <string name="notification_action_reply_hint">%1$s adlı bota mesaj</string>
+    <string name="notification_action_approve">Onayla</string>
+    <string name="notification_action_deny">Reddet</string>
+    <string name="notification_action_answer">Soruyu yanıtla</string>
+</resources>

@@ -1,0 +1,216 @@
+{
+  "path": "/guides/claude-code-permissions",
+  "type": "guide",
+  "title": "Claude Code permissions and how to stop repeat prompts",
+  "nav": "claude code permissions",
+  "h1": "how do i stop claude code asking for permission every time?",
+  "description": "Copy Claude Code permission rules for Bash, files, websites and MCP tools. Find out why a command you allowed still asks for approval.",
+  "keyword": "claude code permissions",
+  "keywords": [
+    "claude code allowed tools",
+    "claude code permission rules",
+    "claude code allow all commands",
+    "stop claude code asking for permission"
+  ],
+  "tags": [
+    "claude code",
+    "permissions",
+    "settings"
+  ],
+  "related": [
+    "/guides/claude-code-settings",
+    "/guides/claude-code-dangerously-skip-permissions",
+    "/guides/claude-code-sandbox",
+    "/guides/claude-code-rules"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-key",
+      "p-shield"
+    ],
+    "bubble": "ask before a push"
+  },
+  "og_line": "run the tests. ask before a push.",
+  "answer": "type `/permissions` inside claude code to choose which commands can run without your approval.[^commands.claude-code-permissions.dialog] for a test script you trust, put `Bash(npm test)` under **allow** and `Bash(git push *)` under **ask** to review matching pushes.[^1] claude code reads **deny** first, then **ask**, then **allow**. the first match wins.[^commands.claude-code-permissions.rule_order]",
+  "table": {
+    "h": "which claude code permission rule should i use?",
+    "intro": "put each rule in the list shown below, under `permissions` in your settings file.[^1] an empty `allow` list still leaves room for commands to run under your [permission mode](/guides/claude-code-modes).[^1] from v2.1.283, interactive terminal sessions default to auto when it’s available and to manual otherwise.[^commands.claude-code-permissions.terminal_default]\n\nread a script before you approve it. a script can delete files, and removing its permission won’t restore a file you have no other copy of.[^1][^3]",
+    "cols": [
+      "what you want",
+      "list",
+      "rule to copy",
+      "what it covers"
+    ],
+    "rows": [
+      {
+        "label": "run the usual tests",
+        "cells": [
+          "`allow`",
+          "`Bash(npm test)`",
+          "the exact command, without extra arguments"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "review pushes",
+        "cells": [
+          "`ask`",
+          "`Bash(git push *)`",
+          "commands starting with `git push`, with or without arguments"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "remove the bash tool",
+        "cells": [
+          "`deny`",
+          "`Bash`",
+          "claude no longer sees bash in its list of tools"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "review changes to one file",
+        "cells": [
+          "`ask`",
+          "`Edit(/package.json)`",
+          "built-in edits and writes to that file in the primary working directory, using project settings"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "block reads of environment files",
+        "cells": [
+          "`deny`",
+          "`Read(.env)`",
+          "files named `.env` at any depth under the directory the rule starts from"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "keep the editor out of build output",
+        "cells": [
+          "`deny`",
+          "`Edit(/dist/**)`",
+          "all built-in file editors under the project’s top-level `dist` folder, using project settings"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "block fetches from one website",
+        "cells": [
+          "`deny`",
+          "`WebFetch(domain:example.com)`",
+          "also adds the host to the sandbox’s list of denied domains"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "review one mcp tool",
+        "cells": [
+          "`ask`",
+          "`mcp__docs__search`",
+          "a tool named `search` on a server named `docs`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "block every tool on that server",
+        "cells": [
+          "`deny`",
+          "`mcp__docs__*`",
+          "every tool the `docs` server offers"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i approve one exact command?",
+      "md": "**leave the star off the rule if you want to approve only the command on screen.**[^commands.claude-code-permissions.exact_command]\n\non the **bash command** prompt, read what follows **yes, and don’t ask again for**. if it says `npm test *`, you’re also approving future runs with extra arguments. choose **yes** for this run if you trust it.[^1]\n\nthen type this at the claude code prompt. `/allowed-tools` opens the same dialog.[^2]\n\n```text\n/permissions\n```\n\n1. open **allow** and add `Bash(npm test)`.[^1]\n2. save the rule to `.claude/settings.local.json` for this repository.[^1]\n3. if you already approved `Bash(npm test *)`, remove that wider rule. adding the exact one leaves the wider one in place.[^1]\n\nfrom v2.1.234, you can change a rule while claude works. the change takes effect on the next tool call.[^commands.claude-code-permissions.live_changes]"
+    },
+    {
+      "h": "where do i save claude code permission rules?",
+      "md": "**start with `.claude/settings.local.json` for your own rules in one repository.** use `.claude/settings.json` for rules you want to share with the project. `~/.claude/settings.json` holds your rules across projects.[^1]\n\nhere’s a starter file for a project whose test script you trust to run without another prompt. if you already have a `permissions` section, add the entries to its existing lists.[^1]\n\n```json\n{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm test)\"\n    ],\n    \"ask\": [\n      \"Bash(git push *)\",\n      \"Edit(/package.json)\"\n    ],\n    \"deny\": [\n      \"Read(.env)\",\n      \"Read(.env.*)\",\n      \"Edit(.env)\",\n      \"Edit(.env.*)\"\n    ]\n  }\n}\n```\n\nthe second read rule covers names like `.env.local`. the edit rules cover the built-in file editors. a test script can still open those files itself.[^1]\n\nbefore you trust an unfamiliar project, read its `.claude/` folders and `.mcp.json` files. project hooks can run commands on your computer. claude code waits for you to trust the folder before it uses the project’s `allow` list. its `ask` and `deny` rules apply earlier.[^1]\n\nthe [claude code settings guide](/guides/claude-code-settings) covers where each file belongs."
+    },
+    {
+      "h": "why does claude code still ask after i allow a command?",
+      "md": "**open `/permissions` and look for a matching rule in every settings file the dialog lists.**[^commands.claude-code-permissions.dialog] a more specific rule doesn’t get priority.[^commands.claude-code-permissions.rule_order]\n\nsuppose you saved the starter file above. your user settings also contain `Bash(npm *)`. which list holds that rule decides what happens to `npm test`.[^1]\n\n- **deny** blocks the test. the local approval can’t make an exception.[^1]\n- **ask** brings the prompt back. if you meant to review installs, narrow your rule to `Bash(npm install *)`.[^1]\n- **allow** approves a much larger set of commands. remove it if the test is all you meant to approve.[^1]\n\nif your organization put the deny rule in managed settings, a command-line approval can’t override it either.[^1]\n\nif none of those rules explains the block, look for a `PreToolUse` hook. a hook that exits with code `2` can stop a command before claude code considers your allow rule.[^1]"
+    },
+    {
+      "h": "what does the star in a bash permission rule match?",
+      "md": "**a star matches any text, including spaces. put it after the part of the command you want to keep fixed.**[^1]\n\n- **a missing space widens the rule.** `Bash(ls *)` matches `ls` and `ls -la`. `Bash(ls*)` also matches `lsof`. the older spelling `Bash(ls:*)` means the same as `Bash(ls *)`.[^1]\n- **a star before the subcommand leaves the action open.** `Bash(git * main)` matches merges and pushes to `main`. if you meant to allow history lookups, use `Bash(git log *)`.[^1]\n- **the same action can look different.** the starter file’s push rule misses `git -C . push` because the words before `push` changed.[^1]\n- **a second command needs its own approval.** in `npm test && npm run build`, the test rule covers only the first part. ask claude to run the tests alone if you don’t need the build.[^commands.claude-code-permissions.compound_commands]\n- **a log file adds another decision.** in `npm test > test.log`, claude code also considers the destination against your edit rules. ask for the output in the terminal if you don’t need a file.[^1]\n\nwhen you save an approval for a combined command, claude code can save up to five separate rules. open `/permissions` to see which parts it kept.[^1]"
+    },
+    {
+      "h": "can a script still read a file i’ve blocked?",
+      "md": "**yes. a test script can open `.env` even when `Read(.env)` stops claude’s file reader.**[^commands.claude-code-permissions.read_limit]\n\nclaude code can catch a shell command that names the file directly. it can miss a search through the whole folder or a node script that opens the file itself. use the [claude code sandbox](/guides/claude-code-sandbox) to limit shell access through the operating system. turn off retries outside the sandbox.[^1]\n\nif the built-in file tools still reach a file, look at the rule itself.\n\n- **wrong tool.** use `Read(docs/**)` for searches and `Edit(docs/**)` for writes. claude code accepts `Grep(docs/**)` and `Write(docs/**)` as rules but won’t match those paths.[^1]\n- **wrong starting folder.** in project or local settings, `Read(/secrets/**)` starts at your primary working directory. in user settings, it points inside `~/.claude/secrets/`. use `//` for an absolute path or `~/` to start at home.[^1]\n\na read denial also blocks `Edit` and, from v2.1.228, `Write` on the same path. add an `Edit` denial to cover `NotebookEdit` too.[^1]"
+    },
+    {
+      "h": "how do i limit access to a website or an mcp tool?",
+      "md": "**name the domain in a web rule or the individual tool in an mcp rule.**[^1]\n\ndenying `WebFetch` removes the fetch tool. shell commands can still reach websites. denying `WebFetch(domain:*)` keeps the tool, refuses every fetch and blocks network hosts for sandboxed commands.[^1]\n\nfor an [mcp server](/guides/claude-code-mcp-servers), use the name that appears in its tools. a server called `my.server` becomes `my_server`, so its `search` tool would be `mcp__my_server__search`.[^1]\n\nan mcp allow rule with arguments in parentheses won’t match. use the tool name alone. if your organization sets a claude.ai connector tool to `ask` and that setting reaches claude code in your session, your own allow rule won’t silence the prompt.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i allow all bash commands in claude code?",
+      "a": "yes, but a shell command could delete the only copy of a file without asking. keep broad approvals to a disposable environment without internet access.[^3] putting `Bash` in `permissions.allow` covers the whole tool. `Bash(*)` means the same thing. matching ask and deny rules still take priority.[^1] there are [safer ways to cut permission prompts](/guides/claude-code-dangerously-skip-permissions)."
+    },
+    {
+      "q": "why did claude code forget my don’t ask again choice?",
+      "a": "for file edits, that approval lasts until the session ends.[^commands.claude-code-permissions.edit_approval] a permanent bash approval normally goes into `.claude/settings.local.json` at the git repository root. worktrees share the main checkout’s saved rule. windows and folders outside git can use a different location.[^1]"
+    },
+    {
+      "q": "can i put permission rules in `CLAUDE.md`?",
+      "a": "instructions in `CLAUDE.md` guide what claude tries to do. they can’t grant or revoke access.[^1] use `/permissions` to enforce a restriction. the [claude code rules guide](/guides/claude-code-rules) explains where project instructions fit."
+    },
+    {
+      "q": "how do i use `--allowedTools` for one run?",
+      "a": "pass the exact rule when you start claude code from your shell. use a repository you trust. a `-p` run skips the workspace trust dialog, and project hooks can still run.[^1] this example lets the test script run without your approval.[^commands.claude-code-permissions.one_run]\n\n```sh\nclaude -p \"run npm test and report any failures\" --allowedTools \"Bash(npm test)\"\n```\n\nif an allow rule in `.claude/settings.json` works interactively but fails in a script, look for `this workspace has not been trusted`. a `-p` run ignores that file’s allow rules in a folder you haven’t trusted.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code permission rules, matching and settings",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and aliases",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission modes and unattended runs",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

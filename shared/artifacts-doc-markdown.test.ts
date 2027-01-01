@@ -78,6 +78,12 @@ describe("markdown round trip", () => {
     expect(docToMarkdown(markdownToDoc("```\nplain\n```\n"))).toBe("```\nplain\n```\n");
   });
 
+  it("exports one blank line between a table and the following paragraph while preserving code spacing", () => {
+    const tableAndParagraph = "| a   | b   |\n| --- | --- |\n| 1   | 2   |\n\ntext\n\n";
+    const doc = markdownToDoc(tableAndParagraph + "~~~\none\n\n\ntwo");
+    expect(docToMarkdown(doc)).toBe(tableAndParagraph + "```\none\n\n\ntwo\n```\n");
+  });
+
   it("reads a soft line break as a space", () => {
     expect(docText(markdownToDoc("one\ntwo"))).toBe("one two");
   });

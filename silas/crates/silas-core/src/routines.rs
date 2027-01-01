@@ -744,7 +744,7 @@ mod natural {
         meridiem: bool,
     }
 
-    #[derive(Clone, Copy)]
+    #[derive(Clone, Copy, PartialEq)]
     enum Period {
         Morning,
         Afternoon,
@@ -785,6 +785,23 @@ mod natural {
         }
     }
 
+    /// A time of day as it was said.
+    struct Said {
+        time: ClockTime,
+        /// The period that sets this time; none when the words give the exact hour.
+        period: Option<Period>,
+        bare: Option<ClockTime>,
+        /// Only the period was named, so a time that follows takes this one's place.
+        usual: bool,
+        after_midnight: bool,
+    }
+
+    enum Step {
+        Days(BTreeSet<Day>),
+        /// A position in `Parts::times`.
+        Time(usize),
+    }
+
     #[derive(Default)]
     struct Parts {
         recurring: bool,
@@ -794,16 +811,112 @@ mod natural {
         monthly: bool,
         days: BTreeSet<Day>,
         plural_days: bool,
-        times: Vec<ClockTime>,
-        /// Positions in `times` said without am or pm.
-        bare_times: Vec<usize>,
-        soft_time: Option<ClockTime>,
+        times: Vec<Said>,
+        /// Days and times in the order they were said.
+        steps: Vec<Step>,
+        /// The period that the next times belong to.
         period: Option<Period>,
         window: Option<(ClockTime, ClockTime)>,
         month_day: Option<u8>,
         date: Option<NaiveDate>,
         relative: Option<u32>,
         next_day: bool,
+    }
+
+    impl Parts {
+        fn add_days(&mut self, days: &[Day]) {
+            self.days.extend(days);
+            self.steps.push(Step::Days(days.iter().copied().collect()));
+        }
+
+        fn add_time(&mut self, time: ClockTime, bare: bool) -> Result<(), ParseError> {
+            if self.times.last().is_some_and(|said| said.usual) {
+                self.times.pop();
+                if self.times.last().is_some_and(|said| said.usual) {
+                    return fail("Give a time for each part of the day, like “every morning at 8 and every evening at 6”.");
+                }
+            }
+            let placed = self.period.filter(|_| bare).map_or(time, |period| period.place(time));
+            self.steps.push(Step::Time(self.times.len()));
+            self.times.push(Said {
+                time: placed,
+                period: self.period,
+                bare: bare.then_some(time),
+                usual: false,
+                after_midnight: self.period == Some(Period::Night) && placed.hour < 6,
+            });
+            Ok(())
+        }
+
+        /// The period of the times that follow, or its usual time when none does.
+        fn open_period(&mut self, period: Period, usual: ClockTime) {
+            self.period = Some(period);
+            self.steps.push(Step::Time(self.times.len()));
+            self.times.push(Said { time: usual, period: Some(period), bare: None, usual: true, after_midnight: false });
+        }
+
+        /// Gives the period to the last time and to earlier ones that lead up to it, as in "at 7 and 8 in the evening".
+        fn close_period(&mut self, period: Period) {
+            let mut following: Option<ClockTime> = None;
+            for said in self.times.iter_mut().rev() {
+                let leads_up = following.is_none_or(|next| said.period.is_none() && said.bare.is_some_and(|time| time < next));
+                if !leads_up {
+                    break;
+                }
+                let spoken = said.bare.unwrap_or(said.time);
+                if said.bare.is_some() {
+                    said.time = period.place(spoken);
+                }
+                said.period = Some(period);
+                following = Some(spoken);
+            }
+        }
+
+        fn set_month_day(&mut self, day: u8) -> Result<(), ParseError> {
+            if self.month_day.replace(day).is_some_and(|earlier| earlier != day) {
+                return fail("Give one day of the month, and make a separate routine for each other day.");
+            }
+            Ok(())
+        }
+
+        /// Whether different days were given different times, which one schedule can't hold.
+        fn times_differ_by_day(&self) -> bool {
+            let mut days: Vec<BTreeSet<Day>> = Vec::new();
+            let mut times: Vec<BTreeSet<ClockTime>> = Vec::new();
+            let mut after_days = None;
+            for step in &self.steps {
+                match step {
+                    Step::Days(more) if after_days == Some(true) => days.last_mut().into_iter().for_each(|run| run.extend(more)),
+                    Step::Days(more) => days.push(more.clone()),
+                    Step::Time(at) => {
+                        let time = self.times.get(*at).map(|said| said.time);
+                        if after_days != Some(false) {
+                            times.push(BTreeSet::new());
+                        }
+                        times.last_mut().into_iter().for_each(|run| run.extend(time));
+                    }
+                }
+                after_days = Some(matches!(step, Step::Days(_)));
+            }
+            days.windows(2).any(|pair| pair[0] != pair[1]) && times.windows(2).any(|pair| pair[0] != pair[1])
+        }
+
+        /// Moves days on to the next one when the night that was named goes on after midnight.
+        fn finish_nights(&mut self) -> Result<(), ParseError> {
+            if self.days.is_empty() || !self.times.iter().any(|said| said.after_midnight) {
+                return Ok(());
+            }
+            if !self.times.iter().all(|said| said.after_midnight) {
+                return fail("A time after midnight is on the next day. Make a separate routine for it.");
+            }
+            self.days = self.days.iter().map(|day| Day::ALL[(*day as usize + 1) % 7]).collect();
+            Ok(())
+        }
+    }
+
+    /// Whether "and" joins the words at `index` to what came before, as in "at 8 and every evening".
+    fn joined(tokens: &[String], index: usize) -> bool {
+        tokens[..index].iter().rev().map(String::as_str).find(|word| !["every", "each", "in", "the", "on"].contains(word)) == Some("and")
     }
 
     const EXAMPLES: &str =
@@ -931,13 +1044,14 @@ mod natural {
                 "daily" | "everyday" | "day" | "days" => {
                     if matches!(word, "day" | "days") && mentions_month {
                         if let Some(day) = token(i + 1).and_then(month_day) {
-                            parts.month_day = Some(day);
+                            parts.set_month_day(day)?;
                             i += 2;
                             continue;
                         }
                     }
                     parts.recurring |= word != "days";
                     parts.daily = true;
+                    parts.steps.push(Step::Days(Day::ALL.into()));
                 }
                 "weekly" | "week" | "weeks" => {
                     parts.recurring = true;
@@ -959,25 +1073,21 @@ mod natural {
                 }
                 "business" | "working" if matches!(token(i + 1), Some("day" | "days")) => {
                     parts.recurring = true;
-                    parts.days.extend(Day::WEEKDAYS);
+                    parts.add_days(&Day::WEEKDAYS);
                     i += 1;
                 }
                 "weekday" | "weekdays" => {
                     parts.recurring = true;
-                    parts.days.extend(Day::WEEKDAYS);
+                    parts.add_days(&Day::WEEKDAYS);
                 }
                 "weekend" | "weekends" => {
                     parts.recurring = true;
-                    parts.days.extend(Day::WEEKEND);
+                    parts.add_days(&Day::WEEKEND);
                 }
                 "today" | "tonight" => {
                     set_date(&mut parts, today)?;
                     if word == "tonight" {
-                        parts.period = Some(Period::Night);
-                        parts.soft_time = Some(ClockTime {
-                            hour: 20,
-                            minute: 0,
-                        });
+                        name_period(&mut parts, Period::Night, ClockTime { hour: 20, minute: 0 }, tokens, i);
                     }
                 }
                 "tomorrow" => set_date(&mut parts, today.succ_opt().unwrap_or(today))?,
@@ -987,17 +1097,18 @@ mod natural {
                             "Name a day after “{word}”, like “next Monday at 9”."
                         ));
                     };
-                    parts.days.insert(day.0);
+                    parts.add_days(&[day.0]);
                     parts.next_day = true;
                     i += 2;
                     continue;
                 }
                 "in" if token(i + 1) == Some("the") && token(i + 2).and_then(Period::named).is_some() => {
-                    let period = token(i + 2).and_then(Period::named);
-                    if let (Some(period), Some(last)) = (period, parts.bare_times.pop()) {
-                        parts.times[last] = period.place(parts.times[last]);
-                    } else {
-                        parts.period = period;
+                    if let Some(period) = token(i + 2).and_then(Period::named) {
+                        if parts.times.is_empty() || joined(tokens, i) {
+                            parts.open_period(period, period.usual());
+                        } else {
+                            parts.close_period(period);
+                        }
                     }
                     i += 3;
                     continue;
@@ -1023,28 +1134,23 @@ mod natural {
                     i += 1 + used;
                     continue;
                 }
-                "noon" | "midday" => parts.times.push(ClockTime {
-                    hour: 12,
-                    minute: 0,
-                }),
-                "midnight" => parts.times.push(ClockTime { hour: 0, minute: 0 }),
-                _ if Period::named(word).is_some() => {
-                    parts.period = Period::named(word);
-                    parts.soft_time = parts.period.map(Period::usual);
-                }
+                "noon" | "midday" => parts.add_time(ClockTime { hour: 12, minute: 0 }, false)?,
+                "midnight" => parts.add_time(ClockTime { hour: 0, minute: 0 }, false)?,
                 "last" | "first" => {
-                    parts.month_day = Some(if word == "last" { 31 } else { 1 });
+                    parts.set_month_day(if word == "last" { 31 } else { 1 })?;
                     if token(i + 1) == Some("day") {
                         i += 1;
                     }
                 }
                 _ if FILLERS.contains(&word) => {}
                 _ => {
-                    if let Some(date) = iso_date(word) {
+                    if let Some(period) = Period::named(word) {
+                        name_period(&mut parts, period, period.usual(), tokens, i);
+                    } else if let Some(date) = iso_date(word) {
                         set_date(&mut parts, date)?;
                     } else if let Some((date, time)) = word.split_once('t').and_then(|(date, time)| Some((iso_date(date)?, clock_word(time)?))) {
                         set_date(&mut parts, date)?;
-                        parts.times.push(time.time);
+                        parts.add_time(time.time, false)?;
                     } else if let Some((date, used)) = day_then_month(tokens, i, today) {
                         set_date(&mut parts, date)?;
                         i += used;
@@ -1061,35 +1167,32 @@ mod natural {
                         i += 2 + usize::from(year.is_some());
                         continue;
                     } else if let Some((day, plural)) = weekday(word) {
-                        parts.days.insert(day);
                         parts.plural_days |= plural;
                         if let (
                             Some("to" | "through" | "thru" | "until" | "till"),
                             Some((last, _)),
                         ) = (token(i + 1), token(i + 2).and_then(weekday))
                         {
-                            parts.days.extend(day_range(day, last));
+                            parts.add_days(&day_range(day, last));
                             parts.plural_days = true;
                             i += 3;
                             continue;
                         }
+                        parts.add_days(&[day]);
                     } else if let Some((first, last)) = word
                         .split_once('-')
                         .and_then(|(a, b)| Some((weekday(a)?.0, weekday(b)?.0)))
                     {
-                        parts.days.extend(day_range(first, last));
+                        parts.add_days(&day_range(first, last));
                         parts.plural_days = true;
                     } else if let Some(day) = ordinal_day(word) {
-                        parts.month_day = Some(day);
+                        parts.set_month_day(day)?;
                     } else if let Some((window, used)) = range_at(tokens, i, false) {
                         set_window(&mut parts, window)?;
                         i += used;
                         continue;
                     } else if let Some((time, used)) = time_at(tokens, i) {
-                        if !time.meridiem {
-                            parts.bare_times.push(parts.times.len());
-                        }
-                        parts.times.push(time.time);
+                        parts.add_time(time.time, !time.meridiem)?;
                         i += used;
                         continue;
                     } else if let Some((minutes, used)) = span_at(tokens, i) {
@@ -1108,12 +1211,31 @@ mod natural {
             }
             i += 1;
         }
-        if let Some(period) = parts.period {
-            for at in std::mem::take(&mut parts.bare_times) {
-                parts.times[at] = period.place(parts.times[at]);
-            }
+        if parts.times_differ_by_day() {
+            return fail("Different days at different times need a separate routine each, like “every Monday at 9”.");
         }
+        parts.finish_nights()?;
         Ok(parts)
+    }
+
+    /// A period said before its times, as in "every evening at 6", or after one, as in "at 6 every evening".
+    fn name_period(parts: &mut Parts, period: Period, usual: ClockTime, tokens: &[String], at: usize) {
+        let last = parts.times.last().map(|said| said.period);
+        if joined(tokens, at) || last.is_none() {
+            parts.open_period(period, usual);
+        } else if last == Some(None) {
+            parts.close_period(period);
+            let names_a_night = period == Period::Night && (tokens[at] == "tonight" || at.checked_sub(1).is_some_and(|before| names_a_day(&tokens[before])));
+            if let Some(said) = parts.times.last_mut() {
+                said.after_midnight = names_a_night && said.time.hour < 6;
+            }
+        } else if last != Some(Some(period)) {
+            parts.open_period(period, usual);
+        }
+    }
+
+    fn names_a_day(word: &str) -> bool {
+        weekday(word).is_some() || ["today", "tomorrow", "weekday", "weekend"].contains(&word)
     }
 
     fn year(word: &str) -> Option<i32> {
@@ -1353,8 +1475,8 @@ mod natural {
     ) -> Result<Schedule, ParseError> {
         let one_time = |parts: &Parts| -> Result<ClockTime, ParseError> {
             match parts.times.as_slice() {
-                [] => Ok(parts.soft_time.unwrap_or(DEFAULT_TIME)),
-                [time] => Ok(*time),
+                [] => Ok(DEFAULT_TIME),
+                [said] => Ok(said.time),
                 _ => fail("Give one time for this schedule."),
             }
         };
@@ -1399,8 +1521,12 @@ mod natural {
                 ),
                 _ => return fail("Give either a date or a day, not both."),
             };
-            let at = resolve_local(zone, date.and_time(time.naive()))
-                .ok_or_else(|| ParseError("That time does not exist".into()))?;
+            let on = |date: NaiveDate| resolve_local(zone, date.and_time(time.naive())).ok_or_else(|| ParseError("That time does not exist".into()));
+            let mut at = on(date)?;
+            let next_morning = parts.date.is_some() && parts.times.iter().any(|said| said.after_midnight);
+            if next_morning && (date != today || at <= now) {
+                at = on(date + Days::new(1))?;
+            }
             if at <= now {
                 return fail("That time has already passed.");
             }
@@ -1502,12 +1628,11 @@ mod natural {
             || parts.weekly
             || !days.is_empty()
             || !parts.times.is_empty()
-            || parts.soft_time.is_some()
         {
             no_window(&parts)?;
-            let mut times = parts.times.clone();
+            let mut times: Vec<ClockTime> = parts.times.iter().map(|said| said.time).collect();
             if times.is_empty() {
-                times.push(parts.soft_time.unwrap_or(DEFAULT_TIME));
+                times.push(DEFAULT_TIME);
             }
             times.sort();
             times.dedup();
@@ -2757,6 +2882,9 @@ mod tests {
             ("every friday night at 11", "Fridays at 23:00"),
             ("every night at 12", "Every day at 00:00"),
             ("every friday at midnight", "Fridays at 00:00"),
+            ("at 12 every friday night", "Saturdays at 00:00"),
+            ("every friday at 1am at night", "Fridays at 01:00"),
+            ("tonight at 8 at night", "Once on Fri 1 Jan 2027 at 20:00"),
         ] {
             assert_eq!(read_in_sydney(text).as_deref(), Ok(expected), "{text}");
         }

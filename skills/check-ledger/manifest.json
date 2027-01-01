@@ -1,0 +1,24 @@
+{
+  "id": "check-ledger",
+  "name": "Check and statement ledger",
+  "version": "1.0.0",
+  "description": "Review check photos, reconcile bank statements and prepare approved QuickBooks entries.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "check ledger",
+    "bank check photo",
+    "handwritten check",
+    "photo of a check",
+    "photo of my check",
+    "check photo to csv",
+    "check photos to csv",
+    "check to csv",
+    "checks into a spreadsheet",
+    "reconcile bank statement",
+    "bank statement pdf",
+    "post to quickbooks",
+    "to quickbooks online",
+    "post to qbo"
+  ],
+  "requiredCapabilities": []
+}

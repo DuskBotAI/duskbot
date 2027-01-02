@@ -119,7 +119,7 @@ start from the same work example, then read the new question. the second employe
 ## read next
 
 - [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**where did chatgpt canvas go and what replaced it?** the editor moved into the reply.](https://dusk.bot/guides/chatgpt-canvas)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)

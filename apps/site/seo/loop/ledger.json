@@ -3591,5 +3591,16 @@
   "file": "seo/pages/guide/is-openclaw-safe.json",
   "after": "17d5df38af70de3551eb0f8e6fed3e1a5452646a",
   "note": "Clarified OpenClaw’s default risks and added MyClaw privacy and OpenBot approval guidance so readers know what can happen without their permission."
+ },
+ {
+  "id": "2027-01-02-improve-for--founders",
+  "path": "/for/founders",
+  "kind": "improve",
+  "at": "2027-01-02",
+  "live_at": null,
+  "before": "ae47367cab41342b62b38dd37f25ca77fd74db8f",
+  "file": "seo/pages/role/founders.json",
+  "after": "2aaf894dce0ea531ff71cf75fc83b7805a6a3828",
+  "note": "Added practical sales call prep, clearer follow-up prompts and full monthly costs so founders can decide what to delegate and when to pay."
  }
 ]

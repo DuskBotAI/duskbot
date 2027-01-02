@@ -648,7 +648,7 @@ Every page is also served as markdown at its address with .md on the end.
 ## use cases
 
 - [AI agent for ecommerce: order facts and faster replies](https://dusk.bot/for/ecommerce): Use Shopify records and email to prepare customer replies, review abandoned checkouts and improve product copy. Keep refunds and publishing with you.
-- [An AI assistant for startup founders from $12 a month](https://dusk.bot/for/founders): Copy three routines for customer follow-ups, competitor pricing and investor updates. See what the $12 work license covers and which messages need approval.
+- [AI assistant for startup founders | 3 prompts to copy](https://dusk.bot/for/founders): Find overdue replies in Gmail, prepare for a pricing call and draft an investor update. See when Claude Pro is enough and what a $12 work license covers.
 - [AI assistant for product managers: tickets to decisions](https://dusk.bot/for/product-managers): Read Linear, Jira and Slack together without letting a bot run the roadmap. Copy routines for blockers, feedback evidence and release update drafts.
 - [What can an AI agent do for real estate agents?](https://dusk.bot/for/real-estate-agents): Copy three routines for listing drafts, showing prep and buyer follow-ups. See what $12 a month covers and when to use Follow Up Boss for new leads.
 - [AI agent for recruiters: research and interview admin](https://dusk.bot/for/recruiters): Prepare sourcing research, interview slot suggestions and candidate update drafts. A recruiting routine pack that keeps evidence and hiring decisions separate.

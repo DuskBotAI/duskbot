@@ -4022,6 +4022,11 @@
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-31"
+    },
+    "/guides/codex-reset-today": {
+      "status": "queued",
+      "stock": "loop",
+      "score": 3.52
     }
   }
 }

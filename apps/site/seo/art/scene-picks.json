@@ -202,6 +202,7 @@
  "/guides/codex-plan-mode": {"group":"plan","v":1,"look":2,"frame":3,"cast":14},
  "/guides/codex-plugin-for-claude-code": {"group":"plugs","v":2,"look":8,"frame":4,"cast":0},
  "/guides/codex-remote-control": {"group":"thing","v":0,"look":6,"frame":0,"cast":7},
+ "/guides/codex-reset-today": {"group":"thing","v":0,"look":9,"frame":3,"cast":8},
  "/guides/codex-resume": {"group":"thing","v":0,"look":0,"frame":2,"cast":9},
  "/guides/codex-skills": {"group":"plugs","v":3,"look":7,"frame":0,"cast":1},
  "/guides/codex-subagents": {"group":"crew","v":0,"look":10,"frame":1,"cast":10},

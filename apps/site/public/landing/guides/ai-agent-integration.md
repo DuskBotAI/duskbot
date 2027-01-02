@@ -165,7 +165,7 @@ no. google says you may need to ask the app developer to delete copies it alread
 23. [google calendar api pricing tiers and external agent requirements](https://developers.google.com/workspace/calendar/api/guides/quotas), checked 29 december 2026
 24. [google on copies of account data held by connected apps](https://support.google.com/accounts/answer/14012355?hl=en), checked 29 december 2026
 25. [notion on workspace permissions inherited by mcp tools](https://www.notion.com/help/notion-mcp), checked 29 december 2026
-26. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+26. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 
 ## read next
 

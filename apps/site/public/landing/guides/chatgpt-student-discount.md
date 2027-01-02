@@ -145,7 +145,7 @@ yes. college planner is designed for grades 10 to 12 and four-year us college ap
 6. [openai help on the chatgpt free plan and tool limits](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 29 december 2026
 7. [openai help on college planner in chatgpt](https://help.openai.com/en/articles/20001603-using-college-planner-in-chatgpt), checked 29 december 2026
 8. [openai help on promotional subscriptions, trial invitations and renewal dates](https://help.openai.com/en/articles/8381046-chatgpt-promotional-subscriptionsfree-trial-invites-faq), checked 29 december 2026
-9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 
 ## read next
 

@@ -135,11 +135,11 @@ legacy pro has a separate allowance for grok and composer. [3] switch to one of 
 7. [x subscription extra usage credits and top-ups](https://docs.grok.com/x-subscription/extra-usage), checked 29 december 2026
 8. [managing the x subscription](https://docs.grok.com/x-subscription/manage), checked 29 december 2026
 9. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 1 january 2027
-11. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 1 january 2027
-12. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 1 january 2027
+10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 2 january 2027
+11. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 2 january 2027
+12. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 2 january 2027
 13. [grok build cloud agent plans and handoff](https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents), checked 29 december 2026
-14. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
+14. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
 
 ## read next
 

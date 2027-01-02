@@ -54,7 +54,7 @@ if you also code with grok, claude pro and grok plus together cost $28 a month. 
 | paid yearly | $200 a year ($16.67 a month) | $300 a year ($25 a month) |
 | usage | the base amount (1x), per 5 hours and per week | 4x plus, per week |
 | coding tool | claude code | grok build and grok bot |
-| last read | 1 jan 2027 | 1 jan 2027 |
+| last read | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -129,18 +129,18 @@ spacex [acquired cursor](https://cursor.com/blog/joining-spacex). cursor's prici
 
 ## sources
 
-1. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 1 january 2027
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 1 january 2027
-4. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 1 january 2027
-5. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 1 january 2027
-6. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+1. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 2 january 2027
+4. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 2 january 2027
+5. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 2 january 2027
+6. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 7. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
-8. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
+8. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 1 january 2027
-11. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 1 january 2027
-12. [grok plans and pricing](https://grok.com/pricing), checked 1 january 2027
+10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 2 january 2027
+11. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
+12. [grok plans and pricing](https://grok.com/pricing), checked 2 january 2027
 
 ## read next
 

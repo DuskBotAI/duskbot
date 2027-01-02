@@ -16,12 +16,12 @@ a standard chatgpt business seat costs $25 a month, or $20 a month if you pay ye
 
 | plan | a month | usage | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | "unlimited text chats", limited uploads, images and research | codex, in the desktop app only, limited | 1 jan 2027 |
-| go [1] [9] | $8 | more messages with tools, uploads and images than free | codex, "limited trial access" | 1 jan 2027 |
-| plus [1] [5] [6] | $20 | a 5-hour limit and a weekly limit, shared with codex | codex: web, cli, ide and ios | 1 jan 2027 |
-| pro 100 [1] [2] | $100 | weekly allowance only, "lowest of the three tiers" | codex | 1 jan 2027 |
-| pro 200 [1] [2] | $200 | weekly allowance only, "more than pro 100" | codex, ultrafast on one model | 1 jan 2027 |
-| pro 500 [1] [2] | $500 | weekly allowance only, "highest of the three tiers" | codex, ultrafast on more models | 1 jan 2027 |
+| free [1] | free | "unlimited text chats", limited uploads, images and research | codex, in the desktop app only, limited | 2 jan 2027 |
+| go [1] [9] | $8 | more messages with tools, uploads and images than free | codex, "limited trial access" | 2 jan 2027 |
+| plus [1] [5] [6] | $20 | a 5-hour limit and a weekly limit, shared with codex | codex: web, cli, ide and ios | 2 jan 2027 |
+| pro 100 [1] [2] | $100 | weekly allowance only, "lowest of the three tiers" | codex | 2 jan 2027 |
+| pro 200 [1] [2] | $200 | weekly allowance only, "more than pro 100" | codex, ultrafast on one model | 2 jan 2027 |
+| pro 500 [1] [2] | $500 | weekly allowance only, "highest of the three tiers" | codex, ultrafast on more models | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -49,7 +49,7 @@ openai doesn't say how much more weekly usage you get on pro than on plus. [2] w
 | --- | --- | --- | --- | --- | --- |
 | business, standard seat [3] [10] | $25 | $240 a year ($20 a month) | 1 or more | a 5-hour limit and a weekly limit, like plus (read 29 dec 2026) | 29 dec 2026 |
 | business, premium seat [3] | $125 | $1,200 a year ($100 a month) | 1 or more | higher than standard, no 5-hour limit (read 29 dec 2026) | 29 dec 2026 |
-| enterprise [5] [9] | not published; contact sales | not published; contact sales | not published | scales with credits on flexible pricing | 1 jan 2027 |
+| enterprise [5] [9] | not published; contact sales | not published; contact sales | not published | scales with credits on flexible pricing | 2 jan 2027 |
 
 **two standard seats cost $50 if you pay monthly.** you can start a chatgpt business workspace with 1 paid seat and mix seat types as you grow. [3]
 
@@ -118,15 +118,15 @@ you may be in the wrong account. switch to your personal workspace and sign in t
 
 ## sources
 
-1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 3. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
-4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 1 january 2027
-5. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
+4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 2 january 2027
+5. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 1 january 2027
+9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 2 january 2027
 10. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
 
 ## read next

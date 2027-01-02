@@ -243,7 +243,7 @@ for llama 3.3 70b, i'd choose the m5 pro with a 20-core gpu and 64 gb. apple off
 41. [apple us: announced starting price for the 14-inch m6 macbook pro](https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/), checked 29 december 2026
 42. [msi us: edgexpert-13sus with 128 gb and 4 tb storage](https://us-store.msi.com/EdgeXpert-13SUS), checked 29 december 2026
 43. [msi us: edgexpert-014us with 64 gb and 2 tb storage](https://us-store.msi.com/EdgeXpert-014US), checked 29 december 2026
-44. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+44. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 
 ## read next
 

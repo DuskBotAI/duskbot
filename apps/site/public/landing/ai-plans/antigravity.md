@@ -16,11 +16,11 @@ google ai plus costs $4.99 a month but keeps the free tier's quota. [2] google a
 
 | plan | a month | coding tool | last read |
 | --- | --- | --- | --- |
-| free [2] [3] [4] | free | antigravity, weekly quota | 1 jan 2027 |
-| google ai plus [2] [3] [4] | $4.99 | antigravity, weekly quota | 1 jan 2027 |
-| google ai pro [1] [3] [4] [9] | $19.99 | antigravity, refreshed every 5 hours | 1 jan 2027 |
-| google ai ultra 5x [1] [3] [4] | $99.99 | antigravity, highest quota | 1 jan 2027 |
-| google ai ultra 20x [1] [3] [4] | $199.99 | antigravity, highest quota | 1 jan 2027 |
+| free [2] [3] [4] | free | antigravity, weekly quota | 2 jan 2027 |
+| google ai plus [2] [3] [4] | $4.99 | antigravity, weekly quota | 2 jan 2027 |
+| google ai pro [1] [3] [4] [9] | $19.99 | antigravity, refreshed every 5 hours | 2 jan 2027 |
+| google ai ultra 5x [1] [3] [4] | $99.99 | antigravity, highest quota | 2 jan 2027 |
+| google ai ultra 20x [1] [3] [4] | $199.99 | antigravity, highest quota | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -101,15 +101,15 @@ yes, for personal accounts. Google AI Pro / Ultra (Google One) moved to Antigrav
 
 ## sources
 
-1. [antigravity pricing](https://antigravity.google/pricing), checked 1 january 2027
-2. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 1 january 2027
-3. [google ai plans](https://gemini.google/subscriptions/), checked 1 january 2027
-4. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 1 january 2027
+1. [antigravity pricing](https://antigravity.google/pricing), checked 2 january 2027
+2. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 2 january 2027
+3. [google ai plans](https://gemini.google/subscriptions/), checked 2 january 2027
+4. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 2 january 2027
 5. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 1 january 2027
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 1 january 2027
-9. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 1 january 2027
+8. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 2 january 2027
+9. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 2 january 2027
 
 ## read next
 

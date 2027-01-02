@@ -149,7 +149,7 @@ joining a team doesn't cancel a personal subscription you already pay for. [7] f
 12. [legacy grok build plans](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans), checked 29 december 2026
 13. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
 14. [grok on keeping a current subscription](https://docs.grok.com/x-subscription/do-i-have-to-switch), checked 29 december 2026
-15. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
+15. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
 
 ## read next
 

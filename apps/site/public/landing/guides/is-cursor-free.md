@@ -133,9 +133,9 @@ no. free and plus both exclude cloud agents. [13] for a new individual subscript
 7. [grok build tab completion and controls](https://docs.grok.com/build/agents-window/help/ai-features/tab), checked 29 december 2026
 8. [the x subscription pricing and existing plans](https://docs.grok.com/x-subscription/pricing), checked 29 december 2026
 9. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
-12. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
+10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
+12. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 13. [grok build docs: cloud agents](https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents), checked 28 december 2026
 
 ## read next

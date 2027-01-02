@@ -16,9 +16,9 @@ if you pay yearly, the monthly rates start at $19.99 for professional and $69 fo
 
 | plan | paid yearly | usage | seats | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | - | 100 tasks a month, two-step zaps | one person | 1 jan 2027 |
-| professional [1] [2] | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | one person | 1 jan 2027 |
-| team [1] [2] | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | up to 25 | 1 jan 2027 |
+| free [1] | - | 100 tasks a month, two-step zaps | one person | 2 jan 2027 |
+| professional [1] [2] | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | one person | 2 jan 2027 |
+| team [1] [2] | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | up to 25 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -69,8 +69,8 @@ team costs more per task at those rates. if you work alone and need more tasks, 
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| what counts [1] | "Each successful action in a Zap counts as a separate task. Triggers don't count toward your task limit." | 1 jan 2027 |
-| at the limit [1] | "If pay-per-task billing is turned off, your workflows will pause when you reach your plan's included task limit" | 1 jan 2027 |
+| what counts [1] | "Each successful action in a Zap counts as a separate task. Triggers don't count toward your task limit." | 2 jan 2027 |
+| at the limit [1] | "If pay-per-task billing is turned off, your workflows will pause when you reach your plan's included task limit" | 2 jan 2027 |
 | zapier for ai agents [1] | "MCP tool calls are free through noon Eastern time on Jan. 5, 2027." | 1 jan 2027 |
 
 **with pay-per-task billing on, your zaps keep running at a higher rate.** zapier emails you as you approach the limit and again when you reach it. [1]
@@ -118,8 +118,8 @@ MCP tool calls are free through noon Eastern time on Jan. 5, 2027. after that, e
 ## sources
 
 1. [zapier pricing](https://zapier.com/pricing), checked 1 january 2027
-2. [zapier pricing, pay monthly](https://zapier.com/pricing), checked 1 january 2027
-3. [n8n pricing](https://n8n.io/pricing/), checked 1 january 2027
+2. [zapier pricing, pay monthly](https://zapier.com/pricing), checked 2 january 2027
+3. [n8n pricing](https://n8n.io/pricing/), checked 2 january 2027
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

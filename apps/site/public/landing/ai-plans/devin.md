@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/devin
 
 devin costs $0 a month on free, $20 on pro and $200 on max. on devin teams, the full $80 monthly fee buys shared credits for up to 100 people. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/devin#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 2 jan 2027 · [how we made this](https://dusk.bot/ai-plans/devin#how-made)
 
 you pay extra only for credit top-ups. enterprise pricing is by quote.
 
@@ -16,10 +16,10 @@ you pay extra only for credit top-ups. enterprise pricing is by quote.
 
 | plan | a month | seats | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | one person | "light quota", unlimited tab completions | 1 jan 2027 |
-| pro [1] | $20 | one person | "increased quotas", extra at api pricing | 1 jan 2027 |
-| max [1] | $200 | one person | "significantly higher quotas" | 1 jan 2027 |
-| teams [1] | $80 | up to 100 | shared on-demand credits for the whole team | 1 jan 2027 |
+| free [1] | free | one person | "light quota", unlimited tab completions | 2 jan 2027 |
+| pro [1] | $20 | one person | "increased quotas", extra at api pricing | 2 jan 2027 |
+| max [1] | $200 | one person | "significantly higher quotas" | 2 jan 2027 |
+| teams [1] | $80 | up to 100 | shared on-demand credits for the whole team | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -82,12 +82,12 @@ no. devin bills pro, max and teams [monthly only](https://docs.devin.ai/admin/bi
 
 ## sources
 
-1. [devin pricing](https://devin.ai/pricing), checked 1 january 2027
-2. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 1 january 2027
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
-4. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 1 january 2027
-5. [claude pricing](https://claude.com/pricing), checked 1 january 2027
-6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
+1. [devin pricing](https://devin.ai/pricing), checked 2 january 2027
+2. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
+4. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 2 january 2027
+5. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

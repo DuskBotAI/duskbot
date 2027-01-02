@@ -75,11 +75,11 @@ Du hast das Kontingent für die laufende Sitzung aufgebraucht. Die fünf Stunden
 
 1. [Claude-Hilfe zu Nutzungs- und Längenbeschränkungen](https://support.claude.com/de/articles/11647753-wie-funktionieren-nutzungs-und-langenbeschrankungen), abgerufen am 28. Dezember 2026
 2. [Claude-Hilfe zum Pro-Plan](https://support.claude.com/de/articles/8325606-was-ist-der-pro-plan), abgerufen am 28. Dezember 2026
-3. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 1. Januar 2027
-4. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 1. Januar 2027
+3. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 2. Januar 2027
+4. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 2. Januar 2027
 5. [Claude-Hilfe: Einstieg in Cowork (Englisch)](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), abgerufen am 29. Dezember 2026
-6. [Claude-Code-Doku: Kosten (Englisch)](https://code.claude.com/docs/en/costs), abgerufen am 1. Januar 2027
-7. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 1. Januar 2027
-8. [Claude-Hilfe: So funktionieren die Limits (Englisch)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), abgerufen am 1. Januar 2027
+6. [Claude-Code-Doku: Kosten (Englisch)](https://code.claude.com/docs/en/costs), abgerufen am 2. Januar 2027
+7. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 2. Januar 2027
+8. [Claude-Hilfe: So funktionieren die Limits (Englisch)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), abgerufen am 2. Januar 2027
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

@@ -130,14 +130,14 @@ pick manus if you want to preview the site and publish it with the same tool. cr
 16. [what claude pro includes](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan), checked 28 december 2026
 17. [how manus runs a task in the cloud or in studio](https://manus.im/docs/introduction/quickstart), checked 28 december 2026
 18. [recurring reports in claude cowork](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), checked 28 december 2026
-19. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 1 january 2027
+19. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 2 january 2027
 20. [manus docs: website builder](https://manus.im/docs/website-builder/getting-started), checked 28 december 2026
 21. [manus docs: built-in models](https://manus.im/docs/models/built-in-models), checked 28 december 2026
 22. [manus docs: automations](https://manus.im/docs/automations), checked 28 december 2026
 23. [claude help: web search](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), checked 28 december 2026
 24. [claude help: incorrect responses](https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on), checked 28 december 2026
-25. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 1 january 2027
-26. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 1 january 2027
+25. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 2 january 2027
+26. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
 27. [manus: privacy policy](https://manus.im/privacy), checked 28 december 2026
 
 ## read next

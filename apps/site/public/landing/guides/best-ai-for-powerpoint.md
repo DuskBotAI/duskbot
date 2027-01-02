@@ -191,10 +191,10 @@ no. microsoft sells the copilot business add-on separately from the microsoft 36
 33. [microsoft on how copilot updates native charts in powerpoint templates](https://support.microsoft.com/en-us/powerpoint/copilot/build-templates-that-work-well-with-copilot), checked 29 december 2026
 34. [openai on chatgpt training defaults, opting out and the feedback exception](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 29 december 2026
 35. [openai on model training and opting out on chatgpt go](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 29 december 2026
-36. [claude pricing](https://claude.com/pricing), checked 1 january 2027
-37. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+36. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+37. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 38. [google: gemini free plan with a google account](https://gemini.google/us/about/?hl=en), checked 29 december 2026
-39. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 1 january 2027
+39. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 2 january 2027
 40. [google: gemini notebook without an ai plan](https://support.google.com/gemininotebook/answer/16213268?hl=en), checked 29 december 2026
 41. [google: gemini notebook usage and resets](https://support.google.com/gemininotebook/answer/17670842), checked 29 december 2026
 42. [gamma: starting credits on the free plan](https://help.gamma.app/en/articles/7834324-how-do-credits-work-in-gamma), checked 29 december 2026

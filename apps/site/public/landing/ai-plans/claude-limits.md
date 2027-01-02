@@ -24,12 +24,12 @@ if you use up your weekly allowance on tuesday and it resets on thursday, starti
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] | free | "limited usage" every 5 hours and every week | 1 jan 2027 |
-| pro [1] | $20 | the base amount (1x), per 5 hours and per week | 1 jan 2027 |
-| max [1] | $100 | 5x pro, per 5 hours and per week | 1 jan 2027 |
-| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | 1 jan 2027 |
-| team, standard seat [1] [5] [10] | $25 | 1.25x pro per session | 1 jan 2027 |
-| team, premium seat [1] [5] [10] | $125 | 6.25x pro per session | 1 jan 2027 |
+| free [1] | free | "limited usage" every 5 hours and every week | 2 jan 2027 |
+| pro [1] | $20 | the base amount (1x), per 5 hours and per week | 2 jan 2027 |
+| max [1] | $100 | 5x pro, per 5 hours and per week | 2 jan 2027 |
+| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | 2 jan 2027 |
+| team, standard seat [1] [5] [10] | $25 | 1.25x pro per session | 2 jan 2027 |
+| team, premium seat [1] [5] [10] | $125 | 6.25x pro per session | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -59,11 +59,11 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| the five-hour limit [3] | "The five-hour limit controls how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later." | 1 jan 2027 |
-| the weekly limit [3] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 1 jan 2027 |
-| what shares it [3] | "Note that your usage of all different Claude product surfaces (claude.ai, Claude Code, Claude Desktop, Claude Duet) counts towards the same usage limit." | 1 jan 2027 |
-| fable on max and ultra [1] | "Fable included, up to half your weekly limit" | 1 jan 2027 |
-| can it change? [3] | "We may adjust usage limits at our discretion to manage capacity and ensure fair access to all users." | 1 jan 2027 |
+| the five-hour limit [3] | "The five-hour limit controls how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later." | 2 jan 2027 |
+| the weekly limit [3] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 2 jan 2027 |
+| what shares it [3] | "Note that your usage of all different Claude product surfaces (claude.ai, Claude Code, Claude Desktop, Claude Duet) counts towards the same usage limit." | 2 jan 2027 |
+| fable on max and ultra [1] | "Fable included, up to half your weekly limit" | 2 jan 2027 |
+| can it change? [3] | "We may adjust usage limits at our discretion to manage capacity and ensure fair access to all users." | 2 jan 2027 |
 
 **a morning spent in [claude code](https://dusk.bot/ai-plans/claude-code) leaves less for chat and cowork.** claude duet's automatic morning brief and check-ins count toward your weekly limit only. [3]
 
@@ -115,16 +115,16 @@ yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app 
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 1 january 2027
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 1 january 2027
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
-4. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 1 january 2027
-5. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 1 january 2027
-6. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 1 january 2027
-7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 1 january 2027
+1. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
+4. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
+5. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 2 january 2027
+6. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 2 january 2027
+7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 2 january 2027
 8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-10. [claude code](https://claude.com/product/claude-code), checked 1 january 2027
+10. [claude code](https://claude.com/product/claude-code), checked 2 january 2027
 
 ## read next
 

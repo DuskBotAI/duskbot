@@ -20,7 +20,7 @@ keep plus for everyday work. choose pro if the shorter limit keeps interrupting 
 | usage | a 5-hour limit and a weekly limit, shared with codex | weekly allowance only, "lowest of the three tiers" | weekly allowance only, "more than pro 100" | weekly allowance only, "highest of the three tiers" |
 | coding tool | codex: web, cli, ide and ios | codex | codex, ultrafast on one model | codex, ultrafast on more models |
 | api credit a month | none | $100 | $200 | $500 |
-| last read | 1 jan 2027 | 1 jan 2027 | 1 jan 2027 | 1 jan 2027 |
+| last read | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -101,12 +101,12 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
-4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 1 january 2027
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
+4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 2 january 2027
 5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-6. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+6. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
+8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 
 ## read next
 

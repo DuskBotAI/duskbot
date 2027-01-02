@@ -64,11 +64,11 @@ Ab Premium kannst du in Grok Build auch Claude oder GPT auswählen. Beide verbra
 
 ## Quellen
 
-1. [xAI-Doku: Preise der X Subscription (Englisch)](https://docs.x.ai/x-subscription/pricing.md), abgerufen am 1. Januar 2027
-2. [Grok-Preisseite (Englisch)](https://grok.com/pricing), abgerufen am 1. Januar 2027
-3. [xAI-Doku: Nutzungslimits (Englisch)](https://docs.x.ai/x-subscription/usage-limits.md), abgerufen am 1. Januar 2027
+1. [xAI-Doku: Preise der X Subscription (Englisch)](https://docs.x.ai/x-subscription/pricing.md), abgerufen am 2. Januar 2027
+2. [Grok-Preisseite (Englisch)](https://grok.com/pricing), abgerufen am 2. Januar 2027
+3. [xAI-Doku: Nutzungslimits (Englisch)](https://docs.x.ai/x-subscription/usage-limits.md), abgerufen am 2. Januar 2027
 4. [Grok Bot und sein Cloud-Rechner (Englisch)](https://docs.grok.com/grok-bot/computer-and-apps), abgerufen am 28. Dezember 2026
 5. [xAI-Doku: Häufige Fragen zu Grok Bot (Englisch)](https://docs.x.ai/grok-bot/faq.md), abgerufen am 29. Dezember 2026
-6. [xAI-Doku: Guthaben (Englisch)](https://docs.x.ai/x-subscription/prepaid-balance.md), abgerufen am 1. Januar 2027
+6. [xAI-Doku: Guthaben (Englisch)](https://docs.x.ai/x-subscription/prepaid-balance.md), abgerufen am 2. Januar 2027
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

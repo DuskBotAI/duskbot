@@ -47,7 +47,7 @@ choose pro+ if you want opus inside copilot. you also get more credits for githu
 | paid yearly | not published | $200 a year ($16.67 a month) | not published | monthly billing only |
 | usage | 1,500 ai credits a month | the base amount (1x), per 5 hours and per week | 20,000 ai credits a month | 5x pro, per 5 hours and per week |
 | coding tool | copilot cli and app | claude code | copilot cli and app | claude code |
-| last read | 1 jan 2027 | 1 jan 2027 | 1 jan 2027 | 1 jan 2027 |
+| last read | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -99,15 +99,15 @@ copilot business pools credits across the team at $19 per seat per month. [3] cl
 
 ## sources
 
-1. [github copilot plans](https://github.com/features/copilot/plans), checked 1 january 2027
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 1 january 2027
-3. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 1 january 2027
-4. [claude pricing](https://claude.com/pricing), checked 1 january 2027
-5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
-6. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 1 january 2027
+1. [github copilot plans](https://github.com/features/copilot/plans), checked 2 january 2027
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+3. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
+4. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
+6. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
 7. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 1 january 2027
+9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 2 january 2027
 
 ## read next
 

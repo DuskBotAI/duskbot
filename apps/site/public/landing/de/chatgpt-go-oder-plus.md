@@ -110,7 +110,7 @@ Bei einem Kauf über den App Store oder Google Play kann es einige Minuten dauer
 
 ## Quellen
 
-1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 1. Januar 2027
+1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 2. Januar 2027
 2. [OpenAI-Hilfe zur Modellwahl und zu den Denkstufen in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), abgerufen am 29. Dezember 2026
 3. [OpenAI-Hilfe zu ChatGPT Go, Nutzungslimits und Tarifwechsel (Englisch)](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), abgerufen am 29. Dezember 2026
 4. [OpenAI-Hilfe zu Werbung und Datenschutzeinstellungen in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047), abgerufen am 29. Dezember 2026

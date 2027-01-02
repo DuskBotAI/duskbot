@@ -32,8 +32,6 @@ the download has no progress bar. wait for the installer to finish, then open a 
 | `Killed` during setup [1] [2] | close other programs and retry. installing needs roughly 512 mb of free memory | claude code still needs at least 4 gb of ram to run |
 | ssh without a browser [2] | start sign-in on the server and open the terminal's link on your laptop | the browser gives you a code. paste it into the ssh session, including the `#` |
 
-see also: [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code), [claude code in tmux](https://dusk.bot/guides/claude-code-tmux)
-
 ## how do i install claude code with apt?
 
 add anthropic's signed repository first so apt can find the `claude-code` package. skip apt if the script already worked. with two copies, you can update one and keep launching the other. [1] [2]
@@ -109,6 +107,8 @@ claude auth status --text
 ```
 
 on a shared server, sign in under your own linux account. claude code keeps your login as plain text in `~/.claude/.credentials.json` on the server by default. sign in separately on each machine. copying the file between them can cause repeated logouts. [3] [2]
+
+see also: [claude code over ssh](https://dusk.bot/guides/claude-code-ssh), [codex remote control](https://dusk.bot/guides/codex-remote-control)
 
 ## why does the claude code installer say killed on ubuntu?
 
@@ -236,11 +236,11 @@ yes. with a claude subscription, claude code sends usage metrics to anthropic an
 
 ## read next
 
+- [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
+- [**how do i run claude code in tmux?** get the same terminal back after ssh drops.](https://dusk.bot/guides/claude-code-tmux)
 - [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
 - [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

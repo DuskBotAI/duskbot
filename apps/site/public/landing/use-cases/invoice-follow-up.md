@@ -153,7 +153,7 @@ compare the amount due with the new charges. the difference could be an earlier 
 
 ## read next
 
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)

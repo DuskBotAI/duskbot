@@ -55,7 +55,7 @@ open the ticket
 #703 · the latest comment has no readable text.
 ```
 
-see also: [intercom](https://dusk.bot/integrations/intercom), [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce)
+see also: [intercom](https://dusk.bot/integrations/intercom), [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce), [ai customer service agents](https://dusk.bot/guides/ai-customer-service-agent)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
@@ -78,8 +78,6 @@ try **Run now** in the bot’s side panel. [3] pick a ticket with a deadline you
 **yes. zendesk returns up to 100 comments per page, oldest first by default.** [6] if an agent sent the number in comment 101, a handoff based on the first 100 could lead to a duplicate reply.
 
 composio’s **List Tickets From View** returns up to 100 tickets per page. [1] even if the bot read every ticket, it may have missed a comment. if **Get Ticket Comments** omits the text, open the original ticket. [1]
-
-see also: [reddit](https://dusk.bot/integrations/reddit)
 
 ## how do i get an alert when a ticket turns urgent?
 

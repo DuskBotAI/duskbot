@@ -123,7 +123,7 @@ start an interactive session from your terminal. [6]
 codex --oss
 ```
 
-choose your local provider when prompted. if you always use ollama, put this setting in your personal codex configuration file at `~/.codex/config.toml` [6]
+choose your local provider when prompted. if you always use ollama, put this setting in your personal [codex configuration file](https://dusk.bot/guides/codex-config-toml) at `~/.codex/config.toml` [6]
 
 ```
 oss_provider = "ollama"
@@ -178,7 +178,7 @@ a failed or unfinished task can still use your allowance or credits. [3] open th
 8. [open source components of codex](https://learn.chatgpt.com/docs/open-source), checked 29 december 2026
 9. [dusk bot docs: questions](https://dusk.bot/docs/faq)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 12. [openai projects and chats](https://learn.chatgpt.com/docs/projects), checked 29 december 2026
 13. [openai chatgpt quickstart](https://learn.chatgpt.com/docs/quickstart), checked 29 december 2026
 14. [codex docs: approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security), checked 28 december 2026
@@ -190,7 +190,7 @@ a failed or unfinished task can still use your allowance or credits. [3] open th
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

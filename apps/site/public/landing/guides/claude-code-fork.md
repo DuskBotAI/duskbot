@@ -94,7 +94,7 @@ the subagent gets your conversation history, model, system prompt and tools. its
 
 to follow up before it finishes, select its row below the prompt with ↑ or ↓. press Enter to open its transcript and Esc to return. [4]
 
-if the answer is already in the conversation, try a side question with /btw. it has no tools and leaves the answer out of your chat history. [4]
+if the answer is already in the conversation, try [a side question with /btw](https://dusk.bot/guides/claude-code-btw). it has no tools and leaves the answer out of your chat history. [4]
 
 see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [codex subagents](https://dusk.bot/guides/codex-subagents)
 
@@ -179,11 +179,11 @@ you can lose uncommitted edits when agent view removes a worktree that claude cr
 
 ## read next
 
+- [**when does claude code turn off /advisor?** a saved advisor can sit out the whole chat.](https://dusk.bot/guides/claude-code-advisor)
+- [**how do i use claude code game studios on my own?** play the first level before you plan the rest.](https://dusk.bot/guides/claude-code-game-studios)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

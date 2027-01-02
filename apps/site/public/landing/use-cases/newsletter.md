@@ -49,7 +49,7 @@ closing: what information is usually missing when a job reaches you?
 editorial note: ask sonia before quoting the private notes.
 ```
 
-see also: [content repurposing](https://dusk.bot/use-cases/content-repurposing), [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [content repurposing](https://dusk.bot/use-cases/content-repurposing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
 
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 
@@ -140,7 +140,7 @@ compare against past issues, including the original announcement date.
 
 ## read next
 
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**where did chatgpt canvas go and what replaced it?** the editor moved into the reply.](https://dusk.bot/guides/chatgpt-canvas)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 - [**how do i use chatgpt for content creation?** one customer question, six useful drafts.](https://dusk.bot/guides/chatgpt-for-content-creation)

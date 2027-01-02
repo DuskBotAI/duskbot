@@ -24,6 +24,8 @@ claude desktop includes chat and a code tab that runs the same agent as the term
 - you know what broke, but you don't know which file to open. [12]
 - you want to see what changed line by line and leave comments on the fix. [3]
 
+see also: [claude code for product managers](https://dusk.bot/guides/claude-code-for-product-managers)
+
 ## what can each touch on your computer?
 
 upload a file to claude chat and the original stays put. [5] connect a folder to cowork, claude's tool for longer tasks, and claude can edit the originals. even a task you start on the web can reach that folder while claude desktop is open. [6]
@@ -54,8 +56,6 @@ yes. with file creation on, claude chat can run python or javascript in a privat
 
 say your app splits the name `"lee, sam"` across two columns when it imports a csv file. claude chat can explain why splitting each row at every comma breaks a quoted name. claude code can find the importer in your project, fix it and add a test for that name. [4]
 
-see also: [claude pronunciation](https://dusk.bot/guides/how-to-pronounce-claude)
-
 ## do i need the terminal if i have claude desktop?
 
 no. claude desktop installs its own copy of claude code. the code tab can show your running app beside the lines that changed. the terminal makes sense if you want to call claude code from a script. [3]
@@ -63,8 +63,6 @@ no. claude desktop installs its own copy of claude code. the code tab can show y
 you can switch halfway through a fix. once you close the terminal session, claude desktop can reopen the same conversation on that computer. [3]
 
 for a folder of documents, start with [chat or cowork](https://dusk.bot/vs/claude-chat-vs-cowork). anthropic is combining them on pro, max and ultra. if you no longer see a cowork button, ask in the chat box. the code tab stays separate. [7]
-
-see also: [claude code gui](https://dusk.bot/guides/claude-code-gui)
 
 ## can claude code change files outside my project?
 
@@ -116,7 +114,7 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 14. [claude pricing and model training by plan](https://claude.com/pricing), checked 28 december 2026
 15. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 16. [claude code docs: setup](https://code.claude.com/docs/en/setup), checked 28 december 2026
-17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
+17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
 18. [claude code docs: authentication](https://code.claude.com/docs/en/authentication), checked 28 december 2026
 19. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 20. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026

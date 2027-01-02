@@ -23,7 +23,7 @@ read the runtime and sign-in together in `/status`. the same model can use your 
 | openclaw runtime with codex oauth [2] [4] | your codex allowance still applies | look for a custom endpoint or request override if you expected codex to run the task |
 | either runtime with **Sign in with ChatGPT** [2] [5] | eligible chatgpt plan usage through token sharing | find the weekly app limit in chatgpt under **Settings** > **Usage**. openclaw doesn’t show it |
 
-see also: [openclaw on iphone](https://dusk.bot/guides/openclaw-ios), [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
+see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat), [openclaw on iphone](https://dusk.bot/guides/openclaw-ios)
 
 ## how do i turn on the openclaw codex plugin?
 
@@ -200,7 +200,7 @@ the `/codex diagnostics` command asks before uploading thread logs to openai. [1
 26. [openclaw: verify the codex runtime](https://docs.openclaw.ai/plugins/codex-harness.md), checked 29 december 2026
 27. [openclaw: codex subscription limits and account fallback](https://docs.openclaw.ai/plugins/codex-harness/auth.md), checked 29 december 2026
 28. [openclaw: enabling codex](https://docs.openclaw.ai/nodes/session-hosting.md), checked 29 december 2026
-29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 30. [openclaw: openai api key login](https://docs.openclaw.ai/providers/openai/authentication.md), checked 29 december 2026
 31. [openclaw: local codex approval defaults](https://docs.openclaw.ai/plugins/codex-harness/approval-and-sandbox.md), checked 29 december 2026
 32. [openclaw: full access and plugin installation](https://docs.openclaw.ai/gateway/permission-modes.md), checked 29 december 2026

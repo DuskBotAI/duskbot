@@ -21,7 +21,7 @@ use a team when one teammate's findings could change what another investigates n
 | unrelated jobs you can return to separately [4] | background sessions. open each conversation in agent view | all sessions share one subscription quota. ten at once use it roughly ten times as fast as one |
 | several edits to the same file [1] [2] | one regular session | teammates can overwrite each other's edits because they share a working copy |
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [ai talking to ai](https://dusk.bot/guides/ai-agents-talking-to-each-other)
+see also: [claude code game studios](https://dusk.bot/guides/claude-code-game-studios), [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
 
 ## how do i enable claude code agent teams?
 

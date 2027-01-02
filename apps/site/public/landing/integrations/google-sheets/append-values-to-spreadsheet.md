@@ -22,7 +22,7 @@ say whether codes should stay literal text or whether sheets should interpret va
 
 find the file with [search spreadsheets](https://dusk.bot/integrations/google-sheets) and read its headings with [get spreadsheet values](https://dusk.bot/integrations/google-sheets). rows that may already exist suit [upsert rows](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet) better.
 
-see also: [form filling](https://dusk.bot/use-cases/form-filling)
+see also: [form filling](https://dusk.bot/use-cases/form-filling), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## when you would use it
 
@@ -60,7 +60,7 @@ session date | attendee name | attendance status
 ready to add below the existing sessions after your review.
 ```
 
-see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel), [google sheets status](https://dusk.bot/status/google-sheets)
+see also: [google sheets status](https://dusk.bot/status/google-sheets)
 
 ## set it up
 
@@ -130,9 +130,9 @@ have the bot list the real tabs before choosing the destination.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**what's the best ai for excel?** get the formula without sharing payroll.](https://dusk.bot/guides/best-ai-for-excel)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 

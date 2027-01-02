@@ -125,7 +125,7 @@ run `docker pull hashicorp/terraform-mcp-server` before pasting so the image dow
 
 using `list_runs` alone? name your organization and workspace. ask for the latest run’s status and compare it under **Runs**. [1] [14]
 
-see also: [okta](https://dusk.bot/mcp/okta), [grafana](https://dusk.bot/mcp/grafana)
+see also: [kubernetes](https://dusk.bot/mcp/kubernetes), [okta](https://dusk.bot/mcp/okta), [grafana](https://dusk.bot/mcp/grafana)
 
 ## what it can read and change
 

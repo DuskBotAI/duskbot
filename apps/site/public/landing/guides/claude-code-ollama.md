@@ -112,8 +112,6 @@ OLLAMA_CONTEXT_LENGTH=64000 ollama serve
 
 leave that terminal open. start claude code in another and send a prompt. ollama lists a 256k maximum for `qwen3.5`, but the `CONTEXT` column in `ollama ps` tells you how much you can use now. [5] [3]
 
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free)
-
 ## does my computer have enough memory?
 
 if `ollama ps` shows `100% GPU` with at least 64k tokens under `CONTEXT`, your gpu has room for that model at ollama's recommended window. [9] [3] a cpu/gpu split puts some of the model in system memory. `100% CPU` puts all of it there. either can slow replies. [9] [2]
@@ -193,11 +191,11 @@ in manual mode, claude code asks before most edits and shell commands. it can re
 
 ## read next
 
+- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

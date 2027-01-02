@@ -76,17 +76,17 @@ Für Claude Pro nennt gradually.ai in Deutschland 21,42 € im Monat inklusive M
 
 ## Quellen
 
-1. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 30. Dezember 2026
-2. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 30. Dezember 2026
-3. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 30. Dezember 2026
-4. [Claude-Code-Produktseite (Englisch)](https://claude.com/product/claude-code), abgerufen am 30. Dezember 2026
-5. [Claude-Hilfe: Enterprise-Abrechnung (Englisch)](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), abgerufen am 30. Dezember 2026
-6. [Claude-Code-Doku: Kosten (Englisch)](https://code.claude.com/docs/en/costs), abgerufen am 30. Dezember 2026
-7. [Claude-API-Preise (Englisch)](https://platform.claude.com/docs/en/about-claude/pricing.md), abgerufen am 30. Dezember 2026
-8. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 30. Dezember 2026
+1. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 2. Januar 2027
+2. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 2. Januar 2027
+3. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 2. Januar 2027
+4. [Claude-Code-Produktseite (Englisch)](https://claude.com/product/claude-code), abgerufen am 2. Januar 2027
+5. [Claude-Hilfe: Enterprise-Abrechnung (Englisch)](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), abgerufen am 2. Januar 2027
+6. [Claude-Code-Doku: Kosten (Englisch)](https://code.claude.com/docs/en/costs), abgerufen am 2. Januar 2027
+7. [Claude-API-Preise (Englisch)](https://platform.claude.com/docs/en/about-claude/pricing.md), abgerufen am 1. Januar 2027
+8. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 2. Januar 2027
 9. [Claude-Hilfe zu Nutzungs- und Längenbeschränkungen](https://support.claude.com/de/articles/11647753-wie-funktionieren-nutzungs-und-langenbeschrankungen), abgerufen am 28. Dezember 2026
 10. [Anthropics Produktübersicht zu Claude (Englisch)](https://claude.com/product/overview), abgerufen am 28. Dezember 2026
-11. [Claude-Code-Doku (Englisch)](https://code.claude.com/docs/en/overview), abgerufen am 30. Dezember 2026
-12. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
+11. [Claude-Code-Doku (Englisch)](https://code.claude.com/docs/en/overview), abgerufen am 2. Januar 2027
+12. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 2. Januar 2027
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

@@ -36,7 +36,7 @@ you need a pro, max, ultra, team or enterprise plan and a claude.ai login. [1]
 
 anthropic hosts the page even when it’s private. depending on your permission mode, claude can publish without asking first. generating the page also uses output tokens. [1]
 
-for a product review, give the reader a choice they can see. paste this at the claude code prompt.
+for a [product review](https://dusk.bot/guides/claude-code-for-product-managers), give the reader a choice they can see. paste this at the claude code prompt.
 
 ```
 make a private artifact called delivery form review. compare labels above the fields with labels beside them. use the same address fields in both layouts. add a phone view. use sample data only.

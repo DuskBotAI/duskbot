@@ -56,7 +56,7 @@ repo:larchstone-dev/atlas is:pr is:open "export timeout"
 #52 doesn’t mention scheduled exports. i can’t tell whether it fixes #47.
 ```
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [github status](https://dusk.bot/status/github)
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [github status](https://dusk.bot/status/github)
 
 ## good jobs for it
 
@@ -71,6 +71,8 @@ dusk bot counts **Search issues and pull requests** as a read: it looks and chan
 **read only** blocks comments and other changes through this github connection. [1]
 
 a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first. [3]
+
+see also: [github](https://dusk.bot/mcp/github)
 
 ## how to start
 
@@ -135,11 +137,11 @@ yes, with a $12 monthly work license. [4] dusk bot is source-available under the
 
 ## read next
 
+- [**how do i automate github issue triage with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
-- [**how to connect github mcp to one repo** review the diff without a merge button.](https://dusk.bot/mcp/github)
-- [**lovable vs claude code for building an app** one app, one github repository.](https://dusk.bot/vs/lovable-vs-claude-code)
-- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**when should i use ultrareview in claude code?** save the cloud review for the bigger change.](https://dusk.bot/guides/claude-code-ultrareview)
+- [**which codex auto review do you need?** one reviews actions. the other reads code.](https://dusk.bot/guides/codex-auto-review)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -58,7 +58,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [discord](https://dusk.bot/integrations/discord), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [slack outages, day by day](https://dusk.bot/status/slack)
+see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [slack outages, day by day](https://dusk.bot/status/slack)
 
 ## more things a bot can do in Slack
 
@@ -237,7 +237,7 @@ yes. if you pair your phone with your computer, keep the computer awake with dus
 
 ## read next
 
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)

@@ -32,7 +32,7 @@ say you ask your telegram bot, “which gate should the movers use?” the answe
 | telegram delivery [4] [15] | the gateway sends the directions back to your original telegram chat | if telegram limits sends, the answer can sit in the delivery queue even after the model finishes |
 | optional node [16] [17] | a paired device can supply a photo or location. the agent can read the note without one | a disconnected phone can't take a photo for openclaw. text chat still works |
 
-see also: [ai agent architecture](https://dusk.bot/guides/ai-agent-architecture), [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter)
+see also: [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter), [ai agent architecture](https://dusk.bot/guides/ai-agent-architecture)
 
 ## how can i tell where a telegram reply got stuck?
 

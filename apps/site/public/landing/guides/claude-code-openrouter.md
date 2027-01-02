@@ -28,7 +28,7 @@ openrouter is an api gateway. claude code can send requests straight to it, so y
 | model support [1] [3] | claude models | openrouter guarantees compatibility only when anthropic serves the request |
 | unavailable features [2] | remote control and voice dictation | to restore both, remove the gateway key and url, then sign in to claude.ai |
 
-see also: [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter)
 
 ## what do i paste into the terminal?
 
@@ -88,6 +88,8 @@ if the address is missing, claude code didn't pick up your gateway setting. if y
 when both lines match, close the panel and ask claude for a one-word reply. find the request and model in **activity** on openrouter. [1]
 
 on a busy account, choose **1 hour** and group by **api key**. open **spend** to see how many [openrouter credits](https://dusk.bot/ai-plans/openrouter) that key used in the minute you sent the prompt. [11]
+
+see also: [claude code environment variables](https://dusk.bot/guides/claude-code-environment-variables)
 
 ## why leave the anthropic api key blank?
 

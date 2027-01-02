@@ -44,8 +44,6 @@ if CtrlT showed you a checklist, that's claude's to-do list. the `/tasks` view s
 
 in the **vs code extension**, `/tasks` opens the agent map. click the subagent's row to read its activity. choose **stop agent** on the card to end that run. [5] [6]
 
-see also: [claude code agent view](https://dusk.bot/guides/claude-code-agent-view)
-
 ## how do i stop one subagent without stopping the others?
 
 highlight the running subagent below the terminal prompt and press x without opening it first. [2]
@@ -62,6 +60,8 @@ a successful subagent leaves the panel immediately. open the `/tasks` list and l
 
 already gone from the list? claude code v2.1.319 and later can reopen some older transcripts under **earlier in this session**. [1] if you land in a task's details, use the key marked **go back** to find that row. open it, select the subagent and press Enter. [1]
 
+see also: [claude code game studios](https://dusk.bot/guides/claude-code-game-studios)
+
 ## how do i start a subagent without setting one up?
 
 ask claude to use the built-in `Explore` subagent for a code search. [1] here's an example prompt.
@@ -73,6 +73,8 @@ show me the file and line that decide which rows go in.
 ```
 
 when you ask in plain words, claude decides whether to hand off the job. look for the subagent's name beside a short description of the task in your chat. to pick one directly, type `@` at the terminal prompt and choose the subagent from the suggestions. [1]
+
+see also: [claude code /advisor](https://dusk.bot/guides/claude-code-advisor)
 
 ## when is a subagent a waste?
 

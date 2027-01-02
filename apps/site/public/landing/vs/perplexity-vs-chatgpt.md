@@ -134,7 +134,7 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 17. [openai on invented quotes and references](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 18. [perplexity on choosing a model and how it differs from the maker’s app](https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription), checked 28 december 2026
 19. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026
-20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 21. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
 22. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 

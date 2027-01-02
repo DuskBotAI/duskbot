@@ -39,8 +39,6 @@ by default, before summarizing a long chat, openclaw silently asks the agent to 
 
 if the decision exists only in chat, use **Import memory → From past sessions** to preview and import trusted excerpts. look under `memory/session-backfill/<agent-id>/` for the dated copies. [5]
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory)
-
 ## why did openclaw miss a line i can see in memory.md?
 
 **compare the file on disk with the part the model saw.** after a reply, send `/context list` in the chat. [23] [7]
@@ -121,6 +119,8 @@ if indexing fails, keep the database files. run `openclaw backup create --verify
 
 start the service with `openclaw gateway start` or run `openclaw gateway run` in the foreground. [12] repeat the same search and look for the saved line. [5]
 
+see also: [restart openclaw](https://dusk.bot/guides/restart-openclaw)
+
 ## questions
 
 ### does openclaw delete daily notes after 30 days?
@@ -173,11 +173,11 @@ a note can remind the agent to ask. it can't enforce that rule. [1] by default, 
 
 ## read next
 
-- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**how much does perplexity cost?** upgrading from pro to max means paying monthly.](https://dusk.bot/ai-plans/perplexity)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

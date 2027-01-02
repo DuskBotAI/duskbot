@@ -29,8 +29,6 @@ claude code can read a file even when the sandbox blocks a write to it. [1] the 
 | retry outside the sandbox [1] [7] | no | auto mode or a matching allow rule can approve an unsandboxed retry without asking you |
 | run commands from a malicious repository [3] [9] | no guarantee | a hostile project can get around the sandbox. anthropic says it is not a security boundary |
 
-see also: [claude code rules](https://dusk.bot/guides/claude-code-rules)
-
 ## when should i run claude code in a container?
 
 use a container if your hooks or [local mcp servers](https://dusk.bot/guides/claude-code-mcp-servers) need the same limits as your shell commands. a development container runs claude code and its tools together in a separate environment. [3] [4]
@@ -79,7 +77,7 @@ in claude code v2.1.345 and later, auto-allow leaves auto mode's review in place
 
 [skipping permissions](https://dusk.bot/guides/claude-code-dangerously-skip-permissions) removes most safety checks across tools. keep those checks on. the bash sandbox alone can't protect the rest of your computer. [5] [3]
 
-see also: [codex permissions](https://dusk.bot/guides/codex-dangerously-skip-permissions)
+see also: [claude code modes](https://dusk.bot/guides/claude-code-modes), [codex permissions](https://dusk.bot/guides/codex-dangerously-skip-permissions)
 
 ## how can i tell if sandboxing is working?
 
@@ -130,10 +128,10 @@ claude code's checkpoints can't restore a file that only bash touched. use a bac
 ## read next
 
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**how does claude code turn a prompt into a file edit?** the model chooses. the tool edits.](https://dusk.bot/guides/claude-code-architecture)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**how do i stop claude code asking for permission every time?** run the tests. ask before a push.](https://dusk.bot/guides/claude-code-permissions)
 - [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
-- [**which claude code settings file should i edit?** trace a setting back to its file.](https://dusk.bot/guides/claude-code-settings)
-- [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

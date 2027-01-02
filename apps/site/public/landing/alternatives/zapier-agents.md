@@ -69,8 +69,6 @@ standard with separate steps
 
 open a run in **Zap history** to see which tools the agent called and how many tasks it used. [13]
 
-see also: [no-code ai agent builders](https://dusk.bot/guides/no-code-ai-agent-builder)
-
 ## how many runs do 400 zapier agents activities cover?
 
 **in zapier’s inbox example, 400 activities cover 100 runs if each search finds one email.** the agent searches for a keyword, summarises the match, adds a trello card and sends a slack message. [14]

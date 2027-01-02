@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/kimi
 
 outside china, kimi costs $19 a month on plus, $39 on pro, $99 on max and $199 on ultra. [1] all of them include kimi code.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/kimi#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/kimi#how-made)
 
 china has its own prices in yuan, from ¥49 a month for go, which leaves kimi code out. [2] kimi bills api use separately. k3.1 pro costs $2 per million uncached input tokens and $10 per million output tokens. [3]
 
@@ -16,10 +16,10 @@ china has its own prices in yuan, from ¥49 a month for go, which leaves kimi co
 
 | plan | a month | paid yearly | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| plus [1] | $19 | $180 a year ($15 a month) | kimi code | 30 dec 2026 |
-| pro [1] | $39 | $372 a year ($31 a month) | kimi code | 30 dec 2026 |
-| max [1] | $99 | $948 a year ($79 a month) | kimi code | 30 dec 2026 |
-| ultra [1] | $199 | $1,908 a year ($159 a month) | kimi code | 30 dec 2026 |
+| plus [1] | $19 | $180 a year ($15 a month) | kimi code | 2 jan 2027 |
+| pro [1] | $39 | $372 a year ($31 a month) | kimi code | 2 jan 2027 |
+| max [1] | $99 | $948 a year ($79 a month) | kimi code | 2 jan 2027 |
+| ultra [1] | $199 | $1,908 a year ($159 a month) | kimi code | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. prices in yuan are for china. tax can come on top.
 
@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. prices in yu
 - **max** lets you run more agent tasks at once.
 - **ultra** has twice the agent credits of max. consider it if scheduled jobs regularly use up your balance. [1]
 
-see also: [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
+see also: [ai agent swarms](https://dusk.bot/guides/ai-agent-swarms), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
 
 ## why does kimi show two monthly prices?
 
@@ -48,11 +48,11 @@ if you expect to use plus for at least 10 months, the annual plan pays off. for 
 
 | plan | a month | paid yearly | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| go (china) [2] | ¥49 | ¥468 a year (¥39 a month) | no kimi code | 30 dec 2026 |
-| plus (china) [2] | ¥99 | ¥948 a year (¥79 a month) | kimi code | 30 dec 2026 |
-| pro (china) [2] | ¥199 | ¥1,908 a year (¥159 a month) | kimi code | 30 dec 2026 |
-| max (china) [2] | ¥699 | ¥6,708 a year (¥559 a month) | kimi code | 30 dec 2026 |
-| ultra (china) [2] | ¥1,399 | ¥13,428 a year (¥1,119 a month) | kimi code | 30 dec 2026 |
+| go (china) [2] | ¥49 | ¥468 a year (¥39 a month) | no kimi code | 2 jan 2027 |
+| plus (china) [2] | ¥99 | ¥948 a year (¥79 a month) | kimi code | 2 jan 2027 |
+| pro (china) [2] | ¥199 | ¥1,908 a year (¥159 a month) | kimi code | 2 jan 2027 |
+| max (china) [2] | ¥699 | ¥6,708 a year (¥559 a month) | kimi code | 2 jan 2027 |
+| ultra (china) [2] | ¥1,399 | ¥13,428 a year (¥1,119 a month) | kimi code | 2 jan 2027 |
 
 **go, at ¥49 a month, is sold in china only.** it covers documents, presentations and deep research. for kimi code you need plus, which costs ¥50 more a month. [2]
 
@@ -60,9 +60,9 @@ if you expect to use plus for at least 10 months, the annual plan pays off. for 
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| one pool for everything [2] | "Membership features share a monthly credit pool, metered by actual usage." | 30 dec 2026 |
-| kimi code [2] | "Kimi Code has a rolling 5-hour usage limit and no weekly limit." | 30 dec 2026 |
-| unused credits [2] | "Both monthly and annual subscriptions refresh credits monthly, with no rollover." | 30 dec 2026 |
+| one pool for everything [2] | "Membership features share a monthly credit pool, metered by actual usage." | 2 jan 2027 |
+| kimi code [2] | "Kimi Code has a rolling 5-hour usage limit and no weekly limit." | 2 jan 2027 |
+| unused credits [2] | "Both monthly and annual subscriptions refresh credits monthly, with no rollover." | 2 jan 2027 |
 
 **kimi code can hit its rolling limit while you still have monthly credits.** the kimi code console shows when you can try again. [2]
 
@@ -74,11 +74,11 @@ to see what used your credits, click your avatar on the web and open **settings 
 
 | model | input | cached input | output | last read |
 | --- | --- | --- | --- | --- |
-| kimi k3.1 pro [3] | $2 | $0.20 | $10 | 30 dec 2026 |
-| claude sonnet 5.6 [6] | $2 | $0.10 | $10 | 30 dec 2026 |
-| gpt-6.2 sol [7] | $2 | $0.10 | $10 | 30 dec 2026 |
-| deepseek flash, off-peak [8] | $0.15 | $0.003 | $0.60 | 30 dec 2026 |
-| grok 4.7 [9] | $2 | $0.50 | $6 | 30 dec 2026 |
+| kimi k3.1 pro [3] | $2 | $0.20 | $10 | 2 jan 2027 |
+| claude sonnet 5.6 [6] | $2 | $0.10 | $10 | 1 jan 2027 |
+| gpt-6.2 sol [7] | $2 | $0.10 | $10 | 2 jan 2027 |
+| deepseek flash, off-peak [8] | $0.15 | $0.003 | $0.60 | 2 jan 2027 |
+| grok 4.7 [9] | $2 | $0.50 | $6 | 2 jan 2027 |
 
 **kimi k3.1 pro, claude sonnet 5.6 and gpt-6.2 sol charge the same for uncached input and output.** kimi charges twice as much for cached input.
 
@@ -93,8 +93,6 @@ gpt-6.2 sol        $1
 ```
 
 use the [api cost calculator](https://dusk.bot/ai-plans/api-or-plan) to try your own mix of input, cache hits and output.
-
-see also: [openrouter pricing](https://dusk.bot/ai-plans/openrouter)
 
 ## does a kimi membership cover api calls?
 
@@ -124,23 +122,23 @@ yes. kimi still lets you renew these older plans. your benefits and auto-renewal
 
 ## sources
 
-1. [kimi help: international pricing](https://www.kimi.ai/help/membership/membership-pricing), checked 30 december 2026
-2. [kimi help: membership pricing](https://www.kimi.com/en/help/membership/membership-pricing), checked 30 december 2026
-3. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 30 december 2026
+1. [kimi help: international pricing](https://www.kimi.ai/help/membership/membership-pricing), checked 2 january 2027
+2. [kimi help: membership pricing](https://www.kimi.com/en/help/membership/membership-pricing), checked 2 january 2027
+3. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 2 january 2027
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-7. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 30 december 2026
-8. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 30 december 2026
-9. [xai api pricing](https://docs.x.ai/developers/pricing), checked 30 december 2026
+6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
+7. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 2 january 2027
+8. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 2 january 2027
+9. [xai api pricing](https://docs.x.ai/developers/pricing), checked 2 january 2027
 
 ## read next
 
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

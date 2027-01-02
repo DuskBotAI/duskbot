@@ -1,5 +1,5 @@
 ---
-title: "Claude Code pricing (December 2026): plans and API calculator"
+title: "Claude Code pricing (January 2027): plans and API calculator"
 description: "Claude Pro includes Claude Code for $20 a month. Compare Max and Ultra limits, see what two sessions cost and find out when an API key adds charges."
 url: https://dusk.bot/ai-plans/claude-code
 ---
@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-code
 
 claude pro includes claude code for $20 a month or $200 up front for a year. max costs $100 a month and ultra costs $200 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code#how-made) · [Deutsch](https://dusk.bot/de/claude-code-kosten) · [Português](https://dusk.bot/pt-br/claude-code-preco) · [日本語](https://dusk.bot/ja/claude-code-ryokin)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/claude-code#how-made) · [Deutsch](https://dusk.bot/de/claude-code-kosten) · [Português](https://dusk.bot/pt-br/claude-code-preco) · [日本語](https://dusk.bot/ja/claude-code-ryokin)
 
 sign in with your claude account to use your plan's allowance. if you use an api key, anthropic bills by the token even when you have usage left. [2]
 
@@ -16,19 +16,17 @@ sign in with your claude account to use your plan's allowance. if you use an api
 
 | plan | a month | usage | seats | last read |
 | --- | --- | --- | --- | --- |
-| pro [1] | $20 | the base amount (1x), per 5 hours and per week | one person | 30 dec 2026 |
-| max [1] | $100 | 5x pro, per 5 hours and per week | one person | 30 dec 2026 |
-| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | one person | 30 dec 2026 |
-| team, standard seat [1] [3] [13] | $25 | 1.25x pro per session | 2 to 150 | 30 dec 2026 |
-| team, premium seat [1] [3] [13] | $125 | 6.25x pro per session | 2 to 150 | 30 dec 2026 |
+| pro [1] | $20 | the base amount (1x), per 5 hours and per week | one person | 2 jan 2027 |
+| max [1] | $100 | 5x pro, per 5 hours and per week | one person | 2 jan 2027 |
+| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | one person | 2 jan 2027 |
+| team, standard seat [1] [3] [13] | $25 | 1.25x pro per session | 2 to 150 | 2 jan 2027 |
+| team, premium seat [1] [3] [13] | $125 | 6.25x pro per session | 2 to 150 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **every paid claude plan gives you access to claude code.** the free plan doesn't. [1] if you already have a standard team seat, you don't need premium to use claude code. [3]
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
-
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## claude code cost calculator: api or subscription?
 
@@ -90,7 +88,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code)
 
 ## does it cost extra to run two sessions at once?
 
@@ -129,6 +127,8 @@ we make dusk bot, a desktop app for running ai bots. a bot that runs anthropic's
 
 dusk bot is free for personal use on your computer. work requires a license. [11] local [routines](https://dusk.bot/docs/routines) need the app open and your computer awake. [dusk cloud plus](https://dusk.bot/pricing) costs extra and runs them while your computer sleeps. [12]
 
+see also: [claude code ultrareview](https://dusk.bot/guides/claude-code-ultrareview)
+
 ## questions
 
 ### is claude code free?
@@ -145,19 +145,19 @@ no. sign in to the vs code extension with the same claude account you use in the
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
-3. [claude code](https://claude.com/product/claude-code), checked 30 december 2026
-4. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 30 december 2026
-5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
-8. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
-9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 30 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+3. [claude code](https://claude.com/product/claude-code), checked 2 january 2027
+4. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 2 january 2027
+5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
+6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
+7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 2 january 2027
+8. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
+9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 2 january 2027
 10. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 12. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-13. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 30 december 2026
+13. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 2 january 2027
 
 ## read next
 

@@ -1,22 +1,23 @@
 {
   "path": "/guides/claude-code-for-non-developers",
   "type": "guide",
-  "title": "Claude Code for non-developers: start without a terminal",
+  "title": "Claude Code for non-developers | 5 tasks without a terminal",
   "nav": "claude code for non-developers",
   "h1": "claude code for non-developers",
-  "description": "Compare a draft with your notes in Claude Desktop. Try two sample files, copy the prompts and catch an unconfirmed date before it goes into an invitation.",
+  "description": "Try five non-coding tasks in Claude Desktop. Start with two sample files, catch an unconfirmed date and save a corrected invitation without losing the original.",
   "keyword": "claude code for non developers",
   "keywords": [
     "claude code for non programmers",
     "claude code tutorial for non developers",
-    "claude code without terminal"
+    "claude code without terminal",
+    "claude code for non coding tasks"
   ],
-  "answer": "**you can use claude code to compare documents without programming or opening a terminal.**[^9] claude pro includes it for $20 a month.[^10] put copies of your meeting notes and a draft invitation in one folder. open it in claude desktop’s **Code** tab. ask, “which details in the invitation did we agree on? quote the notes.”",
-  "updated": "2026-12-28",
+  "answer": "**you can use claude code to compare documents, organise files and write reports without programming or opening a terminal.**[^9][^18] open the **Code** tab in claude desktop, choose a folder and describe the job in plain english. select **Manual** to review edits before they happen.[^11] as of 31 december 2026, claude pro includes it for {{plans.claude.pro.month}} a month.[^10]",
+  "updated": "2026-12-31",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2026-12-31"
   },
   "tags": [
     "beginners",
@@ -26,10 +27,11 @@
   ],
   "connectors": [],
   "related": [
-    "/guides/what-is-an-ai-agent",
-    "/guides/claude-skills",
-    "/guides/claude-cowork-pricing",
-    "/guides/claude-prompts"
+    "/guides/claude-desktop-download",
+    "/guides/claude-code-memory",
+    "/vs/claude-cowork",
+    "/guides/claude-prompts",
+    "/ai-plans/claude-code"
   ],
   "art": {
     "label": "Claude Code",
@@ -42,46 +44,54 @@
   "og_line": "was saturday ever confirmed?",
   "sections": [
     {
-      "h": "how do i start claude code without a terminal?",
-      "md": "**install [claude desktop](https://code.claude.com/docs/en/desktop-quickstart) and sign in.** claude code comes with the app.[^9]\n\n1. make a new folder. put copies of two short, non-sensitive text files in it, or use the example below.\n2. open **Code** at the top of the sidebar. under the message box, choose **Local**. use **Open folder** to select your new folder.[^9]\n3. select a model. in the **+** menu, choose **Permission mode**, then **Manual**.[^11]\n\n**Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name.[^11][^12]"
+      "h": "what non-coding tasks can i use claude code for?",
+      "md": "**start with a job where the answer is spread across several files.** claude code is an [ai agent](/guides/what-is-an-ai-agent) that can search a folder, read the files it finds and save the result there.[^18]\n\n| what’s in your folder | what to ask claude code |\n| --- | --- |\n| meeting notes and a draft invitation | which details in the invitation did we agree on? quote the notes. |\n| interview transcripts | group comments by topic. give me a quote and filename for each theme. flag anyone who disagrees. |\n| two versions of a supplier’s proposal | show old and new prices and deadlines side by side. include anything the supplier removed. |\n| monthly sales reports saved as csv files | make one table of sales by month. list refunds separately and flag missing months. |\n| files with names like `scan-final-final.pdf` | suggest a name for each file based on its contents. flag duplicate names. don’t rename anything yet. |\n\ni’d try the invitation first. you can tell in a few lines if claude got it wrong."
     },
     {
-      "h": "what should i type for my first non-coding task?",
-      "md": "**ask claude code to separate decisions from suggestions.** try it with these two sample files.\n\n| file | text to put in it |\n| --- | --- |\n| `notes.txt` | we agreed to a book swap. everyone will bring one book. ida will call the library by friday to see if the room is free on saturday. |\n| `invite.txt` | join us at the library on saturday for a book swap. bring one book. |\n\npaste this into the message box. the `@` before each filename tells claude code which file to bring into the conversation.[^11]\n\n```\nread @notes.txt and @invite.txt.\ntell me which files you could read.\ncompare each claim in the invitation with the notes.\nquote the words that support each claim and name the file.\nlist open questions at the end.\nreply here. leave both files unchanged.\n```\n\nif claude misses a file, type `@` and select it by name before you ask again.[^11]"
+      "h": "how do i start claude code without a terminal?",
+      "md": "**install [claude desktop](https://code.claude.com/docs/en/desktop-quickstart) and sign in with your paid claude account.** the **Code** tab comes with the app. you don’t need a code editor or a separate command-line installation.[^9]\n\n1. make a new folder. put copies of two short, non-sensitive text files in it, or use the example below.\n2. open **Code** at the top of the sidebar. under the message box, choose **Local**, then **Open folder**. select your new folder.[^9]\n3. if the message box sits in the middle of the window, choose **Open a folder** first. under **Runs on**, select **Local**.[^11]\n4. pick a model. choose **Manual** from the mode selector or open **+**, then **Permission mode**.[^11]\n\nlook at the mode before your first message. the app remembers your choice for that folder. **Auto** and **Accept edits** can change files without waiting for you.[^11]"
+    },
+    {
+      "h": "what should i type for my first task?",
+      "md": "**ask claude to find anything the invitation promises that the notes don’t confirm.** save these two examples as plain text files in your new folder.\n\n| file | text to put in it |\n| --- | --- |\n| `notes.txt` | we agreed to a book swap. everyone will bring one book. ida will call the library by friday to see if the room is free on saturday. |\n| `invite.txt` | join us at the library on saturday for a book swap. bring one book. |\n\npaste this into the **Code** tab.\n\n```\nread @notes.txt and @invite.txt.\ntell me which files you could read.\nuse only the notes as evidence.\nfor each claim in the invitation, quote the words that confirm it.\nput anything you can’t confirm under open questions.\nreply here. leave both files unchanged.\n```\n\nthe `@` tells claude which file to bring into the conversation. if it misses one, type `@` and select the filename before asking again.[^11]"
     },
     {
       "h": "how do i know if claude got it right?",
-      "md": "**a good reply leaves the date and venue open.** everyone agreed to bring one book. friday is ida’s deadline to call the library. the words “to see if” tell you saturday is still a question.\n\nif claude treats saturday as a booking, point to the exact words it missed.\n\n```\nlook again at “to see if the room is free” in notes.txt.\nmove the date and venue to open questions.\nrewrite the invitation here in two short sentences.\nkeep the one-book rule. don’t change the files.\n```\n\ncompare the result with the [sample reply](#what-does-the-corrected-invitation-look-like). when it reads well, ask claude to save the invitation in a new file called `revised.txt`.\n\nin **Manual**, read the proposed edit and the filename. if claude wants to replace your original invitation, decline.[^9]"
+      "md": "**the book swap is confirmed. saturday at the library is still a question.** friday is ida’s deadline to make a call. the words “to see if” tell you she hasn’t confirmed the room.\n\nif claude treats saturday as a booking, give it this correction.\n\n```\nlook again at “to see if the room is free” in notes.txt.\nmove the date and venue to open questions.\nrewrite the invitation here in two short sentences.\nkeep the one-book rule. don’t change the files.\n```\n\ncompare the result with the [sample reply](#what-does-the-corrected-invitation-look-like). once you’re happy with it, send one more message.\n\n```\nsave the revised invitation as a new file called revised.txt.\nleave notes.txt and invite.txt alone.\n```\n\nin **Manual**, read the proposed change and its filename. decline if claude wants to replace `invite.txt`. after you approve the new file, click its path in the reply to read it.[^9][^11]"
     },
     {
-      "h": "what else can i use claude code for besides coding?",
-      "md": "**claude code can group interview notes, compare proposals or suggest clearer filenames.** it’s an [ai agent](/guides/what-is-an-ai-agent) that can search a folder and edit files.[^18] start with a job you can judge by reading the originals.\n\n- **research notes** “group these interview notes by topic. give me a quote and a filename for each theme. flag anyone who disagrees.”\n- **a revised proposal** “compare the two versions. list changes to prices and deadlines. ignore spelling fixes.”\n- **a cluttered folder** “show the current and suggested names side by side. flag any duplicates. leave the files where they are and don’t rename them yet.”"
+      "h": "can claude code change or delete my files?",
+      "md": "**yes. keep the originals somewhere else and work on copies.** even in **Manual**, claude can read files in the folder without asking, including ones you never mentioned.[^12]\n\n**Manual** asks before ordinary file edits and most commands. if you don’t understand a command, decline it and ask what it would change. click the stop button to interrupt a running task.[^9][^12][^23]\n\nclaude code keeps snapshots of files it edits. a file changed only by a shell command can fall outside that history. don’t count on getting a deleted file back.[^21]"
     },
     {
-      "h": "when should i use claude chat or cowork instead?",
-      "md": "**if all you need is a second opinion on a few lines, paste them into claude chat.** use cowork when you want a finished document.[^2][^10]\n\n| what you want to do | where to start | monthly cost |\n| --- | --- | --- |\n| compare text you paste | claude chat | $0 on the free plan[^10] |\n| review proposed edits to files on your computer | claude code in **Manual** | $20 on pro[^9][^10] |\n| turn notes into a finished slide deck | claude cowork | $20 on pro[^2][^10] |\n\nas of 28 december 2026, one pro subscription covers both claude code and [claude cowork](/guides/claude-cowork-pricing). neither comes with the $0 plan.[^2][^10]\n\nall paid plans include cowork. claude brings it into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs a folder on your computer.[^2][^3]"
+      "h": "how do i get claude code to remember my instructions?",
+      "md": "**save the rules you use every time in a plain text file called `CLAUDE.md`.** put it in the project folder. claude code reads it when you start a new session there.[^20]\n\nfor the book swap, i’d put this in it.\n\n```\nquote the notes for every date and venue.\nkeep proposed dates separate from confirmed bookings.\nsave revised invitations in new files.\n```\n\nkeep saturday’s booking status in `notes.txt`. it might change tomorrow. the rule about confirming dates can stay.\n\n[project instructions](/guides/claude-code-memory) guide claude’s work. keep **Manual** on if you want to approve edits yourself.[^20]"
     },
     {
-      "h": "how do i try the same task in dusk bot?",
-      "md": "**choose claude code for a bot and drop both files into its chat.** for one invitation, i’d stay in claude desktop.\n\nwe make dusk bot, a desktop app for running ai bots. use it if you want a regular editor with its own name, chats and choice of ai.[^1][^4]\n\ndusk bot costs $0 for personal use on your computer. a work licence costs $12 a month. your ai provider bills you separately.[^16][^17]\n\n1. select **New bot**. pick a name, shape and colour. give it a job like “compare my drafts with my notes”. choose claude code and sign in yourself.[^4][^8]\n2. switch from **Full access** to **Ask for approval** for commands and file edits. leave your inbox, messaging and payment apps disconnected.[^6]\n3. drop copies into chat or use **Attach files** for documents, spreadsheets, pictures and screenshots. send the same request without the `@` signs.[^5]\n\nyou can steer the bot as the reply comes in. each tool gets a line in chat. answer approval cards with **Allow** or **Deny**. press [[⌘ .]] on mac or [[Ctrl .]] on windows or linux to stop it.[^4]\n\nnew bots start on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^6]\n\nset **Sending on your behalf** to **Ask every time** to review each one. this setting covers connected apps only. it won’t stop a bot clicking **Send** on a web page.[^6]"
+      "h": "should i use claude chat, cowork or claude code?",
+      "md": "**if you only want a second opinion on a paragraph, paste it into claude chat.** you can try the invitation exercise that way before paying for a plan.[^10]\n\n| what you want to do | where to start |\n| --- | --- |\n| compare two passages you paste | claude chat on the free plan[^10] |\n| review each proposed change to files on your computer | claude code in **Manual**[^9] |\n| turn a folder of notes into a finished slide deck | claude cowork[^2] |\n\nas of 31 december 2026, pro includes both claude code and [cowork](/guides/claude-cowork-pricing) for {{plans.claude.pro.month}} a month. the free plan includes neither. chat and claude code count towards the same [usage limits](/ai-plans/claude-limits).[^2][^10][^19]\n\nclaude brings cowork into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs files on your computer.[^2][^3]"
+    },
+    {
+      "h": "when would i use dusk bot for this?",
+      "md": "**for a single invitation, stay in claude desktop.** we make dusk bot for people who want to text a regular editor with its own chats, memory and choice of ai.[^1][^4][^7]\n\n1. choose **New bot**. give it a name and a job like “compare my drafts with my notes”. pick claude code and sign in yourself.[^4][^8]\n2. choose **Ask for approval** for commands and file changes. leave your inbox and other apps disconnected for this exercise.[^6]\n3. drop both copies into chat or choose **Attach files**. send the same prompt without the `@` signs.[^5]\n\nyou can steer the bot while it works. answer approval cards with **Allow** or **Deny**. press [[⌘ .]] on mac or [[Ctrl .]] on windows or linux to stop it.[^4]\n\nas of 28 december 2026, personal use on your computer costs $0. a work licence costs $12 a month. your ai provider bills you separately.[^16][^17]\n\nif you connect apps later, the defaults matter. a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^6]\n\nthose rules cover composio connections and email. they don’t cover pasted app tokens or a **Send** button in a browser. outlook’s send draft, reply all and forward can also skip the email review card.[^6]"
     }
   ],
   "faq": [
     {
+      "q": "do i need to install git or learn programming to use claude code?",
+      "a": "no. for the text files in this exercise, use the **Code** tab in claude desktop and describe the result you want. if an older windows version asks for git when you open a local folder, update the app.[^9][^11]"
+    },
+    {
       "q": "why can’t i find manual mode in claude code?",
-      "a": "claude code’s cloud sessions don’t offer **Manual**. start a **Local** session instead. open **+**, then **Permission mode**.[^11] if you don’t understand a command, decline it and ask what it would do."
+      "a": "cloud sessions don’t offer **Manual**. start a **Local** session. look under the message box for the mode selector, or open **+**, then **Permission mode**. your organisation can restrict the available modes.[^11]"
     },
     {
       "q": "does local mean my notes stay on my computer?",
-      "a": "no. **Local** means claude code runs on your computer. your prompts and the text claude reads still go to the model over the internet.[^13][^15] remove private details from the copies before you start."
+      "a": "no. **Local** means claude code runs on your computer. your prompts and the contents it reads go to the model over the internet. claude code also saves a transcript on your computer.[^13][^15]\n\nas of 31 december 2026, anthropic lists model training as opt-out on personal plans. open **Settings**, then **Privacy**, and turn off **Help Improve our AI models** to opt out. team and enterprise exclude training by default.[^10][^13][^22]"
     },
     {
       "q": "do i need an api key to use claude code in dusk bot?",
-      "a": "no. as of 28 december 2026, you can sign in to the unmodified claude code app with your own eligible claude plan. read anthropic’s current terms first.[^14]\n\ndusk bot runs anthropic’s own command-line app on the computer where your bot lives. you text the bot.[^8] dusk bot has no model of its own. you can also use an api key or choose a local model for a different setup.[^1]"
-    },
-    {
-      "q": "where does dusk bot save my work?",
-      "a": "files the bot makes appear in chat. on your computer they live in the bot’s folder or a project folder you choose.[^5]\n\ndusk bot can remember your preferences. read or edit the notes in **Memory**, or turn memory off.[^7] keep a deadline in the project notes. save recurring instructions like “quote the source for every date” in a [skill](/guides/claude-skills)."
+      "a": "no. as of 31 december 2026, anthropic allows you to sign in to its unmodified claude code app with your own eligible subscription. read anthropic’s current terms before signing in.[^14]\n\ndusk bot runs that official app on the computer where your bot lives.[^8] dusk bot has no model of its own. you can also use an api key or choose a local model for your bot.[^1]\n\nfiles it makes appear in chat. on your computer they live in the bot’s folder or a project folder you choose.[^5] you can read or edit the bot’s notes in **Memory**. turning off **Let this bot use memory** leaves those notes on disk.[^7]"
     }
   ],
   "sources": [
@@ -92,12 +102,12 @@
     {
       "label": "anthropic: get started with cowork",
       "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic: cowork and claude",
       "url": "https://claude.com/product/cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "dusk bot docs: bots",
@@ -122,37 +132,37 @@
     {
       "label": "anthropic’s guide to starting claude code on desktop",
       "url": "https://code.claude.com/docs/en/desktop-quickstart",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic’s claude plans and prices",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic on files and permission modes in claude desktop",
       "url": "https://code.claude.com/docs/en/desktop",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic on what claude code can read and change",
       "url": "https://code.claude.com/docs/en/permissions",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic on how claude code uses data",
       "url": "https://code.claude.com/docs/en/data-usage",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic’s rules for signing in to claude code",
       "url": "https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "anthropic on what claude sees in a session",
       "url": "https://code.claude.com/docs/en/context-window",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
     },
     {
       "label": "dusk bot account and billing",
@@ -165,13 +175,38 @@
     {
       "label": "anthropic on how claude code works with files",
       "url": "https://code.claude.com/docs/en/how-claude-code-works",
-      "checked": "2026-12-28"
+      "checked": "2026-12-31"
+    },
+    {
+      "label": "anthropic on usage limits across claude apps",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-31"
+    },
+    {
+      "label": "anthropic on project instructions and CLAUDE.md",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-31"
+    },
+    {
+      "label": "anthropic on which file changes claude code can undo",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-31"
+    },
+    {
+      "label": "anthropic’s model improvement privacy settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-31"
+    },
+    {
+      "label": "anthropic on choosing a permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-31"
     }
   ],
   "voice": 2,
   "shot": {
     "id": "permissions",
-    "at": "how do i try the same task in dusk bot?",
+    "at": "when would i use dusk bot for this?",
     "caption": "the dusk bot settings for reviewing file edits and sends through connected apps.",
     "alt": "The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts."
   },

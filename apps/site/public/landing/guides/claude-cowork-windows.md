@@ -26,7 +26,7 @@ web and mobile support lists pro, max, ultra and team, with team in beta there. 
 
 match your distribution and plan to those options before installing.
 
-see also: [claude desktop download](https://dusk.bot/guides/claude-desktop-download), [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+see also: [claude desktop download](https://dusk.bot/guides/claude-desktop-download)
 
 ## the desktop window doesn't keep new tasks local
 
@@ -115,9 +115,9 @@ match the named distribution and keep the beta label visible.
 
 - [**how do i set up the claude chrome extension safely?** give claude its own chrome profile.](https://dusk.bot/guides/claude-chrome-extension)
 - [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
+- [**can i use grok bot on windows?** each command on your pc needs a yes by default.](https://dusk.bot/guides/grok-bot-for-windows)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

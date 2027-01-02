@@ -120,7 +120,7 @@ under **edit details**, add a header called `Authorization` whose value is `Bear
 
 for read-only prs, look for `pull_request_read` in github’s tools and confirm `merge_pull_request` is absent. [1] [13]
 
-see also: [sentry](https://dusk.bot/mcp/sentry), [playwright](https://dusk.bot/mcp/playwright)
+see also: [gitlab](https://dusk.bot/integrations/gitlab), [sentry](https://dusk.bot/mcp/sentry)
 
 ## what it can read and change
 
@@ -242,9 +242,9 @@ enterprise cloud with data residency uses `https://copilot-api.YOUR_SUBDOMAIN.gh
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
+- [**how to set up playwright mcp without saving logins** choose which logins the browser keeps.](https://dusk.bot/mcp/playwright)
+- [**when should i use ultrareview in claude code?** save the cloud review for the bigger change.](https://dusk.bot/guides/claude-code-ultrareview)
+- [**which codex auto review do you need?** one reviews actions. the other reads code.](https://dusk.bot/guides/codex-auto-review)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
-- [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
-- [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

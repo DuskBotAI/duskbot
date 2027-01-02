@@ -43,6 +43,8 @@ see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt), [grok]
 | is there a coding app? [21] [25] | yes, grok build, the new name for cursor | yes, codex, inside the chatgpt desktop app and in the cloud |
 | what can go wrong? [18] [26] | can repeat misleading or wrong facts found in public information | can sound confident when wrong, and can make up quotes or citations |
 
+see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
+
 ## is grok better than chatgpt for breaking news?
 
 yes, if the story starts on x. grok can search public posts as people publish them. [7] either app can search the web for a company's own announcement. [18] [23]
@@ -78,8 +80,6 @@ grok may use regular personal chats for training. [5] openai turns sharing on by
 - in **chatgpt**, turn off **improve the model for everyone** under data controls. you keep your chat history. temporary chat skips training and history unless you save the conversation. [6]
 
 if the chat is sensitive, skip the thumbs up or down. even after you opt out, openai and x may use the conversation behind that rating for training. [6] [7]
-
-see also: [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## is grok bot the same as grok?
 
@@ -139,7 +139,7 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 28. [grok docs: grok bot computer](https://docs.grok.com/grok-bot/computer-and-apps), checked 28 december 2026
 29. [chatgpt help: sora discontinuation](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation), checked 28 december 2026
 30. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 2 january 2027
 
 ## read next
 
@@ -147,7 +147,7 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

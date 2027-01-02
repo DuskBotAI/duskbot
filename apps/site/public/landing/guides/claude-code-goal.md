@@ -58,7 +58,7 @@ claude code normally evaluates each completed turn. if a [subagent](https://dusk
 
 press CtrlO in the terminal to see why the evaluator reached its verdict. [1] the evaluator's tokens count toward your usage on top of the main turn. [1]
 
-see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy), [openclaw commands](https://dusk.bot/guides/openclaw-commands)
+see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy)
 
 ## how do i set a turn limit or stop a goal early?
 

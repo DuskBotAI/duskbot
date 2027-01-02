@@ -28,8 +28,6 @@ agentmelt charges $2,000 to build an agent for one business workflow. [14] ra di
 
 prices as of 28 december 2026, except for manus (12 november 2026).
 
-see also: [enterprise ai agents](https://dusk.bot/guides/enterprise-ai-agent)
-
 ## how much does it cost to have a custom ai agent built?
 
 **agentmelt charges $2,000 for one workflow, such as turning sales figures into a monthly report.** the price includes up to three integrations and 30 days of fixes. optional maintenance costs $99 to $250 a month. [14]
@@ -119,7 +117,7 @@ the x subscription replaced standalone supergrok for new customers on 12 october
 
 before you connect a paid account, look up your local price and your provider’s current terms for automation.
 
-see also: [retell ai voice agent](https://dusk.bot/guides/retell-ai-voice-agent)
+see also: [retell ai voice agent](https://dusk.bot/guides/retell-ai-voice-agent), [claude api pricing](https://dusk.bot/guides/claude-api-pricing)
 
 ## when is it worth paying for hosting?
 

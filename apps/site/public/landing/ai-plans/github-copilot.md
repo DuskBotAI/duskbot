@@ -16,12 +16,12 @@ pro includes 1,500 ai credits worth $15 for chat and agents. on paid plans, code
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] [2] | free | 2,000 completions a month, limited chat and agent use | 30 dec 2026 |
-| pro [1] [2] | $10 | 1,500 ai credits a month | 30 dec 2026 |
-| pro+ [1] [2] | $39 | 7,000 ai credits a month | 30 dec 2026 |
-| max [1] [2] | $100 | 20,000 ai credits a month | 30 dec 2026 |
-| business [1] | $19 | 1,900 ai credits per seat, pooled | 30 dec 2026 |
-| enterprise [1] | $39 | 3,900 ai credits per seat, pooled | 30 dec 2026 |
+| free [1] [2] | free | 2,000 completions a month, limited chat and agent use | 2 jan 2027 |
+| pro [1] [2] | $10 | 1,500 ai credits a month | 2 jan 2027 |
+| pro+ [1] [2] | $39 | 7,000 ai credits a month | 2 jan 2027 |
+| max [1] [2] | $100 | 20,000 ai credits a month | 2 jan 2027 |
+| business [1] | $19 | 1,900 ai credits per seat, pooled | 2 jan 2027 |
+| enterprise [1] | $39 | 3,900 ai credits per seat, pooled | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -54,8 +54,6 @@ same work on pro+         $39
 
 already on pro+? max costs $61 more per month. compare that with what you spend on extra credits. [1]
 
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
-
 ## how many of my copilot credits can github change?
 
 **github can change the flex allowance.** on copilot max, that's half of your 20,000 monthly credits. the base stays fixed. [2]
@@ -74,16 +72,16 @@ including flex, pro+ gives you about a fifth more credits per dollar than pro. m
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| uses credits [2] | "Agent mode, code review, Copilot in the cloud, Copilot CLI, and Copilot app consume GitHub AI Credits." | 30 dec 2026 |
-| completions on the $0 plan, a month [1] | 2,000 | 30 dec 2026 |
-| other agents, from pro [2] | "Access to 3rd party agents (Claude Code and Codex)" | 30 dec 2026 |
-| the flex part [2] | "Flex allotments may change over time." | 30 dec 2026 |
+| uses credits [2] | "Agent mode, code review, Copilot in the cloud, Copilot CLI, and Copilot app consume GitHub AI Credits." | 2 jan 2027 |
+| completions on the $0 plan, a month [1] | 2,000 | 2 jan 2027 |
+| other agents, from pro [2] | "Access to 3rd party agents (Claude Code and Codex)" | 2 jan 2027 |
+| the flex part [2] | "Flex allotments may change over time." | 2 jan 2027 |
 
 **asking copilot chat why a line of code fails uses credits.** accepting a suggested fix as you type costs none. a quick question can use a fraction of a credit. an agent tracing the bug across several files can spend more, depending on the model. [2]
 
 on an individual plan, open [github billing](https://github.com/settings/billing) and select **AI usage**. the [breakdown by model](https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/monitor-ai-usage) shows where your credits went. look under additional usage for spending beyond your plan.
 
-see also: [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding), [github status](https://dusk.bot/status/github)
+see also: [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding), [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [github status](https://dusk.bot/status/github)
 
 ## what happens when i run out of copilot credits?
 
@@ -97,7 +95,7 @@ if you [upgrade midmonth](https://docs.github.com/en/copilot/concepts/billing-an
 
 if you regularly run out in the first week, consider [claude code on claude pro](https://dusk.bot/ai-plans/claude-code-vs-github-copilot) or [codex on chatgpt plus](https://dusk.bot/ai-plans/codex). both have weekly resets and shorter session limits. chatgpt is rolling out a shared allowance for chat and codex. [3] [4]
 
-see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
+see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [cursor student discount](https://dusk.bot/guides/cursor-student-discount)
 
 ## how do i avoid extra charges on copilot business or enterprise?
 
@@ -129,9 +127,9 @@ we make dusk bot, a desktop app for running ai bots. it is free for personal use
 
 ## sources
 
-1. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 30 december 2026
-2. [github copilot plans](https://github.com/features/copilot/plans), checked 30 december 2026
-3. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
+2. [github copilot plans](https://github.com/features/copilot/plans), checked 2 january 2027
+3. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 4. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
@@ -142,7 +140,7 @@ we make dusk bot, a desktop app for running ai bots. it is free for personal use
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
+- [**how much does devin cost?** your team shares the full monthly credit.](https://dusk.bot/ai-plans/devin)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

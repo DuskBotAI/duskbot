@@ -25,8 +25,6 @@ put the tmux settings in `~/.tmux.conf` on the machine running tmux. [4] command
 | leave claude code working without tmux [6] | `/bg` in the conversation, then `claude agents` from the shell | agent view shows which chats need a reply. the machine must stay awake |
 | get a chat back after claude code exited [7] | `claude --resume` in the project folder | choose a saved conversation. you'll need to rerun any interrupted tests |
 
-see also: [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
-
 ## how do i keep claude code running if ssh drops?
 
 start tmux **after you log in over ssh**. starting tmux only on your laptop leaves the remote shell vulnerable to a dropped connection. [1] [2]
@@ -53,7 +51,7 @@ tmux attach -t mysession
 
 try this once with an idle shell before leaving a long job. if tmux disappears at logout, ask whether the linux server has `KillUserProcesses=yes` enabled for your account. that setting can stop tmux when your login ends. [8]
 
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu)
+see also: [claude code over ssh](https://dusk.bot/guides/claude-code-ssh)
 
 ## why does shift+enter send my prompt in tmux?
 
@@ -92,6 +90,8 @@ if a visible pane stays quiet, check your terminal's notification permissions. i
 
 tmux before 3.3 doesn't recognize `allow-passthrough` so omit that line. [4] on those versions or with claude code before v2.1.326, set `preferredNotifChannel` manually. [4] choose `ghostty`, `kitty` or `iterm2` under **local notifications** in claude code's `/config` menu. [9]
 
+see also: [claude code notifications](https://dusk.bot/guides/claude-code-notifications), [claude code tui](https://dusk.bot/guides/claude-code-tui)
+
 ## do i still need tmux if claude code can run in the background?
 
 no. claude code can keep working after you close the terminal. use tmux if you also want to see the test output in the next pane when you return. [2] [6]
@@ -121,6 +121,8 @@ in a regular git checkout, a new background session normally creates a separate 
 commit what you want to keep before deleting a session. deleting it in agent view removes the worktree claude created, including **uncommitted changes**. [6]
 
 claude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available. [13] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode. [13] [6]
+
+see also: [claude code and conductor](https://dusk.bot/guides/claude-code-conductor)
 
 ## what if i reconnect and can't find my tmux session?
 
@@ -192,11 +194,11 @@ yes, if claude code runs in tmux on a server that keeps your session alive. [1] 
 
 ## read next
 
+- [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
 - [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
-- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how do i install and use claude code in vs code?** one chat, from the sidebar to the terminal.](https://dusk.bot/guides/claude-code-vs-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**how do i start a new line in claude code without sending?** start a new line without sending the prompt.](https://dusk.bot/guides/claude-code-new-line)
+- [**why is claude code so slow?** find out where the wait starts.](https://dusk.bot/guides/claude-code-slow)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

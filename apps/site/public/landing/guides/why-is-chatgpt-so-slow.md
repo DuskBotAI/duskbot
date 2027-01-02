@@ -44,8 +44,6 @@ list any files i need to bring over. finish with the next task i should ask for.
 
 if the old chat won't answer at all, copy the last useful reply yourself. add what you've decided since then and what you want done next. [4]
 
-see also: [chatgpt archived chats](https://dusk.bot/guides/chatgpt-archived-chats)
-
 ## why is chatgpt taking so long to start an answer?
 
 **the thinking level controls how long chatgpt can spend working on your question.** a research report can also add work before you get an answer. [2] [6]
@@ -79,6 +77,8 @@ work through these in order. retry the same short question after each change.
 5. **clear the site's saved data.** sign out, clear site data and cookies for `chatgpt.com` in your browser, then sign back in. [3]
 
 if you get an error message instead of a slow reply, use the [chatgpt troubleshooting guide](https://dusk.bot/guides/chatgpt-not-working) to narrow it down.
+
+see also: [claude code running slow](https://dusk.bot/guides/claude-code-slow)
 
 ## what should i send my it team if chatgpt is slow at work?
 
@@ -149,11 +149,11 @@ a delay alone doesn't tell you how much usage you have left. on plus, pro and bu
 
 ## read next
 
+- [**how do i find archived chats in chatgpt?** your archived chats still show up in search.](https://dusk.bot/guides/chatgpt-archived-chats)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 - [**can chatgpt edit photos?** change the background. keep the freckles.](https://dusk.bot/guides/can-chatgpt-edit-photos)
 - [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
-- [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -64,7 +64,7 @@ run `codex login status` in a terminal to see your active sign-in method. [7] wi
 
 on plus and pro, eligible requests can automatically spend existing credits after your included allowance runs out. [2] open **settings > usage** in chatgpt to see what’s left and [when it resets](https://dusk.bot/guides/codex-usage-reset). [8]
 
-if codex picks an unexpected model, look at your codex settings in `~/.codex/config.toml` first. [9] a trusted project can override the model and reasoning effort through `.codex/config.toml` in the project folder. [1]
+if codex picks an unexpected model, look at [your codex settings](https://dusk.bot/guides/codex-config-toml) in `~/.codex/config.toml` first. [9] a trusted project can override the model and reasoning effort through `.codex/config.toml` in the project folder. [1]
 
 ## when should i ask codex to challenge a design?
 
@@ -102,7 +102,7 @@ stay with the plugin to review the change in front of you. if you want claude an
 
 put both on **Ask for approval** before they share a working copy. [3] each still uses its own plan.
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
 
 ## how do i find a background result or cancel a job?
 
@@ -140,6 +140,8 @@ imagine you request a review yourself, then the gate runs after claude’s first
 openai gives no fixed allowance cost per plugin review. even similar tasks can use different amounts depending on the model, context and tools involved. [2]
 
 to turn off automatic reviews, run `/codex:setup --disable-review-gate` in claude code. [1] if you decide to monitor a session with the gate on, use `/codex:setup --enable-review-gate` to enable it. [1]
+
+see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp), [claude code /advisor](https://dusk.bot/guides/claude-code-advisor)
 
 ## questions
 
@@ -179,7 +181,7 @@ enter `/status` inside the codex cli to see remaining usage limits. [8] in claud
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**how do i use the frontend design skill in claude code?** give claude a reason to pick that layout.](https://dusk.bot/guides/claude-code-frontend-design-skill)
-- [**how do i enable lsp in claude code?** find the code behind the name.](https://dusk.bot/guides/claude-code-lsp)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

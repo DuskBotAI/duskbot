@@ -149,12 +149,12 @@ yes. device assistance, phone, messages and whatsapp still work on android. [6] 
 17. [gemini: overview](https://gemini.google/overview/), checked 28 december 2026
 18. [grok docs: faq](https://docs.grok.com/grok/faq), checked 28 december 2026
 19. [gemini help: attach files](https://support.google.com/gemini/answer/14903178?hl=en), checked 28 december 2026
-20. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 30 december 2026
+20. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 2 january 2027
 21. [spacexsi privacy policy, google apps content and model training](https://spacexsi.com/legal/privacy-policy), checked 29 december 2026
 22. [grok build plans with paid third-party models](https://docs.grok.com/x-subscription/usage-limits.md), checked 29 december 2026
 23. [grok build charges for third-party models](https://docs.grok.com/x-subscription/overview), checked 29 december 2026
 24. [gemini help: antigravity on mac](https://support.google.com/gemini/answer/18755601?hl=en), checked 28 december 2026
-25. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
+25. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
 
 ## read next
 

@@ -165,15 +165,15 @@ no. google says you may need to ask the app developer to delete copies it alread
 23. [google calendar api pricing tiers and external agent requirements](https://developers.google.com/workspace/calendar/api/guides/quotas), checked 29 december 2026
 24. [google on copies of account data held by connected apps](https://support.google.com/accounts/answer/14012355?hl=en), checked 29 december 2026
 25. [notion on workspace permissions inherited by mcp tools](https://www.notion.com/help/notion-mcp), checked 29 december 2026
-26. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+26. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 
 ## read next
 
 - [**how do i build an ai agent?** give it one job and a stopping point.](https://dusk.bot/guides/how-to-build-an-ai-agent)
+- [**is chatgpt an ai agent?** look for a task you can cancel.](https://dusk.bot/guides/is-chatgpt-an-ai-agent)
 - [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
-- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -42,7 +42,7 @@ when you open a folder, codex recommends auto if the folder uses version control
 
 if you only want a second opinion on your code, enter `/permissions` in the terminal chat and choose **read-only**. [1]
 
-see also: [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox), [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+see also: [codex auto review](https://dusk.bot/guides/codex-auto-review), [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 ## how do i stop prompts but keep workspace-write?
 
@@ -135,7 +135,7 @@ codex --dangerously-bypass-approvals-and-sandbox
 
 open `~/.codex/config.toml` for your personal defaults. for one trusted project, use its `.codex/config.toml` file instead. [6] on desktop, **settings > configuration > open config.toml** opens your personal file. [9]
 
-with these settings, codex can change writable files without stopping for approval. [1] save both lines together in your codex configuration. [2]
+with these settings, codex can change writable files without stopping for approval. [1] save both lines together in your [codex configuration](https://dusk.bot/guides/codex-config-toml). [2]
 
 ```
 sandbox_mode = "workspace-write"
@@ -188,11 +188,11 @@ yes. codex can inspect files and run commands within the read-only limits withou
 
 ## read next
 
+- [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
-- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
-- [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -27,6 +27,8 @@ commands are from the docs, read 28 december 2026. [2] [3]
 | a code, then silence [3] | in the openclaw dashboard, go to **settings** > **channels** > **dm access requests**. match your user id and choose **approve** | ask again in telegram to get your first answer |
 | private chat works, group stays quiet [4] [5] | add the bot to the group. put the chat id under `groups` and your user id in `groupAllowFrom` | send the bot a status command in the group. reply to its message with your question |
 
+see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
+
 ## how do i get a telegram bot token into openclaw?
 
 open a chat with `@BotFather`, telegram's tool for creating bots. check the handle carefully, then send this in the chat. [1] [2]
@@ -67,7 +69,7 @@ openclaw pairing approve telegram <CODE>
 
 back in telegram, ask your bot which day comes after friday. look for saturday in the reply. that confirms your agent can answer a question in the chat.
 
-see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 ## why is my telegram bot silent even in a private chat?
 
@@ -176,11 +178,11 @@ yes. openclaw can save messages the bot receives from allowed senders even with 
 
 ## read next
 
+- [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
 - [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
 - [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
 - [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
 - [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
 - [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
-- [**how do i connect openclaw to imessage?** keep system integrity protection on.](https://dusk.bot/guides/openclaw-imessage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

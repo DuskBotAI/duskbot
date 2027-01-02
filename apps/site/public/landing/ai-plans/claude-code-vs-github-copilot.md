@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-code-vs-github-copilot
 
 on github copilot pro ($10 a month), claude code spends github credits. [1] on claude pro ($20 a month), claude code shares your chat limits. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code-vs-github-copilot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/claude-code-vs-github-copilot#how-made)
 
 choose copilot for autocomplete and pull request reviews. choose claude pro if you want to hand off a failing test in your terminal and review the fix.
 
@@ -24,8 +24,6 @@ choose copilot for autocomplete and pull request reviews. choose claude pro if y
 on github, the agent uses [actions minutes as well as ai credits](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents#usage-costs).
 
 if the bug only appears in your local changes, open claude code in your project folder. sign in with claude pro to use your claude allowance. [2]
-
-see also: [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
 
 ## is it cheaper to buy both pro plans or copilot pro+?
 
@@ -49,7 +47,7 @@ choose pro+ if you want opus inside copilot. you also get more credits for githu
 | paid yearly | not published | $200 a year ($16.67 a month) | not published | monthly billing only |
 | usage | 1,500 ai credits a month | the base amount (1x), per 5 hours and per week | 20,000 ai credits a month | 5x pro, per 5 hours and per week |
 | coding tool | copilot cli and app | claude code | copilot cli and app | claude code |
-| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
+| last read | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -59,7 +57,7 @@ claude pro and max include chat, research, file editing and scheduled tasks. [4]
 
 say you use up your weekly allowance on tuesday and it resets on friday. starting a new session on wednesday won’t help. if you enable usage credits, anthropic bills the extra work at standard api rates. [6]
 
-see also: [is github down right now?](https://dusk.bot/status/github)
+see also: [copilot cli vs claude code](https://dusk.bot/vs/copilot-cli-vs-claude-code), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [is github down right now?](https://dusk.bot/status/github)
 
 ## how many hours of coding do copilot credits buy?
 
@@ -101,23 +99,23 @@ copilot business pools credits across the team at $19 per seat per month. [3] cl
 
 ## sources
 
-1. [github copilot plans](https://github.com/features/copilot/plans), checked 30 december 2026
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
-3. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 30 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-6. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
-7. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+1. [github copilot plans](https://github.com/features/copilot/plans), checked 2 january 2027
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+3. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
+4. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
+6. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
+7. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 30 december 2026
+9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 2 january 2027
 
 ## read next
 
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

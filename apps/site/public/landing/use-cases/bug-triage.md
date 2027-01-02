@@ -42,7 +42,7 @@ possible match | #208 also mentions an empty export. that report concerns a save
 question | did this export use a saved filter?
 ```
 
-see also: [sentry](https://dusk.bot/integrations/sentry), [gitlab](https://dusk.bot/integrations/gitlab)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [sentry](https://dusk.bot/integrations/sentry)
 
 ## find the observation hiding in the title
 
@@ -118,9 +118,9 @@ leave version blank. if the candidate applies to a single release, the version b
 
 - [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
 - [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

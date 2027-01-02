@@ -177,11 +177,11 @@ open scheduled and look at the latest run. chatgpt can pause a task that needs y
 
 ## read next
 
+- [**what is ai agent orchestration?** split the work when you can name the limit.](https://dusk.bot/guides/ai-agent-orchestration)
 - [**which ai agent platform should i use?** five ways to put an agent to work.](https://dusk.bot/guides/ai-agent-platforms)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
+- [**when does an ai customer service agent count a case as solved?** a handoff can still cost you money.](https://dusk.bot/guides/ai-customer-service-agent)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
-- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**how to connect zapier mcp and limit what it can do** find the email without sending one.](https://dusk.bot/mcp/zapier)
-- [**how to connect zendesk mcp for read-only ticket lookup** one ticket lookup, no write access.](https://dusk.bot/mcp/zendesk)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

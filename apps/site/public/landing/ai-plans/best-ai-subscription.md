@@ -125,28 +125,28 @@ none of these plans covers every task without limits. on chatgpt plus, you can s
 ## sources
 
 1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-2. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-3. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 30 december 2026
-4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
-5. [google ai plans](https://gemini.google/subscriptions/), checked 30 december 2026
-6. [grok plans and pricing](https://grok.com/pricing), checked 30 december 2026
-7. [github copilot plans](https://github.com/features/copilot/plans), checked 30 december 2026
-8. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
-9. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 30 december 2026
-10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
-11. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 30 december 2026
-12. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
+2. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+3. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 2 january 2027
+4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
+5. [google ai plans](https://gemini.google/subscriptions/), checked 2 january 2027
+6. [grok plans and pricing](https://grok.com/pricing), checked 2 january 2027
+7. [github copilot plans](https://github.com/features/copilot/plans), checked 2 january 2027
+8. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 2 january 2027
+9. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 2 january 2027
+10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
+11. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 2 january 2027
+12. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
 13. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-14. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 30 december 2026
-15. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
-16. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+14. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 2 january 2027
+15. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
+16. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 17. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 18. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 19. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-20. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 30 december 2026
-21. [antigravity pricing](https://antigravity.google/pricing), checked 30 december 2026
-22. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 30 december 2026
-23. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
+20. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 2 january 2027
+21. [antigravity pricing](https://antigravity.google/pricing), checked 2 january 2027
+22. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
+23. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 2 january 2027
 
 ## read next
 

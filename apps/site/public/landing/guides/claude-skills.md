@@ -37,7 +37,7 @@ see also: [codex skills](https://dusk.bot/guides/codex-skills)
 
 read its instructions and any scripts before enabling it, especially if someone else made the zip. start with a folder you understand.
 
-see also: [claude code templates](https://dusk.bot/guides/claude-code-templates), [claude design skills](https://dusk.bot/guides/claude-design-skill), [best claude skills](https://dusk.bot/guides/best-claude-skills), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
+see also: [claude code /insights](https://dusk.bot/guides/claude-code-insights), [claude code templates](https://dusk.bot/guides/claude-code-templates), [claude design skills](https://dusk.bot/guides/claude-design-skill), [best claude skills](https://dusk.bot/guides/best-claude-skills), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
 
 ## work out which piece is missing
 

@@ -24,6 +24,8 @@ by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources 
 - **describe a way of working.** explain how the system decides what to do when a room falls through.
 - **describe the wider system.** show how it divides the work and changes the plan as results come in.
 
+see also: [is chatgpt an agent?](https://dusk.bot/guides/is-chatgpt-an-ai-agent)
+
 ## what does each term tell you?
 
 **both terms can describe the same software.** the distinction below follows the broader definition that allows a single agent to work independently. [1] [2]
@@ -47,7 +49,7 @@ ibm’s general ai guide calls agentic ai “a system of multiple AI agents”. 
 
 that’s why it helps to say which definition you’re using. the [guide to ai agents](https://dusk.bot/guides/what-is-an-ai-agent) explains what goes into the program itself.
 
-see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok), [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
 
 ## how would each handle the same meeting request?
 
@@ -57,7 +59,7 @@ see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok), [openclaw vs
 
 **an agentic system with specialists** gives the calendar search to a scheduling agent and the room search to a facilities agent. when their results clash, a coordinator asks for other times that fit the available rooms. [1] [2]
 
-both versions can change course. the second also needs someone to coordinate the work. that’s agent orchestration.
+both versions can change course. the second also needs someone to coordinate the work. that’s [agent orchestration](https://dusk.bot/guides/ai-agent-orchestration).
 
 ## where does generative ai fit?
 

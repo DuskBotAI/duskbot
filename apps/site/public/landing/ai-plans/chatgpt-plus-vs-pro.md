@@ -20,7 +20,7 @@ keep plus for everyday work. choose pro if the shorter limit keeps interrupting 
 | usage | a 5-hour limit and a weekly limit, shared with codex | weekly allowance only, "lowest of the three tiers" | weekly allowance only, "more than pro 100" | weekly allowance only, "highest of the three tiers" |
 | coding tool | codex: web, cli, ide and ios | codex | codex, ultrafast on one model | codex, ultrafast on more models |
 | api credit a month | none | $100 | $200 | $500 |
-| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
+| last read | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -101,20 +101,20 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
-4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 30 december 2026
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
+4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 2 january 2027
 5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-6. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+6. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -31,7 +31,7 @@ clearing a chat cancels any active goal, so let it finish first. [5] type these 
 | long project instructions [1] [2] | `/memory` | open `CLAUDE.md` and move rarely used instructions into a skill |
 | unused connections [1] [6] | `/mcp` | turn off unused servers to skip their tool names and instructions |
 
-see also: [claude pro tokens](https://dusk.bot/guides/how-many-tokens-claude-pro), [claude code pricing](https://dusk.bot/ai-plans/claude-code)
+see also: [claude pro tokens](https://dusk.bot/guides/how-many-tokens-claude-pro), [claude code fast mode](https://dusk.bot/guides/claude-code-fast-mode), [claude code /insights](https://dusk.bot/guides/claude-code-insights)
 
 ## why does claude code use so many tokens?
 
@@ -111,6 +111,8 @@ on older models, set effort before a long chat. changing it midway makes the nex
 
 in the terminal, press `s` to use a model or effort level for this session alone. the effort slider supports this shortcut from claude code v2.1.257. pressing enter on a model or a low effort level saves that choice for future sessions. [2] [8]
 
+see also: [claude code ultrathink](https://dusk.bot/guides/claude-code-ultrathink)
+
 ## why does a new chat already have tokens in it?
 
 claude code loads project instructions, memory and tool names before you type. in fullscreen mode, expand the context view to see individual files. [3]
@@ -171,11 +173,11 @@ a subagent can read a long log and return a short summary, but its requests stil
 
 ## read next
 
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

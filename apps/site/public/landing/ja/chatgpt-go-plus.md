@@ -107,7 +107,7 @@ OpenAIは無料版より多く生成できると案内していますが、日�
 
 ## 出典
 
-1. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2026年12月30日
+1. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2027年1月2日
 2. [OpenAI公式ヘルプ｜ChatGPTの広告とプライバシー設定（英語）](https://help.openai.com/en/articles/20001047)、確認日 2026年12月29日
 3. [OpenAI公式ヘルプ｜ChatGPT Goの機能とプラン変更（英語）](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go)、確認日 2026年12月29日
 4. [OpenAI公式ヘルプ｜ChatGPTのモデルと推論レベルの選び方（英語）](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt)、確認日 2026年12月29日

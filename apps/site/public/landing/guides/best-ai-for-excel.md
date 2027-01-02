@@ -25,7 +25,7 @@ copilot, claude and chatgpt edit workbooks in excel. gemini edits in google shee
 | chatgpt file upload (web) [11] [12] [13] [14] | starts at $0 a month [36] | analyzes a copy. inspect the calculation or chart in chat | about 50 mb per file, depending on row size [13] | openai and providers in the us and elsewhere. personal training is opt-out |
 | gemini in google sheets (web) [5] [16] [17] [18] [33] | google ai pro, $19.99 a month, or ultra from $99.99 a month. [5] | open the `.xlsx` in sheets. choose **file**, then **save as google sheets**. preview, apply or undo edits in the copy. [16] [33] | you must be 18 or older. [17] 20 million cells or 100 mb for a converted sheet [38] | stays in workspace by default. no training on sheet content |
 
-see also: [excel](https://dusk.bot/integrations/excel), [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
+see also: [excel](https://dusk.bot/integrations/excel), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## how do i get an excel formula for free without uploading my file?
 
@@ -197,14 +197,14 @@ deleting the conversation leaves any copy saved separately in library or space. 
 32. [better analyst on its former name formula bot and excel formula generation](https://betteranalyst.com/), checked 29 december 2026
 33. [google on converting an excel workbook to sheets while keeping the original unchanged](https://support.google.com/docs/answer/9331167), checked 29 december 2026
 34. [microsoft: rows per excel worksheet](https://support.microsoft.com/en-us/excel/excel-specifications-and-limits), checked 29 december 2026
-35. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-36. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+35. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+36. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 37. [gptexcel: free plan](https://gptexcel.uk/pricing), checked 29 december 2026
 38. [google: size limits when converting a workbook to sheets](https://support.google.com/drive/answer/37603?hl=en), checked 29 december 2026
 
 ## read next
 
-- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
+- [**what's the best ai for an editable powerpoint?** click the title before you send the deck.](https://dusk.bot/guides/best-ai-for-powerpoint)
 - [**how do i install and use claude for excel?** follow a total back to its source cells.](https://dusk.bot/guides/claude-for-excel)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)

@@ -294,7 +294,7 @@ not for make. make offers its ai provider on every plan. on a paid plan, you can
 47. [make core monthly price and credit allowance with annual billing](https://www.make.com/blog/best-ai-agent-platforms), checked 29 december 2026
 48. [botpress definition of a conversation](https://botpress.com/blog/pricing-update-may-2026), checked 29 december 2026
 49. [n8n cloud trial duration](https://support.n8n.io/article/can-i-get-n-8-n-for-free), checked 29 december 2026
-50. [zapier pricing](https://zapier.com/pricing), checked 30 december 2026
+50. [zapier pricing](https://zapier.com/pricing), checked 2 january 2027
 51. [relevance ai free plan status](https://relevanceai.com/docs/admin/subscriptions/new-pricing), checked 29 december 2026
 52. [relevance ai pro price in the plan guide](https://relevanceai.com/docs/get-started/pricing.md), checked 29 december 2026
 
@@ -304,7 +304,7 @@ not for make. make offers its ai provider on every plan. on a paid plan, you can
 - [**what does ai agent architecture look like?** the model asks. the runtime decides.](https://dusk.bot/guides/ai-agent-architecture)
 - [**what are some real examples of ai agents?** nine real jobs, two you can try today.](https://dusk.bot/guides/ai-agent-examples)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
-- [**can ai agents talk to each other?** the beeps were in the instructions.](https://dusk.bot/guides/ai-agents-talking-to-each-other)
-- [**which ai marketing agent should a small team use?** a week of drafts you can review.](https://dusk.bot/guides/ai-marketing-agent)
+- [**what is ai agent orchestration?** split the work when you can name the limit.](https://dusk.bot/guides/ai-agent-orchestration)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -27,7 +27,7 @@ for work, microsoft also sells copilot separately. make sure you have a license 
 | eligible business subscription [4] [9] | copilot chat | look under your name in copilot |
 | microsoft 365 e7 or copilot add-on [4] [5] | copilot with work data | confirm your powerpoint license |
 
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## where's the copilot button and how do i keep my template?
 
@@ -62,6 +62,8 @@ turn the attached word document into a launch review for team leads. open with t
 3. answer any follow-up questions about the design or images. if you skip them, copilot decides. [1]
 
 **before you generate the slides**, read the suggested outline. add missing sections and delete ones you don't need. [2] if the opening covers project history, ask for the launch decision up front. then generate the draft. [2]
+
+see also: [ai for powerpoint](https://dusk.bot/guides/best-ai-for-powerpoint)
 
 ## how do i shorten one slide and add speaker notes?
 
@@ -138,11 +140,11 @@ no. in powerpoint live, each attendee controls their own view of the interactive
 
 ## read next
 
+- [**claude vs copilot for word and excel** copilot can use claude in word and excel.](https://dusk.bot/vs/claude-vs-copilot)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**how do i make slides with claude?** pick the app that keeps your charts editable.](https://dusk.bot/guides/claude-slides)
 - [**how to set up read-only sharepoint mcp** find the library before opening a file.](https://dusk.bot/mcp/sharepoint)
 - [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**what's the best ai for excel?** get the formula without sharing payroll.](https://dusk.bot/guides/best-ai-for-excel)
-- [**does copilot use chatgpt?** a shared model doesn't share your chats.](https://dusk.bot/guides/does-copilot-use-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

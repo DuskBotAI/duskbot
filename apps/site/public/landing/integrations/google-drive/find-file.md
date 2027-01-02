@@ -65,7 +65,7 @@ workshop-press-certificate-copy.pdf: changed friday; viewing link
 two candidates to open for a validity review.
 ```
 
-see also: [when google drive last had trouble](https://dusk.bot/status/google-drive)
+see also: [google drive](https://dusk.bot/mcp/google-drive), [when google drive last had trouble](https://dusk.bot/status/google-drive)
 
 ## what can go wrong
 

@@ -40,7 +40,7 @@ open the tab inside the terminal session where you noticed the change. commands 
 
 say only your user file and the shared file set `spinnerTipsEnabled`. the team's `true` beats your `false`, even if `Project local settings` appears because you saved a permission there. to hide the tips in this project, set `spinnerTipsEnabled` to `false` in the local file. [1] [3]
 
-see also: [claude code status line](https://dusk.bot/guides/claude-code-status)
+see also: [claude code output styles](https://dusk.bot/guides/claude-code-output-styles), [claude code status line](https://dusk.bot/guides/claude-code-status)
 
 ## what should i put in my first settings.json?
 
@@ -68,7 +68,7 @@ save this starter in `~/.claude/settings.json` for your own terminal sessions. i
 
 start a new terminal session and look for **manual mode on** below the claude code prompt. [9]
 
-see also: [claude code templates](https://dusk.bot/guides/claude-code-templates), [codex hooks](https://dusk.bot/guides/codex-hooks)
+see also: [claude code modes](https://dusk.bot/guides/claude-code-modes), [claude code templates](https://dusk.bot/guides/claude-code-templates)
 
 ## which file did a permission rule come from?
 
@@ -107,6 +107,8 @@ claude doctor
 - **the shared file is missing.** claude code looks for `.claude/settings.json` in the session's working folder. starting in a subfolder can miss the team's file even when the local file loads. start at the repository root if that's where the shared file lives. [1]
 - **the model stayed the same.** claude code reloads most settings as you edit, but reads `model` at startup. open a new session. at launch, the `--model` flag beats the `ANTHROPIC_MODEL` environment variable, which beats the file value. [1] [7]
 - **the starting mode differs in vs code.** the extension ignores both project files when choosing the starting mode. look at `claudeCode.initialPermissionMode` in the extension settings. [9]
+
+see also: [claude code environment variables](https://dusk.bot/guides/claude-code-environment-variables)
 
 ## where is managed-settings.json on my computer?
 
@@ -160,11 +162,11 @@ set `DISABLE_ERROR_REPORTING` the same way to stop separate reports to an error 
 
 ## read next
 
+- [**how do i stop claude code asking for permission every time?** run the tests. ask before a push.](https://dusk.bot/guides/claude-code-permissions)
+- [**how does claude code turn a prompt into a file edit?** the model chooses. the tool edits.](https://dusk.bot/guides/claude-code-architecture)
+- [**how do i change the model in claude code?** change the model without losing the chat.](https://dusk.bot/guides/claude-code-change-model)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 - [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
-- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
-- [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

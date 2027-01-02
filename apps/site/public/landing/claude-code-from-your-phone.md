@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
+see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
 
 **where the work happens while you hold the phone**
 
@@ -45,6 +45,8 @@ in vs code or the desktop app's **code** tab, type `/remote-control` in the prom
 
 to connect future terminal sessions automatically, open `/config` and turn on **enable remote control for all sessions**. [1]
 
+see also: [codex remote control](https://dusk.bot/guides/codex-remote-control)
+
 ## how do i approve claude code commands from my phone?
 
 **open the session in the claude app, read the command and approve or deny it.** permission requests wait for your answer even if you miss the alert. [1]
@@ -54,6 +56,8 @@ to connect future terminal sessions automatically, open `/config` and turn on **
 - **to hear when work finishes**, enable **push when claude decides**. you can also ask claude to notify you when the tests finish. [1]
 
 both session types offer **accept edits**, **plan** and **auto** when available. only remote control offers **manual** on mobile. you can't select **bypass permissions** in the app. [4]
+
+see also: [claude code notifications](https://dusk.bot/guides/claude-code-notifications)
 
 ## why am i missing approval notifications?
 
@@ -74,6 +78,8 @@ see also: [claude dispatch](https://dusk.bot/guides/claude-dispatch)
 3. describe the task and send it. you can close the app and come back later. [2]
 
 by default, claude works on a fresh copy of that branch on anthropic's computers. it can't see edits you haven't pushed. the work counts towards your plan limits. there's no separate charge for the computer. [2]
+
+see also: [claude code teleport](https://dusk.bot/guides/claude-code-teleport)
 
 ## why is claude code remote control not working?
 

@@ -31,7 +31,8 @@
   "related": [
     "/use-cases/email-triage",
     "/use-cases/invoice-follow-up",
-    "/use-cases/expense-reports"
+    "/use-cases/expense-reports",
+    "/integrations/gmail/fetch-emails"
   ],
   "art": {
     "props": [

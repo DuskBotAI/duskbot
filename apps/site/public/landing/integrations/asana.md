@@ -80,7 +80,7 @@ every thursday at 2, find the named contractor's tasks in the design project in 
 
 thursdays at 14:00 · a task-by-task reply list for the contractor check-in
 
-see also: [monday.com](https://dusk.bot/integrations/monday), [google tasks](https://dusk.bot/integrations/google-tasks), [trello](https://dusk.bot/integrations/trello)
+see also: [google tasks](https://dusk.bot/integrations/google-tasks), [monday.com](https://dusk.bot/integrations/monday), [trello](https://dusk.bot/integrations/trello)
 
 ## what it asks you first
 

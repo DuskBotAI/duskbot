@@ -33,7 +33,8 @@
   "related": [
     "/integrations/google-calendar",
     "/integrations/outlook",
-    "/use-cases/daily-briefing"
+    "/use-cases/daily-briefing",
+    "/integrations/gmail/fetch-emails"
   ],
   "art": {
     "props": [

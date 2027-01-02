@@ -25,7 +25,7 @@ these are direct api rates in us dollars per million tokens on 28 december 2026.
 | deepseek flash [1] | long computer tasks on a budget [24] | $0.15 off-peak, $0.30 peak | $0.003 off-peak, $0.006 peak | $0.60 off-peak, $1.20 peak | $0.027 off-peak, $0.054 peak [21] |
 | kimi k3.1 pro [1] | financial research and modelling [25] | $2 | $0.20 | $10 | $0.40 [26] |
 
-see also: [hermes vs claude code](https://dusk.bot/vs/hermes-agent-vs-claude-code), [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
+see also: [hermes vs claude code](https://dusk.bot/vs/hermes-agent-vs-claude-code), [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude)
 
 ## when does a long prompt change the price?
 
@@ -226,16 +226,16 @@ deepseek stores data in china. its privacy policy lets it train on your chats un
 35. [hermes: model requirements](https://hermesagent.com/docs/getting-started/quickstart.md), checked 29 december 2026
 36. [hermes: matching ollama context length](https://hermesagent.com/docs/reference/faq.md), checked 29 december 2026
 37. [hermes: prompt caching after a fallback](https://hermesagent.com/docs/user-guide/features/fallback-providers.md), checked 29 december 2026
-38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 39. [kimi help: data usage](https://www.kimi.com/en/help/others/data-usage), checked 28 december 2026
 
 ## read next
 
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
+- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 - [**which claude model should i use?** sonnet on free, opus on pro and max.](https://dusk.bot/guides/best-claude-model)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

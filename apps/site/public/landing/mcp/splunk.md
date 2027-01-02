@@ -131,7 +131,7 @@ under **edit details**, add a header called `Authorization` whose value is `Bear
 
 look for `splunk_list_fired_alerts` in your app’s tools. if you requested alerts alone and see other tools, review the role mappings before proceeding. [1] [8]
 
-see also: [grafana](https://dusk.bot/mcp/grafana), [okta](https://dusk.bot/mcp/okta), [databricks](https://dusk.bot/mcp/databricks)
+see also: [grafana](https://dusk.bot/mcp/grafana), [okta](https://dusk.bot/mcp/okta), [databricks](https://dusk.bot/mcp/databricks), [kubernetes](https://dusk.bot/mcp/kubernetes)
 
 ## what it can read and change
 
@@ -253,8 +253,8 @@ when two apps share a search name, splunk picks the first app alphabetically. pa
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
+- [**which mcp servers should i add to claude code?** pick the server that saves you a copy and paste.](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 - [**how do i get a claude api key?** your key gets a separate bill.](https://dusk.bot/guides/claude-api-key)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
-- [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

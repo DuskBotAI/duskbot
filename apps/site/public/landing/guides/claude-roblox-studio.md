@@ -206,7 +206,7 @@ on windows, look in `%LOCALAPPDATA%\Claude\logs` first. [15] if you can’t find
 18. [anthropic on installing and signing in to claude desktop](https://support.claude.com/en/articles/10065433-install-claude-desktop), checked 29 december 2026
 19. [anthropic on signing in to claude code with a claude subscription](https://code.claude.com/docs/en/quickstart), checked 29 december 2026
 20. [claude help: minimum age requirement](https://support.claude.com/en/articles/13117299-minimum-age-requirement-access-restriction), checked 29 december 2026
-21. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+21. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
 
 ## read next
 

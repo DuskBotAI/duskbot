@@ -32,7 +32,8 @@
     "/routines/typeform-new-responses-summary",
     "/integrations/calendly",
     "/for/small-business-owners",
-    "/use-cases/meeting-notes"
+    "/use-cases/meeting-notes",
+    "/integrations/google-sheets/append-values-to-spreadsheet"
   ],
   "art": {
     "props": [

@@ -26,7 +26,7 @@ claude code starts with your organization's instructions, then your preferences.
 | as needed [1] | topic files beside `MEMORY.md` | notes claude writes about your preferences, corrections, project decisions and where to find outside information |
 | in a subfolder [1] | nested `CLAUDE.md` and `CLAUDE.local.md` | extra instructions once claude reads, writes or edits another file in that subfolder |
 
-see also: [claude code rules](https://dusk.bot/guides/claude-code-rules), [claude memory](https://dusk.bot/guides/claude-memory)
+see also: [claude memory](https://dusk.bot/guides/claude-memory)
 
 ## how do i see which files claude code loaded?
 
@@ -43,7 +43,7 @@ look under **memory files** for the path you expected. the `/memory` menu also l
 
 commands from the docs, read 28 december 2026. [2]
 
-see also: [claude code /compact](https://dusk.bot/guides/claude-code-compact)
+see also: [claude code architecture](https://dusk.bot/guides/claude-code-architecture)
 
 ## what does claude code auto memory save on its own?
 
@@ -176,11 +176,11 @@ claude code looks for the managed file in a system folder. your organization can
 
 ## read next
 
+- [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
+- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

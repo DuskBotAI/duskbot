@@ -1,5 +1,5 @@
 ---
-title: "Cursor pricing (December 2026): Grok Build plans and limits"
+title: "Cursor pricing (January 2027): Grok Build plans and limits"
 description: "Cursor is now Grok Build. Plus costs $8 a month and Premium costs $30. Claude costs extra on Premium. See what you give up if you leave Cursor Pro."
 url: https://dusk.bot/ai-plans/cursor
 ---
@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/cursor
 
 cursor, now called grok build, has a $0 plan with limited agent requests. [1] monthly prices are $8 for plus, $30 for premium, $100 for super and $200 for ultra. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/cursor#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/cursor#how-made)
 
 new subscribers need premium or higher to use claude or gpt. both cost extra from the first request. [3] you can keep an existing cursor pro plan. [2]
 
@@ -16,11 +16,11 @@ new subscribers need premium or higher to use claude or gpt. both cost extra fro
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [2] [4] | free | - | limited | 30 dec 2026 |
-| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 30 dec 2026 |
-| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 30 dec 2026 |
-| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 30 dec 2026 |
-| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 30 dec 2026 |
+| free [2] [4] | free | - | limited | 2 jan 2027 |
+| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 2 jan 2027 |
+| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 2 jan 2027 |
+| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 2 jan 2027 |
+| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -47,7 +47,7 @@ the estimate covers grok and composer only. claude and gpt need premium or highe
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [devin pricing](https://dusk.bot/ai-plans/devin)
+see also: [cursor usage limits](https://dusk.bot/guides/cursor-usage-limits), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [cursor rules](https://dusk.bot/guides/cursor-rules), [cursor vs windsurf](https://dusk.bot/vs/cursor-vs-windsurf)
 
 ## how much does claude add to my cursor bill?
 
@@ -70,11 +70,11 @@ we assume 3 million input tokens per hour, 92% from cache, and 40,000 output tok
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 30 dec 2026 |
-| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 30 dec 2026 |
-| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 30 dec 2026 |
-| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 30 dec 2026 |
-| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 30 dec 2026 |
+| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 2 jan 2027 |
+| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 2 jan 2027 |
+| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 2 jan 2027 |
+| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 2 jan 2027 |
+| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 2 jan 2027 |
 
 **keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.
 
@@ -118,16 +118,16 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 
 ## sources
 
-1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 30 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 30 december 2026
-4. [grok plans and pricing](https://grok.com/pricing), checked 30 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
-6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-7. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 2 january 2027
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 2 january 2027
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 2 january 2027
+4. [grok plans and pricing](https://grok.com/pricing), checked 2 january 2027
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 2 january 2027
+6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
+7. [claude pricing](https://claude.com/pricing), checked 2 january 2027
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 30 december 2026
+10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 2 january 2027
 
 ## read next
 
@@ -135,7 +135,7 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 - [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**which grok cli is official and how do i install it?** two tools answer to the same command.](https://dusk.bot/guides/grok-cli)
+- [**how to cancel your cursor subscription** stop the renewal and trace the last charge.](https://dusk.bot/guides/cancel-cursor-subscription)
+- [**where did cursor background agents go?** find the cloud button and price a run.](https://dusk.bot/guides/cursor-cloud-agents)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

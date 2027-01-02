@@ -38,7 +38,7 @@ an unspecified card requirement means the maker's plan page doesn't say. no publ
 | zed with your own key [21] [22] [40] | editor included. your provider sets usage and resets | your provider's models | depends on provider | your provider's policy applies |
 | ollama on your computer [23] [24] [31] [42] | local inference. no cloud quota to reset | a download such as codegemma | no for local use | no. local prompts stay on your computer |
 
-see also: [ai for students](https://dusk.bot/guides/best-ai-for-students)
+see also: [ai for programming](https://dusk.bot/guides/best-ai-for-programming), [ai for students](https://dusk.bot/guides/best-ai-for-students), [cursor student discount](https://dusk.bot/guides/cursor-student-discount)
 
 ## which free coding assistant should i use to learn python?
 
@@ -72,8 +72,6 @@ github asks for a personal account, current enrollment and proof you're studying
 if you see a paid checkout, leave it there. github says the benefit can take several days to appear. contact github support if it still hasn't arrived. [28]
 
 copilot student gives you no monthly cap on code completions. [1] chat still draws on an allowance, and github picks the model automatically. [1]
-
-see also: [claude code student discount](https://dusk.bot/guides/claude-code-student-discount)
 
 ## what's a good free coding tool for the terminal?
 
@@ -230,13 +228,13 @@ cognition gives conflicting minimum ages for devin. its platform terms say 13 or
 50. [opencode on which files snapshots can restore and when git is required](https://opencode.ai/docs/snapshots/), checked 29 december 2026
 51. [kilo on checkpoints and file recovery when rewinding a conversation](https://kilo.ai/docs/code-with-ai/features/checkpoints), checked 29 december 2026
 52. [ollama on the codegemma instruct variant and its chat command](https://ollama.com/library/codegemma:instruct), checked 29 december 2026
-53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 30 december 2026
+53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 2 january 2027
 54. [devin on what the free plan includes](https://devin.ai/pricing), checked 29 december 2026
 55. [grok build on free plan features and usage limits](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing), checked 29 december 2026
 56. [kiro on the recurring free allowance](https://kiro.dev/docs/billing/), checked 29 december 2026
 57. [google on the individual antigravity allowance](https://antigravity.google/pricing/), checked 29 december 2026
 58. [devin on the free plan's access to swe-2 flash](https://docs.devin.ai/desktop/models), checked 29 december 2026
-59. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+59. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 60. [kiro on models available to free accounts](https://kiro.dev/faq/), checked 29 december 2026
 61. [ollama on eligibility to use its services](https://ollama.com/terms), checked 29 december 2026
 62. [zed on the default context length sent to ollama](https://zed.dev/docs/ai/use-a-local-model.md), checked 29 december 2026
@@ -250,7 +248,7 @@ cognition gives conflicting minimum ages for devin. its platform terms say 13 or
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
-- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

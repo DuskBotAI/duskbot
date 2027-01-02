@@ -29,7 +29,7 @@ commands from the docs, read 28 december 2026. [1] [3]
 | a linux prompt in ubuntu [1] [3] | linux in wsl. use wsl 2 for the bash sandbox | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | the installer has finished [1] [5] | a fresh window in the same shell | run `claude --version` first. if you see a version number, run `claude` in your project folder and sign in |
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli), [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [codex on windows](https://dusk.bot/guides/codex-windows), [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
 ## how do i install claude code in powershell?
 
@@ -191,11 +191,11 @@ no. the [claude plans that include claude code](https://dusk.bot/ai-plans/claude
 
 ## read next
 
+- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
 - [**how to install claude code on ubuntu** use your laptop to sign in on a server.](https://dusk.bot/guides/install-claude-code-ubuntu)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

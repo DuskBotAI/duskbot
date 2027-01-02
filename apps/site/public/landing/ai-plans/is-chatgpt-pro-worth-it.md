@@ -156,11 +156,11 @@ no. openai lists an option to opt out of training on both plus and pro. [2] don'
 ## sources
 
 1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 3. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-4. [openai help: using skydive on mac and windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), checked 30 december 2026
-5. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 30 december 2026
-6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+4. [openai help: using skydive on mac and windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), checked 2 january 2027
+5. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 2 january 2027
+6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
 7. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
 
 ## read next

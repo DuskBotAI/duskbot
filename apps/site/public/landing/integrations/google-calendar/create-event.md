@@ -22,8 +22,6 @@ ask for availability separately. google emails all guests by default; dusk treat
 
 this action books without looking for clashes. ask [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability) first. got a detail wrong after booking? fix it with [patch event](https://dusk.bot/integrations/google-calendar/create-event).
 
-see also: [calendly](https://dusk.bot/integrations/calendly)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -116,6 +114,8 @@ give the date, time zone and duration. ambiguity costs calendar space.
 
 event creation is a change. ask to review before creation.
 
+see also: [students](https://dusk.bot/for/students)
+
 ## questions
 
 ### can i ask for a whole-day event instead of choosing hours?
@@ -140,10 +140,10 @@ event creation is a change. ask to review before creation.
 ## read next
 
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

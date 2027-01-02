@@ -16,20 +16,18 @@ free ($0) and go ($8 a month) offer a limited desktop trial. [2] for longer sess
 
 | plan | a month | coding tool | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [7] | free | codex, in the desktop app only, limited | "unlimited text chats", limited uploads, images and research | 30 dec 2026 |
-| go [2] [7] | $8 | codex, "limited trial access" | more messages with tools, uploads and images than free | 30 dec 2026 |
-| plus [1] [4] [7] | $20 | codex: web, cli, ide and ios | a 5-hour limit and a weekly limit, shared with codex | 30 dec 2026 |
-| pro 100 [3] [7] | $100 | codex | weekly allowance only, "lowest of the three tiers" | 30 dec 2026 |
-| pro 200 [3] [7] | $200 | codex, ultrafast on one model | weekly allowance only, "more than pro 100" | 30 dec 2026 |
-| pro 500 [3] [7] | $500 | codex, ultrafast on more models | weekly allowance only, "highest of the three tiers" | 30 dec 2026 |
+| free [7] | free | codex, in the desktop app only, limited | "unlimited text chats", limited uploads, images and research | 2 jan 2027 |
+| go [2] [7] | $8 | codex, "limited trial access" | more messages with tools, uploads and images than free | 2 jan 2027 |
+| plus [1] [4] [7] | $20 | codex: web, cli, ide and ios | a 5-hour limit and a weekly limit, shared with codex | 2 jan 2027 |
+| pro 100 [3] [7] | $100 | codex | weekly allowance only, "lowest of the three tiers" | 2 jan 2027 |
+| pro 200 [3] [7] | $200 | codex, ultrafast on one model | weekly allowance only, "more than pro 100" | 2 jan 2027 |
+| pro 500 [3] [7] | $500 | codex, ultrafast on more models | weekly allowance only, "highest of the three tiers" | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **you can try codex on chatgpt free as desktop access rolls out.** both free and go run gpt-6 luna at standard speed. neither plan covers the cli. [1]
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
-
-see also: [codex free trial](https://dusk.bot/guides/is-codex-free)
 
 ## how many codex messages does plus include?
 
@@ -140,13 +138,13 @@ no. openai support can't reset codex or chatgpt usage limits. [3] if you don't w
 
 ## sources
 
-1. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
-2. [codex pricing](https://chatgpt.com/codex/pricing/), checked 30 december 2026
+1. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
+2. [codex pricing](https://chatgpt.com/codex/pricing/), checked 2 january 2027
 3. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 4. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-5. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 30 december 2026
+5. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 2 january 2027
 6. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 10. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)

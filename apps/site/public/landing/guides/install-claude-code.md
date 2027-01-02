@@ -93,6 +93,8 @@ if you get a version number but no session, run this read-only check of the inst
 claude doctor
 ```
 
+see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
+
 ## how do i fix these five claude code install errors?
 
 if your editor only shows exit code 1, start `claude` in the same project's terminal. look for the specific error there. [8]
@@ -160,8 +162,6 @@ Test-Path "$env:USERPROFILE\.local\bin\claude.exe"
 `False` means the native file is missing. if you see `True` but windows can't find the command, open **environment variables**. add `%USERPROFILE%\.local\bin` to your **user path**. [5]
 
 open a fresh terminal and repeat the version check after any path change. [5]
-
-see also: [claude and roblox studio](https://dusk.bot/guides/claude-roblox-studio)
 
 ## will claude code run on my computer?
 

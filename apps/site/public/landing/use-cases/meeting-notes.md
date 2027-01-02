@@ -64,7 +64,7 @@ open questions
 “should we switch to foil for the full run?”
 ```
 
-see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [miro](https://dusk.bot/integrations/miro)
+see also: [miro](https://dusk.bot/integrations/miro), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
 
 ## how do i tell if a date is a deadline?
 
@@ -143,7 +143,7 @@ a desktop routine pauses while your computer sleeps or dusk bot is closed. if yo
 ## read next
 
 - [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)

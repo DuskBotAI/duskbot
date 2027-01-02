@@ -96,7 +96,7 @@ Se você comprou pela App Store ou pelo Google Play, espere alguns minutos e rei
 
 ## Fontes
 
-1. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
+1. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 2 de janeiro de 2027
 2. [OpenAI: recursos, limites e cobrança do ChatGPT Go (em inglês)](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), acesso em 29 de dezembro de 2026
 3. [OpenAI: como escolher o modelo e o nível de raciocínio no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), acesso em 29 de dezembro de 2026
 4. [OpenAI: anúncios e controles de privacidade no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001047), acesso em 29 de dezembro de 2026

@@ -134,7 +134,7 @@ for a subscription bought directly from anthropic, cancellation happens when you
 
 anthropic requests cancellation and a refund from google play. check google play and cancel there if your plan is still active. [5]
 
-apple subscribers must cancel the subscription themselves or apple will keep charging them. anthropic can’t refund app store subscriptions. [5]
+apple subscribers must [cancel the subscription](https://dusk.bot/guides/cancel-claude-subscription) themselves or apple will keep charging them. anthropic can’t refund app store subscriptions. [5]
 
 ### why can’t i find learning commons in my district account?
 

@@ -54,6 +54,8 @@ if a time is missing or unclear, ask me. never move events or mark work complete
 
 open **Connect apps** and link google calendar through your own composio account. give your study bot read-only access. [1] replace “study” with your calendar's name. without a calendar name, **List Events** defaults to your main calendar. [6]
 
+see also: [create event in google calendar](https://dusk.bot/integrations/google-calendar/create-event)
+
 ## which study bot should i use for flashcards?
 
 **choose gemini notebook if you want to repeat only the cards you missed.** upload your notes and select **Flashcards** in **Studio**. mark each card as you go. at the end, choose **Only cards you missed**. gemini notebook saves your progress. [9]
@@ -106,8 +108,6 @@ can't tell. ask the tutor for the area of each plot.
 
 an illustration with made-up names and numbers.
 
-see also: [founders](https://dusk.bot/for/founders)
-
 ## questions
 
 ### can i get dusk bot as a student without a school email?
@@ -143,11 +143,11 @@ that depends on your course's rules. if they allow practice questions, ask for a
 
 ## read next
 
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

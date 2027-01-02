@@ -22,7 +22,7 @@ look at what the server developer gives you. a package, a launch command and a w
 | local json config [2] [3] | a server you start with a command | your computer | you in desktop and local cowork sessions | the command, arguments and runtime |
 | custom connector [3] [4] | a hosted mcp service | the provider’s server | your account across devices, or members who connect | an https endpoint and any required credentials |
 
-see also: [blender](https://dusk.bot/mcp/blender), [godot](https://dusk.bot/mcp/godot)
+see also: [blender](https://dusk.bot/mcp/blender)
 
 ## what a local server can reach
 

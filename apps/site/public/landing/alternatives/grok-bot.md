@@ -107,8 +107,6 @@ as of 28 december 2026, anthropic allows you to sign in to unmodified claude cod
 - the **openbot** app uses mit. it needs copilotkit intelligence, free locally and paid in production. [15]
 - **dusk bot** began as a fork of openmausbot. [27] our own code is source-available under polyform noncommercial. it isn’t open source. you can read and change it for personal use. a work licence costs $12 a month. [7] [6]
 
-see also: [openbot vs dusk bot](https://dusk.bot/vs/openbot)
-
 ## which apps run on mac, windows and linux?
 
 **six of the eight run on all three.** openbot’s desktop app needs mac or windows. setup creates a copilotkit account. [14]

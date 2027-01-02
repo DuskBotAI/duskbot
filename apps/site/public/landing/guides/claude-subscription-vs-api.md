@@ -31,7 +31,7 @@ the api charges for incoming and outgoing text separately. rates per million tex
 
 output costs more. pricing everything at the input rate makes your estimate look pleasantly wrong.
 
-see also: [claude api key](https://dusk.bot/guides/claude-api-key), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code)
+see also: [claude api key](https://dusk.bot/guides/claude-api-key), [claude code environment variables](https://dusk.bot/guides/claude-code-environment-variables)
 
 ## three invented bills, with the sums shown
 

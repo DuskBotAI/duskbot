@@ -124,7 +124,7 @@ https://mcp.slack.com/mcp
 
 under **Edit details** → **Sign-in app**, enter your client id, secret and `search:read.public` under **Scopes**. save. register the redirect shown in slack’s **OAuth & Permissions** → **Redirect URLs**. then press **Sign in**. [25] [3]
 
-see also: [gmail](https://dusk.bot/mcp/gmail), [gong](https://dusk.bot/mcp/gong), [servicenow](https://dusk.bot/mcp/servicenow)
+see also: [gong](https://dusk.bot/mcp/gong), [servicenow](https://dusk.bot/mcp/servicenow)
 
 ## what it can read and change
 

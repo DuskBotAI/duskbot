@@ -21,7 +21,7 @@ download chatgpt for macos from `chatgpt.com/download/` or get the linux preview
 | debian [2] | 13, x64 or arm64 | `.deb` package | `apt` | projects and local files, no computer use yet |
 | fedora [2] | 43 and 44, x64 or arm64 | `.rpm` package | `dnf` | projects and local files, no computer use yet |
 | arch linux [2] | current, fully updated rolling release, x64 or arm64 | `install-arch.sh` detects your processor | full system upgrade with `pacman` | projects and local files, no computer use yet |
-| windows [2] [3] | openai doesn't say | chatgpt from the microsoft store | enterprise options under **deploy the windows app** | computer use and file previews. full access can cause data loss beyond your project. keep the default powershell sandbox or switch the agent to **wsl** in **settings** and restart for wsl2 |
+| windows [2] [3] | openai doesn't say | chatgpt from the microsoft store | enterprise options under **deploy the windows app** | computer use and file previews. full access can cause data loss beyond your project. keep the default powershell sandbox or switch the agent to **wsl** in **settings** and restart for [wsl2](https://dusk.bot/guides/codex-windows) |
 
 ## where is codex if i already have chatgpt on my mac?
 
@@ -70,7 +70,7 @@ if the versions match, look at which account and workspace you're using. your pl
 
 **on ubuntu and debian, a processor called `x86_64` takes the download marked `amd64`.** [2]
 
-as of 29 december 2026, the linux desktop app is a preview release. [2] other distributions may work outside the supported list. [2] for a terminal-only setup, see codex on linux.
+as of 29 december 2026, the linux desktop app is a preview release. [2] other distributions may work outside the supported list. [2] for a terminal-only setup, see [codex on linux](https://dusk.bot/guides/codex-linux).
 
 run this in a linux terminal to identify your processor. [2]
 
@@ -223,6 +223,6 @@ native wayland support is experimental, so keyboard shortcuts, window placement 
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
-- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

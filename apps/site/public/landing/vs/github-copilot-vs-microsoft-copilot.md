@@ -39,7 +39,7 @@ see also: [microsoft copilot status](https://dusk.bot/status/microsoft-copilot)
 | what a work license adds [3] [1] | central access controls and policies on business and enterprise | full copilot in office apps with the premium license |
 | data it can use [2] [1] | code, repository history, issues and pull requests | web, files and permitted work data, depending on license |
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt)
 
 ## why does copilot work in outlook but not in my editor?
 

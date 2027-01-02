@@ -29,7 +29,7 @@ openai lists subagents and custom agents for plus, pro, business, enterprise and
 
 on plus and pro, eligible requests can automatically spend existing credits if you keep using codex after your included allowance runs out. [4]
 
-if a direct request goes nowhere, look for `agents.enabled` in your codex configuration. it defaults to `true`. setting it to `false` switches off the multi-agent tools. [1]
+if a direct request goes nowhere, look for `agents.enabled` in your [codex configuration](https://dusk.bot/guides/codex-config-toml). it defaults to `true`. setting it to `false` switches off the multi-agent tools. [1]
 
 ## how do i cap open threads per session?
 

@@ -41,8 +41,6 @@ if you're investigating a problem, start with `openclaw doctor --lint` for a rea
 | reset the local installation [17] | `openclaw reset` | **deletes data.** asks which scope to remove. `full` includes every workspace |
 | choose what to uninstall [18] [19] | `openclaw uninstall` | **can delete local data.** only the gateway service starts selected. the cli stays installed |
 
-see also: [switch openclaw models](https://dusk.bot/guides/openclaw-change-model)
-
 ## which openclaw slash commands work in chat?
 
 **put the slash at the start of your message.** send `/commands` alone for the list available in your chat. add a search word after it to narrow the list. that word never reaches the model. [20] [38]
@@ -168,6 +166,8 @@ in the default layout, `openclaw reset --scope full` and `openclaw uninstall` le
 
 the cli stays installed. [removing openclaw completely](https://dusk.bot/guides/uninstall-openclaw) takes a separate step for your installation method. [19]
 
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
+
 ## questions
 
 ### why does openclaw answer my messages but ignore slash commands?
@@ -245,7 +245,7 @@ by default, the agent can run shell commands on the gateway computer without app
 ## read next
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
-- [**how does openclaw memory work?** a missing search result can still be on disk.](https://dusk.bot/guides/openclaw-memory)
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)

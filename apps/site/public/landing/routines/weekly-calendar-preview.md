@@ -66,6 +66,8 @@ suggestion: move the 1:1 to wednesday, which is open.
 - let it act: "if two meetings clash, ask me which to move and then move it" (this needs write access to the calendar)
 - add the inbox: "also list emails from this week that mention a meeting next week" if mail is connected too
 
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
 ## when it goes wrong
 
 - it reads the wrong calendar. if you have several, name the ones you want: "only my work calendar and the team calendar". listing calendars is one of the things it can do, so ask it which ones it sees.
@@ -91,8 +93,6 @@ name the two that matter: work and the team calendar.
 
 "if the week looks fine, just say so" keeps sunday short.
 
-see also: [students](https://dusk.bot/for/students)
-
 put your time zone in **About me** once. every routine then gets the hours right.
 
 ## questions
@@ -114,11 +114,11 @@ yes. the routine's card has **Pause**, and the bot's side panel lists its routin
 
 ## read next
 
-- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

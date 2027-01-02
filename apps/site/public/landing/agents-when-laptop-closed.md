@@ -41,7 +41,7 @@ the cheapest plan that keeps running, in us dollars, billed monthly unless the r
 | turnstone, on your laptop [39] | no | $0 | **free.** works while the computer is on | your own |
 | mausbot, on your laptop [36] | no | $0 | **free.** runs while the computer is on | your own |
 
-see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## how do i get a 7 am campaign update with my laptop off?
 
@@ -148,6 +148,8 @@ monthly total before ai usage         $24
 use a fresh ubuntu 22.04 or 24.04 server with root or sudo access, never one holding things you wouldn't hand a bot. paste the line dusk bot gives you and allow about ten minutes. there's no domain to buy or port to open. you supply the ai. [4]
 
 if you prefer open source, [openclaw and hermes agent](https://dusk.bot/guides/self-hosted-ai-agent) also run on a server. [24] [26] on a laptop, both stop when it sleeps. openclaw's docs say to use a virtual private server if you want it always on. [23]
+
+see also: [ai agent cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ## questions
 

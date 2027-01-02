@@ -30,7 +30,7 @@ the terminal column assumes you installed both and opened the cli in vs code’s
 | choose the starting permission mode [4] [9] | set `claudeCode.initialPermissionMode` in vs code’s **user** settings. in a wsl, ssh or dev container window, use **remote** settings. from v2.1.225, vs code ignores workspace values | set `permissions.defaultMode` in `~/.claude/settings.json` or the project’s settings. choose manual to review edits. skipping permissions lets claude edit files and run commands without asking. only skip them in a sandbox with no internet access. the cli ignores `auto` and `bypassPermissions` in `.claude/settings.json` and `.claude/settings.local.json` |
 | continue an earlier conversation [3] [4] | pick the conversation in **session history** | run `claude --resume` in the folder where you started it |
 
-see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp), [codex chrome extension](https://dusk.bot/guides/codex-chrome-extension)
+see also: [claude code in zed](https://dusk.bot/guides/claude-code-zed), [claude code new line](https://dusk.bot/guides/claude-code-new-line)
 
 ## how do i install the right claude code extension?
 
@@ -186,11 +186,11 @@ yes. run `Claude Code: Open in New Window` from the command palette to start a s
 
 ## read next
 
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
 - [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
 - [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
 - [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
-- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how do i run claude code in tmux?** get the same terminal back after ssh drops.](https://dusk.bot/guides/claude-code-tmux)
+- [**how do i get notified when claude code finishes?** hear when claude needs an answer.](https://dusk.bot/guides/claude-code-notifications)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

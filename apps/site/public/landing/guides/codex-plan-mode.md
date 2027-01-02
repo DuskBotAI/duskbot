@@ -162,7 +162,7 @@ on supported models in the chatgpt desktop app, `/goal` turns on persistent mode
 
 ### can i change the reasoning effort for plan mode?
 
-yes. the codex configuration file accepts `plan_mode_reasoning_effort` for a reasoning level your model supports. [6] leave it unset to use the built-in plan mode preset. openai's configuration reference doesn't name the exact default level. [6]
+yes. the [codex configuration file](https://dusk.bot/guides/codex-config-toml) accepts `plan_mode_reasoning_effort` for a reasoning level your model supports. [6] leave it unset to use the built-in plan mode preset. openai's configuration reference doesn't name the exact default level. [6]
 
 ### how do i save a copy of the plan before implementation?
 

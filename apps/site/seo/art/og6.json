@@ -1908,6 +1908,12 @@
   "hash": "0d3680d8aa48b9e1"
  },
  {
+  "id": "guides--codex-reset-today",
+  "seo": "/guides/codex-reset-today",
+  "alt": "did codex reset today?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "4fbae2173076c8fe"
+ },
+ {
   "id": "guides--codex-resume",
   "seo": "/guides/codex-resume",
   "alt": "codex resume: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
@@ -4041,7 +4047,7 @@
   "id": "tools--always-on-cost",
   "seo": "/tools/always-on-cost",
   "alt": "what does always-on really cost?: a purple pixel bot working something out beside a chart, on a hill under a blue pixel sky",
-  "hash": "c509faab0718b4e6"
+  "hash": "1c032405a1abca10"
  },
  {
   "id": "use-cases--bug-triage",

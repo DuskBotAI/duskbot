@@ -205,7 +205,7 @@ salesforce didn’t meter agent actions at launch in december 2026. it promises 
 
 ## when a plain integration is simpler
 
-for one deal, read **Details** in **Opportunities**. [21] use hosted mcp for org data and salesforce dx mcp for apex tests and metadata deployments. [22]
+for one deal, read **Details** in **Opportunities**. [21] use hosted mcp for org data and [salesforce dx mcp](https://dusk.bot/mcp/salesforce-dx) for apex tests and metadata deployments. [22]
 
 ## questions
 

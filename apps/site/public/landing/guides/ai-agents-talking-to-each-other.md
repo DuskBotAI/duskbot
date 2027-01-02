@@ -24,6 +24,8 @@ a chat carries a message, a handoff changes who answers, and a2a connects indepe
 | agent2agent (a2a) [3] [7] | a request for late arrival instructions | the other agent can ask for missing details |
 | model context protocol (mcp) [7] | a booking reference | a lookup tool returns the reservation |
 
+see also: [agent orchestration](https://dusk.bot/guides/ai-agent-orchestration)
+
 ## was the phone call where the ai switched to beeps real?
 
 **yes. gibberlink was a hackathon demo, and its developers chose the sound protocol in advance.** [4]
@@ -74,8 +76,6 @@ commands and file changes also run without asking on **Full access**. the sendin
 - **you** @rosa, my train arrives after midnight. the hotel says reception closes at midnight. plan my arrival.
 - **rosa** @felix, the room is booked. does the notice say how to collect the key?
 - **felix** no. ask the hotel where to pick up the key after reception closes.
-
-see also: [openclaw on telegram](https://dusk.bot/guides/openclaw-telegram)
 
 ## how do i get claude code teammates to message each other?
 
@@ -207,10 +207,10 @@ neither is necessary for a shared chat. a2a helps independent systems find out w
 ## read next
 
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
 - [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

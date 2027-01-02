@@ -64,8 +64,6 @@ see also: [best free ai agent](https://dusk.bot/guides/best-free-ai-agent)
 
 both frameworks support multiple model providers. [50] [15] budget for the provider you choose. if you use openai's api, openai bills that usage separately from your chatgpt subscription. [51]
 
-see also: [codex app server](https://dusk.bot/guides/codex-app-server)
-
 ## when should my company use a suite?
 
 **start with a [company suite](https://dusk.bot/guides/enterprise-ai-agent) when your admin needs to control who can publish the agent.** decide whether it answers staff inside your company or customers on your website. [7]
@@ -93,6 +91,8 @@ keep access to yourself until you've reviewed those permissions. a single gatewa
 - **developer frameworks.** keep prompts and tool code in your project. [15] the openai sdk's `session.get_items()` reads saved history. [16] arrange to move the database and set up credentials on the new host.
 - **company suites.** copilot studio moves agents between environments in a package called a solution. import custom connectors first. [28] transcript downloads need separate permissions. [29] salesforce's `Agent` shorthand retrieves the apex classes and flows behind a published agent's actions. deploying with that shorthand alone leaves them out. [36]
 - **self-hosted assistants.** a full openclaw archive includes saved sign-ins but skips some transcript files. [30] a hermes profile export leaves out credential stores and can include private conversations. [31] keep both archives private.
+
+see also: [best claude code mcp servers](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 
 ## questions
 
@@ -191,8 +191,8 @@ for claude, you must be in a supported country. [40] anthropic requires you to b
 - [**what are some real examples of ai agents?** nine real jobs, two you can try today.](https://dusk.bot/guides/ai-agent-examples)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
+- [**how to connect azure devops mcp and limit write access** read a work item without editing it.](https://dusk.bot/mcp/azure-devops)
+- [**how to connect the salesforce dx mcp server to one sandbox** keep production out of your dx tools.](https://dusk.bot/mcp/salesforce-dx)
 - [**how to connect zapier mcp and limit what it can do** find the email without sending one.](https://dusk.bot/mcp/zapier)
-- [**what’s the difference between an ai agent and agentic ai?** a single agent can be agentic.](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
-- [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

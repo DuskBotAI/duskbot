@@ -162,15 +162,15 @@ only a workspace owner can cancel a self-service business plan. on the web, swit
 7. [openai on finding the account that owns a subscription](https://help.openai.com/en/articles/20001056-troubleshooting-chatgpt-subscription-access-and-account-changes), checked 29 december 2026
 8. [openai on how long chatgpt keeps chats and files](https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt), checked 29 december 2026
 9. [openai on switching from plus or pro to chatgpt go](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 29 december 2026
-10. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+10. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my claude subscription and keep my chats?** stop the renewal. keep your chats.](https://dusk.bot/guides/cancel-claude-subscription)
 - [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
-- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
-- [**is there a grok free trial?** two weeks of premium with a us referral.](https://dusk.bot/guides/grok-free-trial)
+- [**how to cancel your cursor subscription** stop the renewal and trace the last charge.](https://dusk.bot/guides/cancel-cursor-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

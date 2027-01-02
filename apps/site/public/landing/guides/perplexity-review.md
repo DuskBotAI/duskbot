@@ -124,10 +124,10 @@ you must be at least 18 and a legal adult where you live. [21]
 14. [perplexity help on search and computer merging, instant and weekly usage](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 29 december 2026
 15. [perplexity help on credits and weekly computer usage](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), checked 29 december 2026
 16. [perplexity privacy policy, processing and storage in other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
-17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
+17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 2 january 2027
 18. [perplexity help on free file size limits](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 29 december 2026
 19. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
-20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
+20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 2 january 2027
 21. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 
 ## read next
@@ -135,7 +135,7 @@ you must be at least 18 and a legal adult where you live. [21]
 - [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**find gmail messages from a half-remembered detail** the message behind the detail you remember.](https://dusk.bot/integrations/gmail/fetch-emails)
 

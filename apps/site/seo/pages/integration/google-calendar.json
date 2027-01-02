@@ -30,7 +30,8 @@
   "related": [
     "/routines/weekly-calendar-preview",
     "/routines/meeting-prep-brief",
-    "/integrations/outlook"
+    "/integrations/outlook",
+    "/integrations/google-calendar/create-event"
   ],
   "art": {
     "logo": "calendar",

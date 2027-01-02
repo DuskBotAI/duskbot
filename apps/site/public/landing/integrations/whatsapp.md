@@ -88,8 +88,6 @@ every monday at 9 am, compare our whatsapp business numbers and profiles with th
 
 mondays at 09:00 · differences between the approved details and the live profiles
 
-see also: [intercom](https://dusk.bot/integrations/intercom)
-
 ## what it asks you first
 
 **dusk bot’s sending rules cover connected apps.**
@@ -125,6 +123,8 @@ get the customer’s permission before sending reminders. if you automate replie
 put the customer’s question in the handover file so the bot can draft a reply.
 
 a delivery receipt tells you the message arrived. to find out whether the parcel shipped, use the order record. connect [shopify](https://dusk.bot/integrations/shopify) or [hubspot](https://dusk.bot/integrations/hubspot) separately if the bot needs that information. [1]
+
+see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business)
 
 ## how do i text my own ai assistant on whatsapp?
 
@@ -174,9 +174,9 @@ get dusk bot from the app store on iphone. on android, [download the .apk](https
 
 - [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
 - [**what are the best ai agents for small business?** start with the software you already pay for.](https://dusk.bot/guides/ai-agents-for-small-business)
-- [**how do i use chatgpt for my small business?** five jobs to try before you buy a plan.](https://dusk.bot/guides/chatgpt-for-small-business)
 - [**where is the grok bot marketplace?** read the jobs that run on their own.](https://dusk.bot/guides/grok-bot-marketplace)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

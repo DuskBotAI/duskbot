@@ -12,6 +12,7 @@ an mcp server lets an ai app work inside another tool. each page here has the ad
 
 - [**how to connect gmail mcp with read-only access** search your inbox without send access.](https://dusk.bot/mcp/gmail)
 - [**how to connect gong mcp and read sales calls** find a call without spending gong credits.](https://dusk.bot/mcp/gong)
+- [**how to connect google drive mcp with read-only access** see who can open that file.](https://dusk.bot/mcp/google-drive)
 - [**how to connect jira mcp to your ai app** find your ticket. leave the sprint alone.](https://dusk.bot/mcp/jira)
 - [**how to connect linear mcp and limit team access** read the backlog without changing it.](https://dusk.bot/mcp/linear)
 - [**how to connect linkedin mcp and limit what it can do** your browser session, your account at risk.](https://dusk.bot/mcp/linkedin)
@@ -26,17 +27,21 @@ an mcp server lets an ai app work inside another tool. each page here has the ad
 
 ## code, design and testing
 
+- [**how to connect azure devops mcp and limit write access** read a work item without editing it.](https://dusk.bot/mcp/azure-devops)
 - [**how to set up chrome devtools mcp with a temporary profile** inspect a page in a fresh chrome profile.](https://dusk.bot/mcp/chrome-devtools)
 - [**how to set up context7 mcp without an api key** get the docs for the version you use.](https://dusk.bot/mcp/context7)
 - [**how to connect the figma mcp server and limit edits** read one frame without changing it.](https://dusk.bot/mcp/figma)
 - [**how to connect github mcp to one repo** review the diff without a merge button.](https://dusk.bot/mcp/github)
+- [**how to connect the microsoft learn mcp server** the sample isn’t always the default.](https://dusk.bot/mcp/microsoft-learn)
 - [**how to set up playwright mcp without saving logins** choose which logins the browser keeps.](https://dusk.bot/mcp/playwright)
+- [**how to connect the salesforce dx mcp server to one sandbox** keep production out of your dx tools.](https://dusk.bot/mcp/salesforce-dx)
 - [**how to connect sentry mcp to one project** trace the error without changing it.](https://dusk.bot/mcp/sentry)
 
 ## data and infrastructure
 
 - [**which databricks mcp server should i connect?** ask genie. keep table writes off.](https://dusk.bot/mcp/databricks)
 - [**how to connect grafana mcp with read-only access** read a dashboard without editing it.](https://dusk.bot/mcp/grafana)
+- [**how to connect a kubernetes mcp server to one namespace** see the pods without deleting one.](https://dusk.bot/mcp/kubernetes)
 - [**how to connect okta mcp and read group assignments** find apps assigned to everyone.](https://dusk.bot/mcp/okta)
 - [**how to connect postgres mcp with a read-only role** read order status, skip customer details.](https://dusk.bot/mcp/postgres)
 - [**how to connect power bi mcp with fabric iq** ask about sales without editing the model.](https://dusk.bot/mcp/power-bi)
@@ -58,6 +63,7 @@ an mcp server lets an ai app work inside another tool. each page here has the ad
 
 | server | who makes it | where it runs | sign-in | read-only switch |
 | --- | --- | --- | --- | --- |
+| [azure devops](https://dusk.bot/mcp/azure-devops) | microsoft (official) | on your machine | microsoft account in your browser when you first use a tool | locally, use an account with only readers access to the project |
 | [blender](https://dusk.bot/mcp/blender) | siddharth ahuja and contributors (community made) | locally, with an add-on inside blender | none. the local connection has no authentication | none that the docs show |
 | [chrome devtools](https://dusk.bot/mcp/chrome-devtools) | google (official) | locally on your computer | no sign-in for the server | in codex, use enabled_tools to allow only read-only tools |
 | [context7](https://dusk.bot/mcp/context7) | upstash (official) | context7 hosts the remote server | browser oauth with a choice of teamspace | no dedicated switch shown. turn off experimental tools under tools in the dashboard |
@@ -68,11 +74,14 @@ an mcp server lets an ai app work inside another tool. each page here has the ad
 | [gmail](https://dusk.bot/mcp/gmail) | google (official) | remotely on google’s servers | google oauth 2.0 with a registered ai agent client | request only gmail.messages.readonly to search and read email |
 | [godot](https://dusk.bot/mcp/godot) | coding-solo (community made) | locally over stdio | none, no api key | none that the docs show |
 | [gong](https://dusk.bot/mcp/gong) | gong (official) | remote, hosted by gong | oauth with your gong account | approve only read access when you connect to gong |
+| [google drive](https://dusk.bot/mcp/google-drive) | google (official) | google hosts the remote server | google oauth 2.0 with a client id and secret you register first | grant only drive.readonly to view and download files across your drive |
 | [grafana](https://dusk.bot/mcp/grafana) | grafana labs (official) | grafana hosts the cloud server | oauth 2.1 in your browser with your grafana permissions | keep read access. clear both write access and query any data source |
 | [home assistant](https://dusk.bot/mcp/home-assistant) | home assistant (official) | on your own home assistant instance | oauth 2.0 with pkce | turn on read-only in the main url settings to limit mcp tools |
 | [jira](https://dusk.bot/mcp/jira) | atlassian (official) | atlassian hosts the server in the cloud | oauth 2.1 in your browser | ask your admin to block jira writes and turn off automatic approval for future write permissions |
+| [kubernetes](https://dusk.bot/mcp/kubernetes) | marc nuri (community made) | locally over stdio | uses the cluster credentials in your kubeconfig | set read_only = true in the server’s toml file |
 | [linear](https://dusk.bot/mcp/linear) | linear (official) | linear hosts and manages the server | oauth 2.1 with automatic client registration | choose read-only at sign-in or use the read-only endpoint |
 | [linkedin](https://dusk.bot/mcp/linkedin) | daniel sticker (community made) | on your computer using your own browser session | reuses a local linkedin session or opens a browser for sign-in | in codex, use enabled_tools to allow only read tools |
+| [microsoft learn](https://dusk.bot/mcp/microsoft-learn) | microsoft (official) | microsoft hosts it on azure app service | no sign-in or api key | no switch needed. all three tools only search or fetch content |
 | [notion](https://dusk.bot/mcp/notion) | notion (official) | notion hosts and maintains the server | oauth 2.0 with pkce | on business or enterprise, ask a workspace owner to select only read tools for an mcp token |
 | [obsidian](https://dusk.bot/mcp/obsidian) | bitbonsai (community made) | your app starts a local node.js process over stdio | none, use a local folder path | add --read-only after the folder path |
 | [okta](https://dusk.bot/mcp/okta) | okta (official) | okta hosts the server in its cloud | openid connect with pkce | grant only read scopes to the oidc app |
@@ -80,6 +89,7 @@ an mcp server lets an ai app work inside another tool. each page here has the ad
 | [postgres mcp pro](https://dusk.bot/mcp/postgres) | crystal dba, now maintained by johann schleier-smith (community made) | on your computer over stdio | postgres login in the connection uri | use --access-mode=restricted and a separate role with only the grants you need |
 | [power bi](https://dusk.bot/mcp/power-bi) | microsoft (official) | microsoft hosts the remote server | microsoft entra id with oauth 2.0 | fabric iq tools are always read-only |
 | [salesforce](https://dusk.bot/mcp/salesforce) | salesforce (official) | salesforce hosts it | per-user oauth 2.0 with pkce | for record lookups, connect to the sobject reads server |
+| [salesforce dx](https://dusk.bot/mcp/salesforce-dx) | salesforce (official) | locally on your computer | authorize your org in salesforce cli with sf org login web | disable tools that write in your app |
 | [sentry](https://dusk.bot/mcp/sentry) | sentry (official) | sentry hosts the server in the cloud | oauth with your sentry account on the first connection | keep only inspect issues & events selected at sign-in |
 | [servicenow](https://dusk.bot/mcp/servicenow) | servicenow (official) | on your servicenow instance | oauth 2.0 authorization code with your servicenow account | ask an admin to expose only lookup tools. this limits mcp tools only |
 | [sharepoint](https://dusk.bot/mcp/sharepoint) | microsoft (official) | microsoft hosts the remote work iq server | delegated sign-in through microsoft entra id | request only the work iq read permission |

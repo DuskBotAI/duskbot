@@ -106,10 +106,10 @@ Für Single, Family und Premium zeigte Microsoft am 29. Dezember 2026 die Option
 ## Quellen
 
 1. [Microsoft-Hilfe zum Unterschied zwischen kostenlosem Copilot und Copilot in Microsoft 365](https://support.microsoft.com/de-de/microsoft-365-copilot/what-s-the-difference-between-microsoft-copilot-free-and-copilot-in-microsoft-365), abgerufen am 29. Dezember 2026
-2. [Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich](https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products), abgerufen am 30. Dezember 2026
-3. [Microsoft: Copilot-Preise für Einzelpersonen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/individuals), abgerufen am 30. Dezember 2026
+2. [Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich](https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products), abgerufen am 2. Januar 2027
+3. [Microsoft: Copilot-Preise für Einzelpersonen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/individuals), abgerufen am 2. Januar 2027
 4. [Microsoft-Hilfe zu KI-Guthaben und Nutzungslimits der Privattarife](https://support.microsoft.com/de-de/office/ai-credits-and-limits-for-microsoft-365-copilot-68530f1a-4459-4d02-9818-8233c1f673b8), abgerufen am 29. Dezember 2026
-5. [Microsoft: Copilot-Preise für Unternehmen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/business), abgerufen am 30. Dezember 2026
+5. [Microsoft: Copilot-Preise für Unternehmen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/business), abgerufen am 2. Januar 2027
 6. [GitHub-Dokumentation zu den Tarifen von GitHub Copilot (Englisch)](https://docs.github.com/en/copilot/get-started/plans), abgerufen am 29. Dezember 2026
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

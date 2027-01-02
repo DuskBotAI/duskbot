@@ -133,14 +133,14 @@ Nein. Google speichert neue Unterhaltungen dann noch etwa zwei Monate, unter and
 5. [Proton über Lumo, Verschlüsselung und verfügbare Tarife](https://proton.me/de/lumo), abgerufen am 29. Dezember 2026
 6. [Claude-Tarife, Funktionen und Nutzungslimits (Englisch)](https://claude.com/pricing), abgerufen am 29. Dezember 2026
 7. [Gradually über Claude-Preise in Deutschland](https://www.gradually.ai/claude-preise/), abgerufen am 29. Dezember 2026
-8. [Google: Preise der KI-Abos in Deutschland](https://gemini.google/de/subscriptions/?hl=de), abgerufen am 30. Dezember 2026
+8. [Google: Preise der KI-Abos in Deutschland](https://gemini.google/de/subscriptions/?hl=de), abgerufen am 2. Januar 2027
 9. [Mistral Vibe im Tarifvergleich (Englisch)](https://mistral.ai/pricing), abgerufen am 29. Dezember 2026
 10. [DuckDuckGo über kostenlose KI-Modelle und lokale Chatverläufe (Englisch)](https://duckduckgo.com/duckduckgo-help-pages/duckai/), abgerufen am 29. Dezember 2026
-11. [App Store Deutschland: In-App-Käufe von Perplexity](https://apps.apple.com/de/app/perplexity-ask-anything/id1668000334), abgerufen am 30. Dezember 2026
-12. [Microsoft: Copilot-Preise für Einzelpersonen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/individuals), abgerufen am 30. Dezember 2026
-13. [Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich](https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products), abgerufen am 30. Dezember 2026
+11. [App Store Deutschland: In-App-Käufe von Perplexity](https://apps.apple.com/de/app/perplexity-ask-anything/id1668000334), abgerufen am 2. Januar 2027
+12. [Microsoft: Copilot-Preise für Einzelpersonen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/individuals), abgerufen am 2. Januar 2027
+13. [Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich](https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products), abgerufen am 2. Januar 2027
 14. [Ollama über lokale Nutzung ohne Abo und Cloud-Tarife (Englisch)](https://ollama.com/pricing), abgerufen am 29. Dezember 2026
-15. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
+15. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 2. Januar 2027
 16. [Unsere Dokumentation zu KI-Abos und geplanten Aufgaben (Englisch)](https://dusk.bot/docs/faq), abgerufen am 29. Dezember 2026
 17. [Anthropic über seinen Hauptsitz in San Francisco (Englisch)](https://www.anthropic.com/transparency/voluntary-commitments), abgerufen am 29. Dezember 2026
 18. [Anthropic über die Wahl der Trainingsfreigabe bei der Anmeldung (Englisch)](https://www.anthropic.com/news/updates-to-our-consumer-terms), abgerufen am 29. Dezember 2026

@@ -31,7 +31,8 @@
   "related": [
     "/integrations/excel",
     "/integrations/stripe",
-    "/integrations/google-drive"
+    "/integrations/google-drive",
+    "/integrations/google-sheets/append-values-to-spreadsheet"
   ],
   "art": {
     "logo": "sheets",

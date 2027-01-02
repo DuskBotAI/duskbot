@@ -13,12 +13,12 @@
     "openclaw security issues",
     "openclaw malicious skills"
   ],
-  "answer": "yes, openclaw is safe enough to try on a spare computer with no private files or logins. sandboxing is off by default, so commands run directly on that machine.[^8] 722 of the 723 advisories published by 28 december 2026 list a fixed version. run 2026.11.4 or later.[^1][^2] even on the latest release, limit chat to your own account and read each skill before installing it.",
-  "updated": "2026-12-28",
+  "answer": "**openclaw is safe enough to try on a spare computer or an isolated virtual machine with no personal files or logins.**[^16] on a fresh install, sandboxing is off and openclaw can run commands on that machine without asking you.[^9][^15] keep the gateway private, limit chat to your own account and read each skill before installing it.[^6][^7]",
+  "updated": "2027-01-02",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2027-01-02"
   },
   "tags": [
     "security",
@@ -45,12 +45,16 @@
   "og_line": "sandboxing is off by default.",
   "sections": [
     {
+      "h": "is openclaw safe by default?",
+      "md": "**i wouldn't run openclaw with its default settings on my main computer.** even if you're the only person who can message it, a web page can trick openclaw into running a command without asking.[^8][^9]\n\nfor a first try, i'd ask openclaw to summarise a public article. paste the text into a chat with no tools or extra skills. if you can't tell who can message the agent or where its commands run, stop there.\n\nbefore you give openclaw a browser, open that browser profile yourself. if your inbox loads without a password, openclaw can read it too. use a separate profile with browser sync and password managers turned off.[^17]"
+    },
+    {
       "h": "which version of openclaw should i run?",
-      "md": "**use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable.[^2]\n\nopenclaw published 723 advisories from january to 28 december 2026. all but one list a patched version.[^1]\n\n| severity | advisories |\n| --- | --- |\n| critical | 14, the latest on 16 april 2026 |\n| high | 250 |\n| medium | 390 |\n| low | 69 |\n\nuse `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version.[^4]"
+      "md": "**use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable.[^2]\n\nas of 28 december 2026, openclaw had published 723 security advisories.[^1]\n\n| severity | advisories |\n| --- | --- |\n| critical | 14, the latest on 16 april 2026 |\n| high | 250 |\n| medium | 390 |\n| low | 69 |\n\nuse `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version.[^4]"
     },
     {
       "h": "what does the openclaw security audit fix?",
-      "md": "**`openclaw security audit` reports problems without changing your settings.** it looks for open chats, exposed ports, weak file permissions and risky tools.[^5]\n\n`openclaw security audit --fix` limits open groups to approved senders and tightens file permissions.[^5]\n\nsandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default.[^12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy.[^15]"
+      "md": "**`openclaw security audit` reports problems without changing your settings.** it looks for open chats, exposed ports, weak file permissions and risky tools.[^5]\n\n`openclaw security audit --fix` limits open groups to approved senders and tightens file permissions.[^5]\n\nsandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default.[^12] the default docker sandbox has no network access. the gateway itself still runs on your computer.[^15][^21]\n\n`tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy.[^15]"
     },
     {
       "h": "can an email trick openclaw if only i can message it?",
@@ -66,17 +70,17 @@
     },
     {
       "h": "would dusk bot ask before sending a message?",
-      "md": "**no, a new dusk bot starts on Full access.** through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day. purchases wait unless you told the bot to go ahead.[^10]\n\nwe make dusk bot, one of the [alternatives to openclaw](/alternatives/openclaw). stick with openclaw if you want to manage the sandbox yourself.\n\nfor inbox summaries in dusk bot, choose **read only**. each connected app can also be **off** or **read and write** for that bot.[^14] choose **Ask for approval** for commands and file changes.[^10]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that rule doesn't stop a bot from [clicking send on a web page](/guides/is-it-safe-to-let-ai-control-your-computer).[^10]"
+      "md": "**no, a message can go out without asking.** we make dusk bot, one of the [alternatives to openclaw](/alternatives/openclaw). stick with openclaw if you want to manage the sandbox yourself.\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^10]\n\nthat rule covers email and apps connected through composio. it doesn't cover a token you paste for an app or a bot [clicking send on a web page](/guides/is-it-safe-to-let-ai-control-your-computer). outlook's send draft, reply all and forward skip the email review card.[^10]\n\nthrough composio, purchases, bookings and payments wait for your approval unless you already told the bot to go ahead. on a web page, the last step of a purchase always waits for your approval.[^10]\n\nfor inbox summaries, choose **read only**. each app connected through composio can also be **off** or **read and write** for that bot.[^14] choose **Ask for approval** for commands and file changes.[^10]"
     }
   ],
   "faq": [
     {
-      "q": "is openclaw safe to use on my main computer?",
-      "a": "i'd start on a spare computer or a fresh server. with sandboxing off, openclaw can run commands and read files your account can reach. a separate machine still exposes any inbox you sign in to there.[^8][^9]"
+      "q": "is myclaw ai safe?",
+      "a": "i'd try myclaw.ai with public information first. myclaw hosts openclaw in the cloud.[^18] it may store data in the us. if you connect gmail, myclaw and your ai provider may process messages and attachments needed for your request. myclaw says it doesn't use data from connected accounts to train general-purpose ai models.[^19]"
     },
     {
-      "q": "is openclaw safe for beginners?",
-      "a": "yes, for a small trial. start with a public web page to summarise, no personal accounts and no extra skills. if you can't tell who can message the agent or where its commands run, stop there."
+      "q": "is openbot safe?",
+      "a": "don't rely on copilotkit's [openbot](/vs/openbot) defaults to prevent an accidental send. in openbot 1.4.7, **Auto** is on by default for individuals and teams. it can approve sends for you. under **Connectors**, choose your email app and set each sending action in **Tools** to **Always ask**.[^20]"
     },
     {
       "q": "can i share openclaw with a team?",
@@ -91,47 +95,47 @@
     {
       "label": "openclaw security advisories",
       "url": "https://github.com/openclaw/openclaw/security/advisories",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw advisory of 19 november 2026",
       "url": "https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "the hacker news: koi security's clawhub audit",
       "url": "https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: updating",
       "url": "https://docs.openclaw.ai/install/updating",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: running the security audit",
       "url": "https://docs.openclaw.ai/gateway/security/running-the-audit",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: security defaults",
       "url": "https://docs.openclaw.ai/gateway/security",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "clawhub: security audits",
       "url": "https://docs.openclaw.ai/clawhub/security-audits",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: prompt injection",
       "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: trust model",
       "url": "https://docs.openclaw.ai/gateway/security/trust-model",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "dusk bot docs: a bot's computer and approvals",
@@ -140,17 +144,17 @@
     {
       "label": "openclaw docs: inspecting a session's sandbox",
       "url": "https://docs.openclaw.ai/cli/sandbox",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: which sessions run in a sandbox",
       "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "openclaw docs: responding to a suspected compromise",
       "url": "https://docs.openclaw.ai/gateway/security/operator-incident-response",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
     },
     {
       "label": "dusk bot docs: files and connected apps",
@@ -159,13 +163,43 @@
     {
       "label": "openclaw docs: sandboxing and tool permissions",
       "url": "https://docs.openclaw.ai/gateway/sandboxing",
-      "checked": "2026-12-28"
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "microsoft security on isolating openclaw and its accounts",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/02/19/running-openclaw-safely-identity-isolation-runtime-risk/",
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "openclaw docs on signed-in browsers and separate profiles",
+      "url": "https://docs.openclaw.ai/gateway/security/browser-control",
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "myclaw's managed openclaw hosting",
+      "url": "https://myclaw.ai/openclaw",
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "myclaw privacy policy on connected accounts and ai providers",
+      "url": "https://myclaw.ai/privacy",
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "copilotkit's approval settings for openbot 1.4.7",
+      "url": "https://github.com/CopilotKit/OpenBot/blob/v1.4.7/docs/approvals.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "label": "openclaw on default command permissions and sandbox networking",
+      "url": "https://docs.openclaw.ai/start/why-openclaw/the-trust-boundary",
+      "checked": "2027-01-02"
     }
   ],
   "voice": 2,
   "table": {
     "h": "how do i check my openclaw setup?",
-    "intro": "**use `openclaw update status` to find the running gateway version.** the gateway handles your chats. it can still be running an older version even when `openclaw --version` shows a newer one.[^4]\n\nrun these four commands on the computer that hosts openclaw.\n\n```sh\nopenclaw --version\nopenclaw update status\nopenclaw sandbox explain --session main\nopenclaw security audit\n```",
+    "intro": "**use `openclaw update status` to find the running gateway version.** the gateway handles your chats. it can still be running an older version even when `openclaw --version` shows a newer one.[^4]\n\nrun these four commands on the computer that hosts openclaw.\n\n```sh\nopenclaw --version\nopenclaw update status\nopenclaw sandbox explain --session agent:main:main\nopenclaw security audit\n```",
     "cols": [
       "what to look for",
       "what it means"

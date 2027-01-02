@@ -10,7 +10,7 @@ small helpers that run in your browser. nothing you type leaves the page.
 
 ## tools
 
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**how much does it cost to host an ai agent and run its jobs?** what you pay while your agent waits.](https://dusk.bot/tools/always-on-cost)
 
 ## what the calculator works out
 

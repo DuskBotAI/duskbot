@@ -180,12 +180,12 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/claude": {
-  "hash": "eef123d7ad9b926e",
-  "lastmod": "2026-12-29"
+  "hash": "32d1f20118603b73",
+  "lastmod": "2027-01-01"
  },
  "/ai-plans/claude-code": {
-  "hash": "06e9b2a536573a00",
-  "lastmod": "2026-12-29"
+  "hash": "01b6c59db80c353e",
+  "lastmod": "2027-01-01"
  },
  "/ai-plans/claude-code-vs-codex": {
   "hash": "b17f33782097529f",
@@ -208,8 +208,8 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-limits": {
-  "hash": "af80dc780419ae9a",
-  "lastmod": "2026-12-29"
+  "hash": "7e6e09e20a64d239",
+  "lastmod": "2027-01-01"
  },
  "/ai-plans/claude-pro-vs-chatgpt-plus": {
   "hash": "dfe51f9e046cffc3",
@@ -220,8 +220,8 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-team-and-enterprise": {
-  "hash": "f3f5acedfa35a64a",
-  "lastmod": "2026-12-29"
+  "hash": "c717418c73a10ed2",
+  "lastmod": "2027-01-01"
  },
  "/ai-plans/codex": {
   "hash": "6109aa9a69dea86e",
@@ -236,8 +236,8 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/cursor": {
-  "hash": "bb229efb915697ee",
-  "lastmod": "2026-12-29"
+  "hash": "3e19d5285fbdd17e",
+  "lastmod": "2027-01-01"
  },
  "/ai-plans/deepseek": {
   "hash": "e9b46f1c572e145c",
@@ -400,8 +400,8 @@
   "lastmod": "2026-11-13"
  },
  "/alternatives/notebooklm": {
-  "hash": "efe8e305f6f5904b",
-  "lastmod": "2026-12-30"
+  "hash": "760d7e3728d09d9e",
+  "lastmod": "2027-01-02"
  },
  "/alternatives/openai-dots": {
   "hash": "c39cefff2f3a8cc4",
@@ -444,8 +444,8 @@
   "lastmod": "2026-11-12"
  },
  "/for/founders": {
-  "hash": "69b727e5a0b9de23",
-  "lastmod": "2026-12-29"
+  "hash": "7530da049ff58444",
+  "lastmod": "2027-01-02"
  },
  "/for/product-managers": {
   "hash": "5271676133ac5349",
@@ -460,12 +460,12 @@
   "lastmod": "2026-11-12"
  },
  "/for/small-business-owners": {
-  "hash": "8b242c9984a839f2",
-  "lastmod": "2026-12-28"
+  "hash": "10502e100bf6838a",
+  "lastmod": "2026-12-31"
  },
  "/for/students": {
-  "hash": "e7b487bc04561943",
-  "lastmod": "2026-12-28"
+  "hash": "b6a41554250d35bd",
+  "lastmod": "2027-01-01"
  },
  "/glossary/agent-memory": {
   "hash": "744cc86490fcbe0b",
@@ -516,12 +516,20 @@
   "lastmod": "2026-12-30"
  },
  "/guides/ai-agent-integration": {
-  "hash": "215dd94ad1832731",
-  "lastmod": "2026-12-30"
+  "hash": "46b81c41829314e7",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/ai-agent-orchestration": {
+  "hash": "fefdcc589b5dc2c7",
+  "lastmod": "2026-12-31"
  },
  "/guides/ai-agent-platforms": {
   "hash": "45ac3e33b619f6ea",
   "lastmod": "2026-12-30"
+ },
+ "/guides/ai-agent-swarms": {
+  "hash": "f4bd84384bd54e80",
+  "lastmod": "2027-01-02"
  },
  "/guides/ai-agent-you-can-text": {
   "hash": "5f14a697f3228e8b",
@@ -555,6 +563,14 @@
   "hash": "5f20b835cefa94e6",
   "lastmod": "2026-12-29"
  },
+ "/guides/ai-booking-agent": {
+  "hash": "329fac252693d2ba",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/ai-customer-service-agent": {
+  "hash": "dfc6abd3209f6bf7",
+  "lastmod": "2026-12-31"
+ },
  "/guides/ai-design-agent": {
   "hash": "f88c6a9b339ba4c5",
   "lastmod": "2026-12-30"
@@ -574,6 +590,10 @@
  "/guides/ai-sales-agent": {
   "hash": "8010a6521e4d0ba4",
   "lastmod": "2026-12-29"
+ },
+ "/guides/ai-voice-agent-for-business": {
+  "hash": "08757589a7a50405",
+  "lastmod": "2026-12-31"
  },
  "/guides/apps-that-use-your-ai-subscription": {
   "hash": "79986e3b730026e3",
@@ -600,12 +620,28 @@
   "lastmod": "2026-12-29"
  },
  "/guides/best-ai-for-excel": {
-  "hash": "38816b2857b6d650",
-  "lastmod": "2026-12-30"
+  "hash": "3e064568ce26e504",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/best-ai-for-powerpoint": {
+  "hash": "4bcc018e3bbd9048",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/best-ai-for-programming": {
+  "hash": "2d183fae8e0ee696",
+  "lastmod": "2027-01-02"
  },
  "/guides/best-ai-for-students": {
-  "hash": "4c4542eb96887674",
-  "lastmod": "2026-12-30"
+  "hash": "39ecd62a0f6474c5",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/best-ai-for-vibe-coding": {
+  "hash": "5e888a862bfc5c5d",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/best-ai-for-web-design": {
+  "hash": "687ce7d9c90ae559",
+  "lastmod": "2026-12-31"
  },
  "/guides/best-chatgpt-apps": {
   "hash": "3c86decb4eb4b366",
@@ -616,12 +652,12 @@
   "lastmod": "2026-12-30"
  },
  "/guides/best-claude-skills": {
-  "hash": "7a53ea93fd27b7ad",
-  "lastmod": "2026-12-30"
+  "hash": "cae4ec1b98223821",
+  "lastmod": "2027-01-02"
  },
  "/guides/best-computer-for-local-ai": {
-  "hash": "5696f6c1134c6576",
-  "lastmod": "2026-12-30"
+  "hash": "e993b95efe1ae709",
+  "lastmod": "2027-01-02"
  },
  "/guides/best-computer-use-agent": {
   "hash": "7c46467b4b8b4bcf",
@@ -632,16 +668,20 @@
   "lastmod": "2026-12-29"
  },
  "/guides/best-free-ai-for-coding": {
-  "hash": "9afdc06516fe280f",
-  "lastmod": "2026-12-30"
+  "hash": "da913c32f007e007",
+  "lastmod": "2027-01-02"
  },
  "/guides/best-mcp-servers": {
   "hash": "91850d8349ee578c",
   "lastmod": "2026-12-30"
  },
+ "/guides/best-mcp-servers-for-claude-code": {
+  "hash": "20a210a1780b501a",
+  "lastmod": "2026-12-31"
+ },
  "/guides/best-model-for-hermes-agent": {
-  "hash": "f0f3b140a4984acf",
-  "lastmod": "2026-12-30"
+  "hash": "8849d9083ef783bd",
+  "lastmod": "2027-01-02"
  },
  "/guides/best-model-for-openclaw": {
   "hash": "6038bdef68ab54fe",
@@ -676,16 +716,24 @@
   "lastmod": "2026-12-29"
  },
  "/guides/cancel-chatgpt-subscription": {
-  "hash": "1f0e111bdc866c74",
-  "lastmod": "2026-12-30"
+  "hash": "8a8415ca7994e6dd",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/cancel-claude-subscription": {
+  "hash": "c7a79f003e4aa046",
+  "lastmod": "2026-12-31"
  },
  "/guides/cancel-copilot-subscription": {
   "hash": "720200765b2fd694",
   "lastmod": "2026-12-29"
  },
+ "/guides/cancel-cursor-subscription": {
+  "hash": "1e8074717eedda6f",
+  "lastmod": "2027-01-02"
+ },
  "/guides/cancel-gemini-subscription": {
-  "hash": "febfa6db0cd900b2",
-  "lastmod": "2026-12-30"
+  "hash": "d816f87be2fe53bd",
+  "lastmod": "2027-01-02"
  },
  "/guides/cancel-grok-subscription": {
   "hash": "be3ff0f33d892afc",
@@ -728,16 +776,16 @@
   "lastmod": "2026-12-29"
  },
  "/guides/chatgpt-for-small-business": {
-  "hash": "031b2efd98914843",
-  "lastmod": "2026-12-30"
+  "hash": "939b19ca13d58926",
+  "lastmod": "2027-01-02"
  },
  "/guides/chatgpt-free-trial": {
-  "hash": "d60a819298391dee",
-  "lastmod": "2026-12-30"
+  "hash": "179593c64e9f631c",
+  "lastmod": "2027-01-02"
  },
  "/guides/chatgpt-gift-card": {
-  "hash": "d1aead5a59027e7d",
-  "lastmod": "2026-12-30"
+  "hash": "41eaf375b5271078",
+  "lastmod": "2027-01-02"
  },
  "/guides/chatgpt-grammar-check": {
   "hash": "c405816f7fba8b37",
@@ -764,8 +812,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/chatgpt-student-discount": {
-  "hash": "2c9cd3d98381927a",
-  "lastmod": "2026-12-30"
+  "hash": "142d5d2eec67cb3d",
+  "lastmod": "2027-01-02"
  },
  "/guides/chatgpt-translate": {
   "hash": "404c713f57e17238",
@@ -804,8 +852,12 @@
   "lastmod": "2026-12-30"
  },
  "/guides/claude-chrome-extension": {
-  "hash": "0ff96ee0483e0bd9",
-  "lastmod": "2026-12-30"
+  "hash": "07f618973271a973",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/claude-code-advisor": {
+  "hash": "e711962d8241b239",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-agent-teams": {
   "hash": "175d657298515440",
@@ -815,6 +867,10 @@
   "hash": "8c43c87b0803ba4b",
   "lastmod": "2026-12-30"
  },
+ "/guides/claude-code-architecture": {
+  "hash": "39468d6deb856e42",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-artifacts": {
   "hash": "0720bad2eb4f02cf",
   "lastmod": "2026-12-30"
@@ -823,9 +879,17 @@
   "hash": "f5813c7de4044ddf",
   "lastmod": "2026-12-30"
  },
+ "/guides/claude-code-btw": {
+  "hash": "3d4829f6bf8a42e4",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-buddy": {
   "hash": "5a69a3cc8f71beef",
   "lastmod": "2026-12-30"
+ },
+ "/guides/claude-code-change-model": {
+  "hash": "d8bc79d51f839128",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-channels": {
   "hash": "afd19cc3b4222ad2",
@@ -839,21 +903,41 @@
   "hash": "8650c0a67f040546",
   "lastmod": "2026-12-29"
  },
+ "/guides/claude-code-conductor": {
+  "hash": "06019c37177da138",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-dangerously-skip-permissions": {
   "hash": "ce0af402bdf02094",
   "lastmod": "2026-12-28"
  },
+ "/guides/claude-code-environment-variables": {
+  "hash": "4d6c0bc0ac5154d6",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-exited-with-code-1": {
   "hash": "b981cc912f2dabf5",
   "lastmod": "2026-12-29"
+ },
+ "/guides/claude-code-fast-mode": {
+  "hash": "8862f102ad9074db",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-for-marketing": {
   "hash": "7dc978ee5252ba10",
   "lastmod": "2026-12-29"
  },
  "/guides/claude-code-for-non-developers": {
-  "hash": "327b51e805a28ec1",
-  "lastmod": "2026-12-29"
+  "hash": "d1c5a4b0b46a5cc0",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-for-product-managers": {
+  "hash": "1e88e456cb025caa",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-for-video-editing": {
+  "hash": "c031a96372cb0778",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-fork": {
   "hash": "131e1043404fb1bb",
@@ -862,6 +946,10 @@
  "/guides/claude-code-frontend-design-skill": {
   "hash": "e4c564c56049cd6b",
   "lastmod": "2026-12-30"
+ },
+ "/guides/claude-code-game-studios": {
+  "hash": "38b061a69eb33244",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-goal": {
   "hash": "b68c2f053287856c",
@@ -879,6 +967,14 @@
   "hash": "d636df882d5d8833",
   "lastmod": "2026-12-30"
  },
+ "/guides/claude-code-insights": {
+  "hash": "0758801087fc6db2",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-ios-app": {
+  "hash": "4f87defff48d2c7c",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-lsp": {
   "hash": "f32febf8f121936f",
   "lastmod": "2026-12-30"
@@ -891,6 +987,18 @@
   "hash": "b3ae1a7db5d5861b",
   "lastmod": "2026-12-29"
  },
+ "/guides/claude-code-modes": {
+  "hash": "52c18d435dd44e5a",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-new-line": {
+  "hash": "ea15bc7a4e0e40cd",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-notifications": {
+  "hash": "7f40a2dc882f999f",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-ollama": {
   "hash": "aaf129a0c0c7603b",
   "lastmod": "2026-12-28"
@@ -899,6 +1007,14 @@
   "hash": "b634710961ee9e32",
   "lastmod": "2026-12-29"
  },
+ "/guides/claude-code-output-styles": {
+  "hash": "7f04d7e65d29b85d",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-permissions": {
+  "hash": "69093bba075cf59b",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-plan-mode": {
   "hash": "6c682b992ca21945",
   "lastmod": "2026-12-30"
@@ -906,6 +1022,10 @@
  "/guides/claude-code-plugins": {
   "hash": "837325422b563cc0",
   "lastmod": "2026-12-28"
+ },
+ "/guides/claude-code-prompt-is-too-long": {
+  "hash": "2497605323945b63",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-router": {
   "hash": "1e170601ebe774fd",
@@ -927,6 +1047,18 @@
   "hash": "3c0328bb00ab1e7d",
   "lastmod": "2026-12-29"
  },
+ "/guides/claude-code-simplify": {
+  "hash": "f7685d72423389ee",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-slow": {
+  "hash": "bc6a708bc7abe57b",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-ssh": {
+  "hash": "b668ca7f5a78df85",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-status": {
   "hash": "3faa9b681b9d6e56",
   "lastmod": "2026-12-30"
@@ -943,9 +1075,17 @@
   "hash": "55b67d9b4f3dc5fe",
   "lastmod": "2026-12-30"
  },
+ "/guides/claude-code-tasks": {
+  "hash": "041fbbfa2da6be02",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-telegram-discord-slack": {
   "hash": "91cdf21b28b21419",
   "lastmod": "2026-12-29"
+ },
+ "/guides/claude-code-teleport": {
+  "hash": "4971ff9f5b235f36",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-code-templates": {
   "hash": "fbb52d0ca304a5f8",
@@ -959,6 +1099,14 @@
   "hash": "3bc3c29fdd1e5d74",
   "lastmod": "2026-12-29"
  },
+ "/guides/claude-code-to-figma": {
+  "hash": "fd8751ad642577d6",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-tui": {
+  "hash": "3514b2f51bbb27b8",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-ultracode": {
   "hash": "53f0370c153ae7ff",
   "lastmod": "2026-12-28"
@@ -967,6 +1115,14 @@
   "hash": "b9b0e15256faffc0",
   "lastmod": "2026-12-28"
  },
+ "/guides/claude-code-ultrareview": {
+  "hash": "3185bd543550b570",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/claude-code-ultrathink": {
+  "hash": "86001d15f5ca4d17",
+  "lastmod": "2026-12-31"
+ },
  "/guides/claude-code-vs-code": {
   "hash": "e5ce385e4ded01fc",
   "lastmod": "2026-12-30"
@@ -974,6 +1130,10 @@
  "/guides/claude-code-websites": {
   "hash": "dd02c3ae96c3d7ea",
   "lastmod": "2026-12-30"
+ },
+ "/guides/claude-code-zed": {
+  "hash": "c98b5f261c4177e0",
+  "lastmod": "2026-12-31"
  },
  "/guides/claude-connectors": {
   "hash": "033fcc471c88c6b9",
@@ -1068,8 +1228,8 @@
   "lastmod": "2026-12-30"
  },
  "/guides/claude-roblox-studio": {
-  "hash": "e8c5071f052c4216",
-  "lastmod": "2026-12-30"
+  "hash": "fe040fba8468b20a",
+  "lastmod": "2027-01-02"
  },
  "/guides/claude-scheduled-tasks": {
   "hash": "137495357bb61b2f",
@@ -1115,6 +1275,10 @@
   "hash": "893a8190a96a188f",
   "lastmod": "2026-12-30"
  },
+ "/guides/codex-auto-review": {
+  "hash": "85a3c9c73757e509",
+  "lastmod": "2026-12-31"
+ },
  "/guides/codex-chrome-extension": {
   "hash": "a95f890fb55f3d9c",
   "lastmod": "2026-12-30"
@@ -1123,6 +1287,10 @@
   "hash": "5338dd9300dcd5fd",
   "lastmod": "2026-12-30"
  },
+ "/guides/codex-config-toml": {
+  "hash": "e58eaa97d1da4ffc",
+  "lastmod": "2027-01-02"
+ },
  "/guides/codex-dangerously-skip-permissions": {
   "hash": "ea90a4ecb5f50cdd",
   "lastmod": "2026-12-30"
@@ -1130,6 +1298,14 @@
  "/guides/codex-hooks": {
   "hash": "7cc853e24c0cbc84",
   "lastmod": "2026-12-30"
+ },
+ "/guides/codex-linux": {
+  "hash": "b7b1203f0da26691",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/codex-mcp": {
+  "hash": "677b53318b75cc01",
+  "lastmod": "2026-12-31"
  },
  "/guides/codex-mobile": {
   "hash": "f279e563a64685aa",
@@ -1142,6 +1318,14 @@
  "/guides/codex-plugin-for-claude-code": {
   "hash": "fdc2524cdffe155d",
   "lastmod": "2026-12-30"
+ },
+ "/guides/codex-remote-control": {
+  "hash": "e88a0adee675c8fc",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/codex-reset-today": {
+  "hash": "56c718a959c225d9",
+  "lastmod": "2027-01-02"
  },
  "/guides/codex-resume": {
   "hash": "2ffce2eb296dd79a",
@@ -1164,12 +1348,36 @@
   "lastmod": "2026-12-28"
  },
  "/guides/codex-vs-code": {
-  "hash": "6645af9ce9d542ea",
-  "lastmod": "2026-12-30"
+  "hash": "a024a42b9212132a",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/codex-windows": {
+  "hash": "3e4574e659fc09b1",
+  "lastmod": "2026-12-31"
  },
  "/guides/copilot-for-powerpoint": {
   "hash": "ac094b5f4f9b5c0d",
   "lastmod": "2026-12-29"
+ },
+ "/guides/cursor-cloud-agents": {
+  "hash": "8e891ec0c9151072",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/cursor-mcp": {
+  "hash": "df5c150b0b6e7be7",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/cursor-rules": {
+  "hash": "cd3c5f6085d4e3bb",
+  "lastmod": "2026-12-31"
+ },
+ "/guides/cursor-student-discount": {
+  "hash": "da127b3effc6d1aa",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/cursor-usage-limits": {
+  "hash": "f813f97dd6734673",
+  "lastmod": "2027-01-02"
  },
  "/guides/delete-chatgpt-account": {
   "hash": "1b18bb1cd4a9475b",
@@ -1244,12 +1452,12 @@
   "lastmod": "2026-12-29"
  },
  "/guides/grok-bot-review": {
-  "hash": "960a13a1bebf1a71",
-  "lastmod": "2026-12-30"
+  "hash": "c8e9e4fae1160b21",
+  "lastmod": "2027-01-02"
  },
  "/guides/grok-cli": {
-  "hash": "97808054fbea93f3",
-  "lastmod": "2026-12-30"
+  "hash": "6dc3ea8255d49fdf",
+  "lastmod": "2027-01-02"
  },
  "/guides/grok-free-trial": {
   "hash": "f9bcb568a7af0092",
@@ -1363,13 +1571,21 @@
   "hash": "ba4dfe5d9420451b",
   "lastmod": "2026-12-28"
  },
+ "/guides/is-chatgpt-an-ai-agent": {
+  "hash": "19f8ab6a83bb60a9",
+  "lastmod": "2026-12-31"
+ },
  "/guides/is-chatgpt-safe": {
   "hash": "9607a32bfe2472ae",
   "lastmod": "2026-12-29"
  },
  "/guides/is-codex-free": {
-  "hash": "862a968d9b9d63fa",
-  "lastmod": "2026-12-30"
+  "hash": "4e28d1597035f5eb",
+  "lastmod": "2027-01-02"
+ },
+ "/guides/is-cursor-free": {
+  "hash": "00e369b684c93bf7",
+  "lastmod": "2027-01-02"
  },
  "/guides/is-grok-bot-safe": {
   "hash": "94473d1155d3b260",
@@ -1384,20 +1600,20 @@
   "lastmod": "2026-12-29"
  },
  "/guides/is-openclaw-safe": {
-  "hash": "1d85744b1f4b9e71",
-  "lastmod": "2026-12-29"
+  "hash": "4aa9370f2e8b2add",
+  "lastmod": "2027-01-02"
  },
  "/guides/is-perplexity-free": {
-  "hash": "3be501e0d781726b",
-  "lastmod": "2026-12-30"
+  "hash": "de00b0abb3ec740a",
+  "lastmod": "2027-01-02"
  },
  "/guides/move-from-grok-bot": {
   "hash": "1670cddebfa3cde0",
   "lastmod": "2026-12-29"
  },
  "/guides/no-code-ai-agent-builder": {
-  "hash": "59163fd674845881",
-  "lastmod": "2026-12-30"
+  "hash": "1b3ce5f7c4cdf3cd",
+  "lastmod": "2027-01-02"
  },
  "/guides/notebooklm-api": {
   "hash": "c4e83dc61ad0c3f1",
@@ -1424,8 +1640,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides/open-source-ai-coding-agent": {
-  "hash": "289817a659455c1b",
-  "lastmod": "2026-12-30"
+  "hash": "a744d8e3c8b7a847",
+  "lastmod": "2027-01-02"
  },
  "/guides/openclaw-architecture": {
   "hash": "d55fbaf63253c58a",
@@ -1444,8 +1660,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-codex": {
-  "hash": "5295d7f03e37fbf3",
-  "lastmod": "2026-12-30"
+  "hash": "d1643eee4ed6edbc",
+  "lastmod": "2027-01-02"
  },
  "/guides/openclaw-command-not-found": {
   "hash": "c1cec43a8ff3dfd0",
@@ -1560,8 +1776,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides/openclaw-system-requirements": {
-  "hash": "d10fe44e0d1109c6",
-  "lastmod": "2026-12-30"
+  "hash": "f6e4de98b8fb6d8b",
+  "lastmod": "2027-01-02"
  },
  "/guides/openclaw-telegram": {
   "hash": "1eac59434da85897",
@@ -1580,16 +1796,16 @@
   "lastmod": "2026-12-29"
  },
  "/guides/perplexity-finance": {
-  "hash": "beb29ec06e34d401",
-  "lastmod": "2026-12-30"
+  "hash": "f8405d46cbb84624",
+  "lastmod": "2027-01-02"
  },
  "/guides/perplexity-mcp": {
-  "hash": "94ac13124006a3c8",
-  "lastmod": "2026-12-30"
+  "hash": "7596965eb63f0125",
+  "lastmod": "2027-01-02"
  },
  "/guides/perplexity-review": {
-  "hash": "217734a148691a12",
-  "lastmod": "2026-12-30"
+  "hash": "18141c8144d27099",
+  "lastmod": "2027-01-02"
  },
  "/guides/reduce-claude-code-token-usage": {
   "hash": "996dcef8910cb89f",
@@ -1610,6 +1826,10 @@
  "/guides/self-hosted-ai-agent": {
   "hash": "2b8a7cecd336c2d2",
   "lastmod": "2026-12-29"
+ },
+ "/guides/self-improving-ai-agent": {
+  "hash": "d64205a085e020d1",
+  "lastmod": "2026-12-31"
  },
  "/guides/telegram-ai-agent": {
   "hash": "9a87eafd0125fca2",
@@ -1644,8 +1864,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/use-claude-code-free": {
-  "hash": "baa93f2fc43f73cf",
-  "lastmod": "2026-12-30"
+  "hash": "45719d79fe4cb3d5",
+  "lastmod": "2027-01-02"
  },
  "/guides/what-is-an-ai-agent": {
   "hash": "5f90b2edee70aaf2",
@@ -1752,16 +1972,16 @@
   "lastmod": "2026-12-30"
  },
  "/integrations/google-calendar": {
-  "hash": "a3482ffb6fee0963",
-  "lastmod": "2026-12-28"
+  "hash": "c1f11154cc9b9e34",
+  "lastmod": "2027-01-01"
  },
  "/integrations/google-calendar/create-event": {
   "hash": "7462670ba527c69f",
   "lastmod": "2026-12-28"
  },
  "/integrations/google-calendar/find-event": {
-  "hash": "b365178a78839575",
-  "lastmod": "2026-12-28"
+  "hash": "193f961b11474917",
+  "lastmod": "2027-01-01"
  },
  "/integrations/google-calendar/query-calendar-availability": {
   "hash": "07a02818e233cb5e",
@@ -1784,8 +2004,8 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/google-sheets": {
-  "hash": "bc5eb04b64705bc4",
-  "lastmod": "2026-12-28"
+  "hash": "2c19112cec82c50b",
+  "lastmod": "2027-01-02"
  },
  "/integrations/google-sheets/append-values-to-spreadsheet": {
   "hash": "3c286932749de61b",
@@ -1951,6 +2171,10 @@
   "hash": "bc598cb599aec688",
   "lastmod": "2026-12-28"
  },
+ "/mcp/azure-devops": {
+  "hash": "998d132b27c14b71",
+  "lastmod": "2026-12-31"
+ },
  "/mcp/blender": {
   "hash": "69499ad5b7edf4df",
   "lastmod": "2026-12-30"
@@ -1991,6 +2215,10 @@
   "hash": "deb8be90260e93ba",
   "lastmod": "2026-12-30"
  },
+ "/mcp/google-drive": {
+  "hash": "7d076743583ad086",
+  "lastmod": "2026-12-31"
+ },
  "/mcp/grafana": {
   "hash": "b97c66825cf1ab72",
   "lastmod": "2026-12-30"
@@ -2003,6 +2231,10 @@
   "hash": "ac1cb3882e9be8ab",
   "lastmod": "2026-12-30"
  },
+ "/mcp/kubernetes": {
+  "hash": "a4860770a2bc600e",
+  "lastmod": "2026-12-31"
+ },
  "/mcp/linear": {
   "hash": "5007db702e66f804",
   "lastmod": "2026-12-30"
@@ -2010,6 +2242,10 @@
  "/mcp/linkedin": {
   "hash": "a354cac5659619ab",
   "lastmod": "2026-12-30"
+ },
+ "/mcp/microsoft-learn": {
+  "hash": "90158f8b34ae0cf6",
+  "lastmod": "2026-12-31"
  },
  "/mcp/notion": {
   "hash": "360338b74544039f",
@@ -2038,6 +2274,10 @@
  "/mcp/salesforce": {
   "hash": "a3a1880c15921880",
   "lastmod": "2026-12-30"
+ },
+ "/mcp/salesforce-dx": {
+  "hash": "bd74207a56eadd0d",
+  "lastmod": "2026-12-31"
  },
  "/mcp/sentry": {
   "hash": "930d7bfd7e50000a",
@@ -2096,8 +2336,8 @@
   "lastmod": "2026-12-28"
  },
  "/routines/github-issue-triage": {
-  "hash": "ad0661847ddfb269",
-  "lastmod": "2026-12-28"
+  "hash": "892e61bc23b5b15c",
+  "lastmod": "2027-01-01"
  },
  "/routines/github-pr-review-reminder": {
   "hash": "a54b641d70603dda",
@@ -2120,8 +2360,8 @@
   "lastmod": "2026-12-28"
  },
  "/routines/meeting-prep-brief": {
-  "hash": "e45e8aa554198f7e",
-  "lastmod": "2026-12-28"
+  "hash": "a4a3fa9554dde976",
+  "lastmod": "2026-12-31"
  },
  "/routines/reddit-mentions-watch": {
   "hash": "52dd8013c039f0fe",
@@ -2148,16 +2388,16 @@
   "lastmod": "2026-12-29"
  },
  "/tools/always-on-cost": {
-  "hash": "0a9525f561abda42",
-  "lastmod": "2026-12-28"
+  "hash": "9da8544f48b94a1a",
+  "lastmod": "2027-01-01"
  },
  "/use-cases/bug-triage": {
   "hash": "cee0b8156a1f1e89",
   "lastmod": "2026-12-28"
  },
  "/use-cases/client-onboarding": {
-  "hash": "4a27aae14a8eaec8",
-  "lastmod": "2026-12-28"
+  "hash": "a2aa315a4334e175",
+  "lastmod": "2027-01-02"
  },
  "/use-cases/competitor-monitoring": {
   "hash": "65cea3ce0d448fe1",
@@ -2180,8 +2420,8 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/email-triage": {
-  "hash": "7ec18b096071f8ea",
-  "lastmod": "2026-12-28"
+  "hash": "f276c4386e5c71a7",
+  "lastmod": "2026-12-31"
  },
  "/use-cases/expense-reports": {
   "hash": "e108f4e994183d86",
@@ -2192,8 +2432,8 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/form-filling": {
-  "hash": "246f21c0e92b7ae8",
-  "lastmod": "2026-12-28"
+  "hash": "e72fb0255454ac7b",
+  "lastmod": "2027-01-02"
  },
  "/use-cases/invoice-follow-up": {
   "hash": "7bab7ca0e70f1458",
@@ -2243,17 +2483,21 @@
   "hash": "66e05cfbd11ff32e",
   "lastmod": "2026-12-28"
  },
+ "/vs/antigravity-vs-codex": {
+  "hash": "aecbe53206189319",
+  "lastmod": "2027-01-02"
+ },
  "/vs/chatgpt-agent": {
   "hash": "f3b8150813261175",
   "lastmod": "2026-12-28"
  },
  "/vs/chatgpt-work-vs-chat": {
-  "hash": "bc9fb00d22cf6c54",
-  "lastmod": "2026-12-30"
+  "hash": "fc4799fadda001c4",
+  "lastmod": "2027-01-02"
  },
  "/vs/chatgpt-work-vs-codex": {
-  "hash": "f942f63117c6ec24",
-  "lastmod": "2026-12-30"
+  "hash": "295fc7829815c556",
+  "lastmod": "2027-01-02"
  },
  "/vs/claude-chat-vs-cowork": {
   "hash": "27ac7a3853ab18b6",
@@ -2276,16 +2520,16 @@
   "lastmod": "2026-12-29"
  },
  "/vs/claude-sonnet-vs-opus": {
-  "hash": "c2bd0c82a0e08c54",
-  "lastmod": "2026-12-30"
+  "hash": "9a7c296f822cb559",
+  "lastmod": "2027-01-02"
  },
  "/vs/claude-vs-chatgpt": {
-  "hash": "2bc4b6ec5a8aae93",
-  "lastmod": "2026-12-30"
+  "hash": "d35b8bb908d56253",
+  "lastmod": "2027-01-02"
  },
  "/vs/claude-vs-claude-code": {
-  "hash": "8b29ffa6ac257d62",
-  "lastmod": "2026-12-30"
+  "hash": "077dcc32568019e3",
+  "lastmod": "2027-01-02"
  },
  "/vs/claude-vs-copilot": {
   "hash": "e36d4e34b64b6851",
@@ -2307,6 +2551,10 @@
   "hash": "64945b3f8d25b16b",
   "lastmod": "2026-12-29"
  },
+ "/vs/copilot-cli-vs-claude-code": {
+  "hash": "2a24b70676e350d2",
+  "lastmod": "2026-12-31"
+ },
  "/vs/copilot-vs-chatgpt": {
   "hash": "727fff4fd21f3bce",
   "lastmod": "2026-12-28"
@@ -2314,6 +2562,14 @@
  "/vs/cursor-vs-claude-code-vs-codex": {
   "hash": "2b6a4b5d00ee0ab7",
   "lastmod": "2026-12-29"
+ },
+ "/vs/cursor-vs-grok-build": {
+  "hash": "8b49def545694335",
+  "lastmod": "2027-01-02"
+ },
+ "/vs/cursor-vs-windsurf": {
+  "hash": "887dba5da1ab6fb0",
+  "lastmod": "2026-12-31"
  },
  "/vs/deepseek-vs-chatgpt": {
   "hash": "fd445a3a849110ce",
@@ -2324,8 +2580,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/devin-vs-claude-code": {
-  "hash": "d4d7aae9b6f6b532",
-  "lastmod": "2026-12-30"
+  "hash": "1596b4c58c69566a",
+  "lastmod": "2027-01-02"
  },
  "/vs/github-copilot-vs-microsoft-copilot": {
   "hash": "78352cdcb29a35c6",
@@ -2352,8 +2608,8 @@
   "lastmod": "2026-12-29"
  },
  "/vs/grok-bot-vs-chatgpt": {
-  "hash": "ffe5715756e031d1",
-  "lastmod": "2026-12-30"
+  "hash": "9c77a56c05761079",
+  "lastmod": "2027-01-02"
  },
  "/vs/grok-bot-vs-claude": {
   "hash": "e40c408d38d771b0",
@@ -2371,25 +2627,29 @@
   "hash": "f3b1eb0ccde523c9",
   "lastmod": "2026-12-28"
  },
+ "/vs/grok-build-vs-claude-code": {
+  "hash": "c0d76c5408cec824",
+  "lastmod": "2026-12-31"
+ },
  "/vs/grok-vs-chatgpt": {
-  "hash": "08ab383fb047d433",
-  "lastmod": "2026-12-30"
+  "hash": "4d4f975818b042f1",
+  "lastmod": "2027-01-02"
  },
  "/vs/grok-vs-claude": {
-  "hash": "a6fbe1cf533dbe2b",
-  "lastmod": "2026-12-30"
+  "hash": "9627df9addd924cc",
+  "lastmod": "2027-01-02"
  },
  "/vs/grok-vs-gemini": {
-  "hash": "4f0af9132b4ac6dd",
-  "lastmod": "2026-12-30"
+  "hash": "74e0a47d7b97b4d8",
+  "lastmod": "2027-01-02"
  },
  "/vs/groq-vs-grok": {
-  "hash": "8728c81d3442a3a5",
-  "lastmod": "2026-12-30"
+  "hash": "af0c54ac96e48c7f",
+  "lastmod": "2027-01-02"
  },
  "/vs/hermes-agent-vs-claude-code": {
-  "hash": "6453358e5e8a759b",
-  "lastmod": "2026-12-30"
+  "hash": "a8dcb0fbb8649137",
+  "lastmod": "2027-01-02"
  },
  "/vs/hermes-agent-vs-opencode": {
   "hash": "e8581777f668e0a3",
@@ -2400,8 +2660,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/kiro-vs-claude-code": {
-  "hash": "a32b08d42c20a37e",
-  "lastmod": "2026-12-30"
+  "hash": "58b23f555d1d54fd",
+  "lastmod": "2027-01-02"
  },
  "/vs/lindy": {
   "hash": "46528fa1da35e8b1",
@@ -2416,8 +2676,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/manus-vs-claude": {
-  "hash": "2027cd83adee394b",
-  "lastmod": "2026-12-30"
+  "hash": "926becf84b16b78c",
+  "lastmod": "2027-01-02"
  },
  "/vs/meta-ai-vs-chatgpt": {
   "hash": "2763b6028254509b",
@@ -2460,8 +2720,8 @@
   "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-manus": {
-  "hash": "571c000ea5dbeeaa",
-  "lastmod": "2026-12-30"
+  "hash": "2d34f677607ef579",
+  "lastmod": "2027-01-02"
  },
  "/vs/openclaw-vs-n8n": {
   "hash": "bb85525c0ba17e64",
@@ -2500,20 +2760,20 @@
   "lastmod": "2026-12-29"
  },
  "/vs/perplexity-vs-chatgpt": {
-  "hash": "a7f4f3aafa4ee300",
-  "lastmod": "2026-12-30"
+  "hash": "7eefb59540fe1023",
+  "lastmod": "2027-01-02"
  },
  "/vs/perplexity-vs-chatgpt-vs-claude": {
-  "hash": "63f734a8aff1d8fc",
-  "lastmod": "2026-12-30"
+  "hash": "c781ca196708a8d4",
+  "lastmod": "2027-01-02"
  },
  "/vs/perplexity-vs-claude": {
-  "hash": "d0acd7c1e091dde9",
-  "lastmod": "2026-12-30"
+  "hash": "b4b848e627b0e4d2",
+  "lastmod": "2027-01-02"
  },
  "/vs/perplexity-vs-gemini": {
-  "hash": "3c636ecfec5d8514",
-  "lastmod": "2026-12-30"
+  "hash": "c1eade39c6279621",
+  "lastmod": "2027-01-02"
  },
  "/vs/pi-vs-claude-code": {
   "hash": "a165f957123d3c34",
@@ -2535,25 +2795,29 @@
   "hash": "dfba64a6b540d19d",
   "lastmod": "2026-12-29"
  },
+ "/vs/windsurf-vs-claude-code": {
+  "hash": "6c4ccaa4682a9952",
+  "lastmod": "2026-12-31"
+ },
  "/guides": {
-  "hash": "d740e46f9a084211",
-  "lastmod": "2026-12-30"
+  "hash": "768b129bf4096849",
+  "lastmod": "2027-01-02"
  },
  "/alternatives": {
-  "hash": "808332ffdf963711",
-  "lastmod": "2026-12-30"
+  "hash": "c5185e1afe6d1186",
+  "lastmod": "2026-12-31"
  },
  "/integrations": {
   "hash": "3e24bdfa8adef7a4",
   "lastmod": "2026-12-30"
  },
  "/use-cases": {
-  "hash": "9a654d3939863bfe",
-  "lastmod": "2026-12-30"
+  "hash": "59cdb43934cd6354",
+  "lastmod": "2027-01-02"
  },
  "/routines": {
-  "hash": "5c354c388aa23c16",
-  "lastmod": "2026-12-30"
+  "hash": "3b1462fea4ab5da3",
+  "lastmod": "2027-01-01"
  },
  "/glossary": {
   "hash": "66c70bdc29d26595",
@@ -2564,12 +2828,12 @@
   "lastmod": "2026-12-29"
  },
  "/mcp": {
-  "hash": "68876f7a94792c01",
-  "lastmod": "2026-12-30"
+  "hash": "9a1920f66df2f9b1",
+  "lastmod": "2026-12-31"
  },
  "/tools": {
-  "hash": "e0c3fe5ce35cd2ed",
-  "lastmod": "2026-12-30"
+  "hash": "1ee82742302e52b4",
+  "lastmod": "2027-01-01"
  },
  "/status": {
   "hash": "5ec98a43d4d334d1",

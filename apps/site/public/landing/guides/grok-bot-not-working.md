@@ -26,7 +26,7 @@ grok bot doesn't show outages in the app. check `status.cursor.com` or our grok 
 | **Reconnecting** or **Couldn't reach Grok Bot's computer** [1] [4] | give it a few minutes, then choose **Retry** | if that fails, quit and reopen the app. look for an update |
 | **Update still running** or **Taking longer than usual** [1] [4] | choose **Keep waiting** while progress changes | if it stalls, look for recovery on desktop. keep waiting if unavailable |
 
-see also: [grok not working](https://dusk.bot/guides/grok-not-working), [grok bot prompts](https://dusk.bot/guides/grok-bot-prompts)
+see also: [grok bot prompts](https://dusk.bot/guides/grok-bot-prompts)
 
 ## when should i resend after “bot failed to respond”?
 
@@ -68,6 +68,8 @@ sudo dnf upgrade --refresh grok-bot
 if sign-in loops on your company network, ask IT to allow the sign-in domains, including `.spacexsi.com` and `.grok.com`. [10] grok build sign-in moved to `accounts.spacexsi.com` and the `authenticator.cursor.sh` fallback ended on 30 november 2026. [10]
 
 reinstalling rarely helps. for a phone verification block, send support the exact error and a screenshot of the blocked screen. [1] [7]
+
+see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
 
 ## why is the computer unreachable when chat works?
 
@@ -166,10 +168,10 @@ under **Settings → Computer → Your computer**, find **Execution on this comp
 ## read next
 
 - [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
-- [**can i use grok bot on windows?** each command on your pc needs a yes by default.](https://dusk.bot/guides/grok-bot-for-windows)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
+- [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

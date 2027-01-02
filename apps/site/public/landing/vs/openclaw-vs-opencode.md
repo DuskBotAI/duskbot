@@ -37,7 +37,7 @@ choose opencode for a coding agent that can track down bugs and edit your projec
 | model costs [6] [13] [16] | run a local model or use a provider's plan or api key | some chat models cost nothing inside opencode. that offer doesn't carry over to other apps |
 | open source? [25] [26] | yes, mit licence | yes, mit licence |
 
-see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [claude code harness](https://dusk.bot/guides/claude-code-harness), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor)
+see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
 
 ## can i start opencode from an openclaw chat?
 
@@ -133,11 +133,11 @@ both read `AGENTS.md`, but the location matters. openclaw reads the copy in the 
 
 ## read next
 
+- [**opencode vs cursor (now grok build)** what you keep when the owner changes.](https://dusk.bot/vs/opencode-vs-cursor)
 - [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)
-- [**which open source ai coding agent should i use?** your model, your key, and who can edit.](https://dusk.bot/guides/open-source-ai-coding-agent)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -127,7 +127,7 @@ codex fork <SESSION_ID> --worktree
 
 **look in your codex home folder for local chat data.** [5]
 
-the usual location is `~/.codex` and your personal codex settings live in `~/.codex/config.toml` by default. [6]
+the usual location is `~/.codex` and your [personal codex settings](https://dusk.bot/guides/codex-config-toml) live in `~/.codex/config.toml` by default. [6]
 
 `history.persistence` controls whether codex writes transcripts to `history.jsonl` with the options `save-all` and `none`. [4] if you set `history.max_bytes`, codex drops the oldest entries to keep that file within the size limit. [4] don't treat that file as a list of every chat you can resume.
 

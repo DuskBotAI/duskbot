@@ -133,7 +133,7 @@ try your own job. a credit allowance is not a promise of completed work.
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 - [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
 - [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -24,7 +24,7 @@ the claude api charges the same per token for both. [12] opus 5 can spend more t
 - you want short answers to simple lookups and more detail on open questions. [2]
 - you want to turn thinking off in the claude app. [7]
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## what changes on the claude api?
 

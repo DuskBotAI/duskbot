@@ -76,7 +76,7 @@ see also: [claude pricing](https://dusk.bot/ai-plans/claude)
 
 compare the final amounts for the same billing period in your country. local prices vary, and some regions include tax in the displayed price. [1]
 
-if you bought through the app, apple or google handles your payment and receipts. [18] to move to web billing, cancel the store subscription and wait until the paid period ends before subscribing directly. [16]
+if you bought through the app, apple or google handles your payment and receipts. [18] to move to web billing, [cancel the store subscription](https://dusk.bot/guides/cancel-claude-subscription) and wait until the paid period ends before subscribing directly. [16]
 
 don’t switch for a first-time coupon. your previous subscription still counts. [16]
 

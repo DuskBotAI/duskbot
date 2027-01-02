@@ -104,7 +104,7 @@ Uma possibilidade é que o conteúdo enviado tenha ultrapassado a janela de cont
 
 ## Fontes
 
-1. [Google: preços dos planos de IA no Brasil](https://gemini.google/br/subscriptions/?hl=pt-BR), acesso em 30 de dezembro de 2026
+1. [Google: preços dos planos de IA no Brasil](https://gemini.google/br/subscriptions/?hl=pt-BR), acesso em 2 de janeiro de 2027
 2. [Central de Ajuda do Gemini sobre limites de uso e janelas de contexto](https://support.google.com/gemini/answer/16275805?hl=pt-BR), acesso em 29 de dezembro de 2026
 3. [Planos, preços e benefícios do Google One no Brasil](https://one.google.com/about/plans?hl=pt-BR), acesso em 29 de dezembro de 2026
 4. [Como cancelar o Google One e o que acontece com o armazenamento](https://support.google.com/googleone/answer/9056360?hl=pt-BR&co=GENIE.Platform%3DDesktop), acesso em 29 de dezembro de 2026

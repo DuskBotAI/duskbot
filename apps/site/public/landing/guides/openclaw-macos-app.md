@@ -45,8 +45,6 @@ if a step fails, choose **Try again**. if setup finished but the chat never open
 
 keep openclaw's data on a local disk, outside icloud drive and other synced folders. sync delays and file locks can affect sessions and credentials. [4]
 
-see also: [codex for mac and linux](https://dusk.bot/guides/codex-app-mac-linux)
-
 ## how do i install openclaw on mac from terminal?
 
 **run the installer once and it starts setup for you.** it reuses a compatible node or installs node 26 through homebrew. npm is the default install method. [8]

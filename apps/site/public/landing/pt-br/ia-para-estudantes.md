@@ -112,7 +112,7 @@ Se outra pessoa criou o plano e você participa como membro do grupo familiar, o
 5. [Anthropic, contratação do Claude para instituições de ensino (em inglês)](https://claude.com/contact-sales/education-plan), acesso em 29 de dezembro de 2026
 6. [GitHub, como obter e ativar o Copilot Student gratuitamente (em inglês)](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students), acesso em 29 de dezembro de 2026
 7. [Perplexity, preços e limites dos planos gratuito e Education Pro (em inglês)](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), acesso em 29 de dezembro de 2026
-8. [Google: preços dos planos de IA no Brasil](https://gemini.google/br/subscriptions/?hl=pt-BR), acesso em 30 de dezembro de 2026
+8. [Google: preços dos planos de IA no Brasil](https://gemini.google/br/subscriptions/?hl=pt-BR), acesso em 2 de janeiro de 2027
 9. [OpenAI, recursos dos planos gratuitos e pagos do ChatGPT (em inglês)](https://chatgpt.com/pricing/), acesso em 29 de dezembro de 2026
 10. [Anthropic, planos individuais e versão gratuita do Claude (em inglês)](https://claude.com/pricing), acesso em 29 de dezembro de 2026
 

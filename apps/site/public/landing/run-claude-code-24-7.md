@@ -46,7 +46,7 @@ before you close the lid, open the session at [claude.ai/code](https://claude.ai
 
 to start from your phone, tap **code** in the claude app. choose the repository and branch, then send the task. [18]
 
-see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
+see also: [claude code teleport](https://dusk.bot/guides/claude-code-teleport), [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
 
 ## how do i run claude code every night?
 
@@ -87,8 +87,6 @@ if you use an api key, skip remote control. run `claude` in step 4 and reconnect
 - **usage limit reached.** run `/usage` to see how much of your plan remains. [13] pro, max and team have five-hour and weekly limits. [6] [14] verified ultra accounts drop the five-hour limit and keep the weekly one. [6]
 - **local session offline.** wake the laptop and let it reconnect. if you closed the interactive terminal, run `claude --continue` in the project folder, then `/remote-control` if needed. [3]
 - **cloud environment expired.** reopen the session at [claude.ai/code](https://claude.ai/code). the conversation survives, but you can lose edits and commits you never pushed. [1]
-
-see also: [claude code agent view](https://dusk.bot/guides/claude-code-agent-view)
 
 ## does anthropic allow unattended claude code jobs?
 
@@ -163,7 +161,7 @@ yes, in a running session. try `/loop 15m look for new test failures`. if claude
 
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**how much does it cost to host an ai agent and run its jobs?** what you pay while your agent waits.](https://dusk.bot/tools/always-on-cost)
 - [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**claude code exited with code 1. what went wrong?** find the error behind the number.](https://dusk.bot/guides/claude-code-exited-with-code-1)

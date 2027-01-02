@@ -26,8 +26,6 @@ choose **local** to try the plugin in one project without changing anyone else�
 | reuse your brand rules across projects [3] | a personal skill | save your instructions in `~/.claude/skills/film-lab/SKILL.md` on this computer |
 | share editable brand rules with your team [3] | a project skill | commit `.claude/skills/film-lab/SKILL.md` so teammates get the instructions with the repository |
 
-see also: [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
-
 ## how do i install the official frontend design plugin?
 
 **type the plugin name alone to review it and choose where it runs.** enter this at the claude code prompt in your terminal. leave the suggestion unselected. [2]
@@ -92,6 +90,8 @@ show the download button above the first strip of photos. skip the welcome banne
 the second brief settles a layout decision. someone collecting scans can reach the download button before scrolling through the photographs.
 
 if you’re [building a website with claude code](https://dusk.bot/guides/claude-code-websites), give each screen its own job. the lab’s home page might need to explain how to send in film. the pickup screen can leave that out.
+
+see also: [claude code to figma](https://dusk.bot/guides/claude-code-to-figma)
 
 ## why does the design still look generic?
 
@@ -200,11 +200,11 @@ the standalone skill in `anthropics/skills` carries the apache licence 2.0. [6] 
 
 ## read next
 
+- [**should i use superpowers in claude code?** what happens after you approve the plan.](https://dusk.bot/guides/claude-code-superpowers)
+- [**how do i use claude code game studios on my own?** play the first level before you plan the rest.](https://dusk.bot/guides/claude-code-game-studios)
+- [**how do i run /insights in claude code?** find the mistakes you keep correcting.](https://dusk.bot/guides/claude-code-insights)
 - [**how do i enable lsp in claude code?** find the code behind the name.](https://dusk.bot/guides/claude-code-lsp)
+- [**what does /simplify do in claude code?** clean up the code. review the edits.](https://dusk.bot/guides/claude-code-simplify)
 - [**should i use aitmpl or make my own claude code template?** read the files before you install them.](https://dusk.bot/guides/claude-code-templates)
-- [**how to use the codex plugin for claude code** get a second opinion on the code.](https://dusk.bot/guides/codex-plugin-for-claude-code)
-- [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

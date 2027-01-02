@@ -27,7 +27,8 @@
   ],
   "related": [
     "/integrations/google-calendar",
-    "/integrations/google-calendar/get-event"
+    "/integrations/google-calendar/get-event",
+    "/integrations/google-calendar/create-event"
   ],
   "art": {
     "logo": "calendar",

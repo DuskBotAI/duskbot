@@ -29,7 +29,8 @@
   "related": [
     "/ai-agent-that-controls-your-computer",
     "/integrations/google-sheets",
-    "/use-cases/client-onboarding"
+    "/use-cases/client-onboarding",
+    "/integrations/google-sheets/append-values-to-spreadsheet"
   ],
   "art": {
     "props": [

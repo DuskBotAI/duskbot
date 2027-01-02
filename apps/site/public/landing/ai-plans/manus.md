@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/manus
 
 manus pro starts at $20 a month for 4,000 credits. manus free gives you daily credits for manus 2.0 lite only, up to 1,500 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/manus#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 2 jan 2027 · [how we made this](https://dusk.bot/ai-plans/manus#how-made)
 
 manus used 200 credits to chart nba scoring and 900 to build a web app. [2] at those rates, pro's monthly credits cover about 20 charts or 4 web apps. unused monthly credits expire. [1]
 
@@ -16,10 +16,10 @@ manus used 200 credits to chart nba scoring and 900 to build a web app. [2] at t
 
 | plan | a month | paid yearly | credits a month | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [3] | free | - | 1,500 | 30 dec 2026 |
-| pro [3] | $20 | 17% off, total not published | 4,000 | 30 dec 2026 |
-| pro, larger [3] | $40 | 17% off, total not published | 8,000 | 30 dec 2026 |
-| team [3] [7] | $20 | $200 a year ($16.67 a month) | 4,000 | 30 dec 2026 |
+| free [1] [3] | free | - | 1,500 | 2 jan 2027 |
+| pro [3] | $20 | 17% off, total not published | 4,000 | 2 jan 2027 |
+| pro, larger [3] | $40 | 17% off, total not published | 8,000 | 2 jan 2027 |
+| team [3] [7] | $20 | $200 a year ($16.67 a month) | 4,000 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -49,10 +49,10 @@ see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| unused credits [1] | "Manus does not allow unused subscription credits to roll over to the next cycle." | 30 dec 2026 |
-| credits you bought on top [1] | "Add-on credits require an active paid subscription to be used." | 30 dec 2026 |
-| when nothing runs [1] | "Credits are only consumed during active task processing." | 30 dec 2026 |
-| when manus breaks [1] | "We provide a full refund of consumed credits for tasks that fail due to technical issues on our end." | 30 dec 2026 |
+| unused credits [1] | "Manus does not allow unused subscription credits to roll over to the next cycle." | 2 jan 2027 |
+| credits you bought on top [1] | "Add-on credits require an active paid subscription to be used." | 2 jan 2027 |
+| when nothing runs [1] | "Credits are only consumed during active task processing." | 2 jan 2027 |
+| when manus breaks [1] | "We provide a full refund of consumed credits for tasks that fail due to technical issues on our end." | 2 jan 2027 |
 
 **manus clears unused subscription credits every month, even if you pay yearly.** credits reset on the day of the month you signed up for pro. [1]
 
@@ -113,13 +113,13 @@ no. a paid seat starts at $20 a month. [3] on [manus team](https://manus.im/team
 
 ## sources
 
-1. [manus help: credit rules](https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them), checked 30 december 2026
-2. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 30 december 2026
-3. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 30 december 2026
+1. [manus help: credit rules](https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them), checked 2 january 2027
+2. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 2 january 2027
+3. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 2 january 2027
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-7. [manus team](https://manus.im/team), checked 30 december 2026
+7. [manus team](https://manus.im/team), checked 2 january 2027
 
 ## read next
 

@@ -121,8 +121,6 @@ a bot's morning inbox summary, in the app. the shop and its orders are demo data
 
 on team or enterprise, an owner may need to enable gmail first. if google blocks sign-in, ask your google workspace administrator whether your organisation allows claude. [5]
 
-see also: [real estate agents](https://dusk.bot/for/real-estate-agents)
-
 ## do i need claude pro for gmail?
 
 **no. claude's $0 plan includes the gmail connector.** [5] [6] if you already pay for pro, you can schedule a morning brief in claude. [9]
@@ -221,7 +219,7 @@ if you connect gmail through composio, mail reaches the bot through composio. if
 - [**how do i use claude with outlook?** draft in outlook or search from claude.](https://dusk.bot/integrations/outlook)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

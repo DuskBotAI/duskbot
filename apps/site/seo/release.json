@@ -3104,9 +3104,9 @@
       "live_at": "2026-12-30"
     },
     "/guides/claude-code-modes": {
-      "status": "queued",
-      "stock": "loop",
-      "score": 3.96
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-31"
     },
     "/guides/claude-chrome-extension": {
       "cohort": "auto-2026-12-28",
@@ -3702,6 +3702,331 @@
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-architecture": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-game-studios": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/mcp/azure-devops": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/best-ai-for-vibe-coding": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-config-toml": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-btw": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-to-figma": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/best-ai-for-web-design": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-environment-variables": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-linux": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/ai-agent-orchestration": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-change-model": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-fast-mode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-tasks": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/best-ai-for-powerpoint": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-advisor": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-notifications": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-slow": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-ultrathink": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/copilot-cli-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/mcp/microsoft-learn": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-simplify": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/ai-voice-agent-for-business": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-new-line": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/antigravity-vs-codex": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/ai-booking-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/best-ai-for-programming": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-insights": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-auto-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-permissions": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/ai-agent-swarms": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-conductor": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/mcp/salesforce-dx": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-prompt-is-too-long": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-tui": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-output-styles": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-ultrareview": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/is-chatgpt-an-ai-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/grok-build-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/ai-customer-service-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/mcp/kubernetes": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/windsurf-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-zed": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-for-video-editing": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-for-product-managers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-windows": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/best-mcp-servers-for-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-ssh": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-ios-app": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/claude-code-teleport": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-remote-control": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/self-improving-ai-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/mcp/google-drive": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cancel-claude-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cancel-cursor-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cursor-cloud-agents": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cursor-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cursor-rules": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cursor-student-discount": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/cursor-usage-limits": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/is-cursor-free": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/cursor-vs-grok-build": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/vs/cursor-vs-windsurf": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-31"
+    },
+    "/guides/codex-reset-today": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2027-01-02"
     }
   }
 }

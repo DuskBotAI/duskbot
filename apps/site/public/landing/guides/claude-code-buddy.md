@@ -29,7 +29,7 @@ if you can already see a pet beside the message box, it’s hatched. a quiet bud
 | terminal accessibility [1] [3] | screen reader mode is on | keep your accessibility settings. the terminal doesn’t offer `/buddy` in this mode |
 | terminal privacy settings [1] | `DISABLE_TELEMETRY` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` stops claude code fetching feature flags | keep the setting if you need it. `/buddy` won’t appear in the terminal while feature-flag fetching is off |
 
-see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet)
+see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [claude code /btw](https://dusk.bot/guides/claude-code-btw)
 
 ## how do i hatch and pet my buddy?
 
@@ -75,7 +75,7 @@ at the claude code prompt, run this to switch. [3]
 
 claude code saves the setting and reopens your conversation. the message box should stay at the bottom while claude works. during the window, open `/buddy` there. [3]
 
-if you get `Cannot switch renderers in this session`, read the reasons underneath. claude code can’t carry a session restriction into the restart. it leaves the conversation and saved setting alone. [3] the claude code display guide covers switching modes.
+if you get `Cannot switch renderers in this session`, read the reasons underneath. claude code can’t carry a session restriction into the restart. it leaves the conversation and saved setting alone. [3] the [claude code display guide](https://dusk.bot/guides/claude-code-tui) covers switching modes.
 
 ## what does claude code send to anthropic for my buddy?
 
@@ -153,11 +153,11 @@ if claude code asks why you switched, press Esc to skip the feedback prompt. [3]
 
 ## read next
 
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
 - [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
-- [**how do i install and use claude code in vs code?** one chat, from the sidebar to the terminal.](https://dusk.bot/guides/claude-code-vs-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
+- [**how do i start a new line in claude code without sending?** start a new line without sending the prompt.](https://dusk.bot/guides/claude-code-new-line)
+- [**how do i get notified when claude code finishes?** hear when claude needs an answer.](https://dusk.bot/guides/claude-code-notifications)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -42,6 +42,8 @@ change only the red stripes on the beach umbrella to yellow. keep the white stri
 
 if you’d like to compare colours, ask for separate versions. you can then pick one and continue editing it in the same chat. [4]
 
+see also: [claude code for video editing](https://dusk.bot/guides/claude-code-for-video-editing)
+
 ## how do i point to one spot, erase something or resize the photo?
 
 **use Comment on the web or Edit on your phone to point out the detail.** the phone app also has a brush for removing things without writing a prompt. [1]

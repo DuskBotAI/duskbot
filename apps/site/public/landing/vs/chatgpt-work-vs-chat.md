@@ -63,8 +63,6 @@ on pro, chatgpt shares an allowance with [codex, openai's coding tool](https://d
 
 generating images and using voice on the web or mobile also count. [2] [3] a deep research report can use your allowance even if you start on instant. [1]
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
-
 ## why did i hit a limit when i still have weekly usage left?
 
 on plus with shared usage or a business standard seat, you can hit the five-hour limit first. [3] **settings → usage** shows both reset times. you need room in both periods. the five-hour reset leaves your weekly balance unchanged. [13] [3]
@@ -86,6 +84,8 @@ yes for a cloud browser task you start on the web or your phone. chatgpt pauses 
 personal chatgpt plans allow training on your chats by default. to opt out, turn off “Improve the model for everyone” under data controls. [9]
 
 to change an original file on your computer, open its folder in the desktop app and give chatgpt permission to save there. [1] local files need the desktop app open and the computer online. [6]
+
+see also: [is chatgpt an agent?](https://dusk.bot/guides/is-chatgpt-an-ai-agent)
 
 ## how we checked
 
@@ -123,7 +123,7 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 10. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
 11. [chatgpt help: what is chatgpt](https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq), checked 28 december 2026
 12. [chatgpt docs: chat and work](https://learn.chatgpt.com/docs/whats-new/chat-and-work), checked 28 december 2026
-13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 2 january 2027
 14. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 15. [chatgpt help: scheduled tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
 
@@ -133,7 +133,7 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how much codex usage do i have left?** see what's left before your next task.](https://dusk.bot/guides/codex-usage)
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
+- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -126,7 +126,7 @@ an illustration with made-up names and numbers.
 
 - [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
 - [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
+- [**how do i automate github issue triage with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)

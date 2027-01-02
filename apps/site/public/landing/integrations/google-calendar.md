@@ -39,7 +39,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [google tasks](https://dusk.bot/integrations/google-tasks), [todoist](https://dusk.bot/integrations/todoist), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
+see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [google tasks](https://dusk.bot/integrations/google-tasks), [todoist](https://dusk.bot/integrations/todoist), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
 
 ## more things a bot can do in Google Calendar
 
@@ -193,9 +193,9 @@ an illustration with made-up names and numbers.
 
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
-- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
+- [**what can an ai assistant do for startup founders?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

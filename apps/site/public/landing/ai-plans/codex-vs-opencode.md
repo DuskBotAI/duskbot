@@ -30,8 +30,6 @@ start both tools in the project root. ask each which test command it would run a
 
 opencode shows no cost for these requests because your subscription covers them. they still count toward your [codex allowance](https://dusk.bot/ai-plans/codex). [2] if you enter an openai api key instead, openai bills you separately. [3]
 
-see also: [open source coding agents](https://dusk.bot/guides/open-source-ai-coding-agent)
-
 ## can i limit how much of my chatgpt plan opencode uses?
 
 **yes. open Settings > Usage in chatgpt.** under **App limits**, find opencode and select **Manage limits**. choose a percentage of your weekly allowance and select **Save**. [6]
@@ -50,7 +48,7 @@ on plus, connected apps stop at the plan limit unless you let them spend credits
 | paid yearly | monthly billing only | $108 a year ($9 a month) | $432 a year ($36 a month) |
 | usage | a 5-hour limit and a weekly limit, shared with codex | 5-hour, weekly and monthly allowance | higher limits on the same models |
 | coding tool | codex: web, cli, ide and ios | opencode, and other coding agents | opencode, and other coding agents |
-| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
+| last read | 2 jan 2027 | 2 jan 2027 | 2 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -98,16 +96,16 @@ yes. openai publishes [codex cli](https://github.com/openai/codex) under the apa
 ## sources
 
 1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 30 december 2026
-3. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
-4. [opencode go docs](https://opencode.ai/docs/go), checked 30 december 2026
-5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 30 december 2026
-6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 30 december 2026
+2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 2 january 2027
+3. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 2 january 2027
+4. [opencode go docs](https://opencode.ai/docs/go), checked 2 january 2027
+5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 2 january 2027
+6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 2 january 2027
 7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-10. [opencode docs](https://opencode.ai/docs), checked 30 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+10. [opencode docs](https://opencode.ai/docs), checked 2 january 2027
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 2 january 2027
 
 ## read next
 

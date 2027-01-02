@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/is-claude-max-worth-it
 
 claude max is worth the extra $80 a month if it saves you that much in usage credits or lost work. claude pro already includes claude code for $20 a month.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/is-claude-max-worth-it#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/is-claude-max-worth-it#how-made)
 
 max costs $100 a month for 5 times pro's allowance per session and per week. [1] if you finish a normal week on pro, keep it.
 
@@ -77,7 +77,7 @@ if you see separate api charges, look for `ANTHROPIC_API_KEY` in your terminal e
 | a month | $100 | $200 |
 | usage | 5x pro, per 5 hours and per week | 10x pro per week, no 5-hour limit on verified accounts |
 | api credit a month | $100 | $200 |
-| last read | 30 dec 2026 | 30 dec 2026 |
+| last read | 2 jan 2027 | 2 jan 2027 |
 
 **consider ultra if long jobs keep hitting max's session limit while you still have weekly usage left.** ultra removes the session limit for verified accounts. it doubles both the monthly price and the weekly allowance. [1]
 
@@ -113,24 +113,24 @@ choose claude team if you need central billing and admin controls. plans start a
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-2. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
-3. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
-4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 2 january 2027
+2. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 2 january 2027
+3. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 2 january 2027
+4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
+5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 2 january 2027
+6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 2 january 2027
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-9. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 30 december 2026
-10. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 30 december 2026
+9. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 2 january 2027
+10. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 2 january 2027
 
 ## read next
 
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how do i cancel my claude subscription and keep my chats?** stop the renewal. keep your chats.](https://dusk.bot/guides/cancel-claude-subscription)
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**how can i cut my claude code token cost?** a short prompt can carry a long log.](https://dusk.bot/guides/reduce-claude-code-token-usage)
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -3602,5 +3602,18 @@
   "file": "seo/pages/role/founders.json",
   "after": "2aaf894dce0ea531ff71cf75fc83b7805a6a3828",
   "note": "Added practical sales call prep, clearer follow-up prompts and full monthly costs so founders can decide what to delegate and when to pay."
+ },
+ {
+  "id": "2027-01-02-link-integrations--google-sheets--append-values-to-spreadsheet",
+  "path": "/integrations/google-sheets/append-values-to-spreadsheet",
+  "kind": "link",
+  "at": "2027-01-02",
+  "live_at": null,
+  "from": [
+   "/use-cases/form-filling",
+   "/integrations/google-sheets",
+   "/use-cases/client-onboarding"
+  ],
+  "note": "linked from 3 related pages"
  }
 ]

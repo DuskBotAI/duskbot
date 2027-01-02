@@ -42,7 +42,7 @@ ready | menu copy received in intake.
 blocked | no print dimensions. ask who has the printer's final spec.
 ```
 
-see also: [monday.com](https://dusk.bot/integrations/monday), [calendly](https://dusk.bot/integrations/calendly), [typeform](https://dusk.bot/integrations/typeform)
+see also: [monday.com](https://dusk.bot/integrations/monday), [calendly](https://dusk.bot/integrations/calendly), [typeform](https://dusk.bot/integrations/typeform), [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 
 ## start with what the client already told you
 
@@ -125,6 +125,6 @@ tie the missing asset to the work that depends on it. the team might be able to 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
 - [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
+- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

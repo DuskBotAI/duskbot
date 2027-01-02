@@ -3586,7 +3586,7 @@
   "path": "/guides/is-openclaw-safe",
   "kind": "answer",
   "at": "2027-01-02",
-  "live_at": null,
+  "live_at": "2027-01-02",
   "before": "2374341ebd94b422b247ed08fa370b08436e95b4",
   "file": "seo/pages/guide/is-openclaw-safe.json",
   "after": "17d5df38af70de3551eb0f8e6fed3e1a5452646a",
@@ -3597,7 +3597,7 @@
   "path": "/for/founders",
   "kind": "improve",
   "at": "2027-01-02",
-  "live_at": null,
+  "live_at": "2027-01-02",
   "before": "ae47367cab41342b62b38dd37f25ca77fd74db8f",
   "file": "seo/pages/role/founders.json",
   "after": "2aaf894dce0ea531ff71cf75fc83b7805a6a3828",
@@ -3608,7 +3608,7 @@
   "path": "/integrations/google-sheets/append-values-to-spreadsheet",
   "kind": "link",
   "at": "2027-01-02",
-  "live_at": null,
+  "live_at": "2027-01-02",
   "from": [
    "/use-cases/form-filling",
    "/integrations/google-sheets",
@@ -3621,6 +3621,6 @@
   "path": "/guides/codex-reset-today",
   "kind": "new",
   "at": "2027-01-02",
-  "live_at": null
+  "live_at": "2027-01-02"
  }
 ]

@@ -39,7 +39,7 @@ if the time is missing, look up the same limit in chatgpt under **settings > usa
 
 both slash commands are from the docs, read 28 december 2026. [7]
 
-see also: [codex subagents](https://dusk.bot/guides/codex-subagents)
+see also: [codex reset today](https://dusk.bot/guides/codex-reset-today)
 
 ## when do the five hours start?
 

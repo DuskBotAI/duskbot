@@ -1323,6 +1323,10 @@
   "hash": "e88a0adee675c8fc",
   "lastmod": "2026-12-31"
  },
+ "/guides/codex-reset-today": {
+  "hash": "56c718a959c225d9",
+  "lastmod": "2027-01-02"
+ },
  "/guides/codex-resume": {
   "hash": "2ffce2eb296dd79a",
   "lastmod": "2026-12-30"
@@ -2796,8 +2800,8 @@
   "lastmod": "2026-12-31"
  },
  "/guides": {
-  "hash": "bae3a769a8bdba53",
-  "lastmod": "2026-12-31"
+  "hash": "768b129bf4096849",
+  "lastmod": "2027-01-02"
  },
  "/alternatives": {
   "hash": "c5185e1afe6d1186",

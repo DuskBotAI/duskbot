@@ -228,6 +228,7 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**how to use plan mode in codex** spot the risky step before codex edits.](https://dusk.bot/guides/codex-plan-mode)
 - [**how to use the codex plugin for claude code** get a second opinion on the code.](https://dusk.bot/guides/codex-plugin-for-claude-code)
 - [**how to control codex remotely over ssh or from your phone** keep the right computer awake.](https://dusk.bot/guides/codex-remote-control)
+- [**did codex reset today?** a global reset can miss your account.](https://dusk.bot/guides/codex-reset-today)
 - [**how to resume your last codex session** pick up where you left off yesterday.](https://dusk.bot/guides/codex-resume)
 - [**how to make a codex skill and call it by name** save the steps. next time, type the name.](https://dusk.bot/guides/codex-skills)
 - [**how to use codex subagents** split the work and cap the open threads.](https://dusk.bot/guides/codex-subagents)

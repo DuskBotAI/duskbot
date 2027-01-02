@@ -23,7 +23,7 @@ in an active codex terminal chat, `/status` shows what's left and `/usage weekly
 | codex usage dashboard on the web [1] [2] | `chatgpt.com/codex/settings/usage` | your current limits, which one you've reached, when it resets and any available credits |
 | sessions using an api key [1] [5] | openai api pricing | api token rates for your model. openai bills these sessions separately from your chatgpt allowance |
 
-see also: [claude usage credits](https://dusk.bot/guides/claude-usage-credits)
+see also: [codex reset today](https://dusk.bot/guides/codex-reset-today)
 
 ## which percentage should i watch in the terminal?
 

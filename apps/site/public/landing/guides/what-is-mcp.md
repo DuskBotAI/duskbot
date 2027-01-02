@@ -44,7 +44,7 @@ for a trusted mcp server, open plugins, then mcp servers. [4] that is a separate
 
 [claude connectors](https://dusk.bot/guides/claude-connectors) explains how anthropic’s connections also differ from dusk’s sign-in.
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [claude and roblox studio](https://dusk.bot/guides/claude-roblox-studio), [claude mcp](https://dusk.bot/guides/claude-mcp)
+see also: [claude and roblox studio](https://dusk.bot/guides/claude-roblox-studio), [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [claude mcp](https://dusk.bot/guides/claude-mcp)
 
 ## five questions before adding one
 

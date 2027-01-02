@@ -3615,5 +3615,12 @@
    "/use-cases/client-onboarding"
   ],
   "note": "linked from 3 related pages"
+ },
+ {
+  "id": "2027-01-02-new-guides--codex-reset-today",
+  "path": "/guides/codex-reset-today",
+  "kind": "new",
+  "at": "2027-01-02",
+  "live_at": null
  }
 ]

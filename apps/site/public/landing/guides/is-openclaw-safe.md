@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/is-openclaw-safe
 
 # is openclaw safe to use?
 
-yes, openclaw is safe enough to try on a spare computer with no private files or logins. sandboxing is off by default, so commands run directly on that machine. [8]
+**openclaw is safe enough to try on a spare computer or an isolated virtual machine with no personal files or logins.** [16]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 2 jan 2027 · sources read 2 jan 2027 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
 
-722 of the 723 advisories published by 28 december 2026 list a fixed version. run 2026.11.4 or later. [1] [2] even on the latest release, limit chat to your own account and read each skill before installing it.
+on a fresh install, sandboxing is off and openclaw can run commands on that machine without asking you. [9] [15] keep the gateway private, limit chat to your own account and read each skill before installing it. [6] [7]
 
 ## how do i check my openclaw setup?
 
@@ -21,7 +21,7 @@ run these four commands on the computer that hosts openclaw.
 ```
 openclaw --version
 openclaw update status
-openclaw sandbox explain --session main
+openclaw sandbox explain --session agent:main:main
 openclaw security audit
 ```
 
@@ -34,11 +34,19 @@ openclaw security audit
 
 see also: [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
 
+## is openclaw safe by default?
+
+**i wouldn't run openclaw with its default settings on my main computer.** even if you're the only person who can message it, a web page can trick openclaw into running a command without asking. [8] [9]
+
+for a first try, i'd ask openclaw to summarise a public article. paste the text into a chat with no tools or extra skills. if you can't tell who can message the agent or where its commands run, stop there.
+
+before you give openclaw a browser, open that browser profile yourself. if your inbox loads without a password, openclaw can read it too. use a separate profile with browser sync and password managers turned off. [17]
+
 ## which version of openclaw should i run?
 
 **use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable. [2]
 
-openclaw published 723 advisories from january to 28 december 2026. all but one list a patched version. [1]
+as of 28 december 2026, openclaw had published 723 security advisories. [1]
 
 | severity | advisories |
 | --- | --- |
@@ -57,7 +65,9 @@ see also: [openclaw on mac](https://dusk.bot/guides/openclaw-macos-app), [opencl
 
 `openclaw security audit --fix` limits open groups to approved senders and tightens file permissions. [5]
 
-sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
+sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] the default docker sandbox has no network access. the gateway itself still runs on your computer. [15] [21]
+
+`tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
 
 see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
@@ -87,13 +97,15 @@ some paired devices can still connect after a password change. once you restart,
 
 ## would dusk bot ask before sending a message?
 
-**no, a new dusk bot starts on Full access.** through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day. purchases wait unless you told the bot to go ahead. [10]
+**no, a message can go out without asking.** we make dusk bot, one of the [alternatives to openclaw](https://dusk.bot/alternatives/openclaw). stick with openclaw if you want to manage the sandbox yourself.
 
-we make dusk bot, one of the [alternatives to openclaw](https://dusk.bot/alternatives/openclaw). stick with openclaw if you want to manage the sandbox yourself.
+a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [10]
 
-for inbox summaries in dusk bot, choose **read only**. each connected app can also be **off** or **read and write** for that bot. [14] choose **Ask for approval** for commands and file changes. [10]
+that rule covers email and apps connected through composio. it doesn't cover a token you paste for an app or a bot [clicking send on a web page](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer). outlook's send draft, reply all and forward skip the email review card. [10]
 
-set **Sending on your behalf** to **Ask every time** to review each send through a connected app. that rule doesn't stop a bot from [clicking send on a web page](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer). [10]
+through composio, purchases, bookings and payments wait for your approval unless you already told the bot to go ahead. on a web page, the last step of a purchase always waits for your approval. [10]
+
+for inbox summaries, choose **read only**. each app connected through composio can also be **off** or **read and write** for that bot. [14] choose **Ask for approval** for commands and file changes. [10]
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
@@ -101,13 +113,13 @@ dusk bot's permissions after you turn on both approval settings. the sending rul
 
 ## questions
 
-### is openclaw safe to use on my main computer?
+### is myclaw ai safe?
 
-i'd start on a spare computer or a fresh server. with sandboxing off, openclaw can run commands and read files your account can reach. a separate machine still exposes any inbox you sign in to there. [8] [9]
+i'd try myclaw.ai with public information first. myclaw hosts openclaw in the cloud. [18] it may store data in the us. if you connect gmail, myclaw and your ai provider may process messages and attachments needed for your request. myclaw says it doesn't use data from connected accounts to train general-purpose ai models. [19]
 
-### is openclaw safe for beginners?
+### is openbot safe?
 
-yes, for a small trial. start with a public web page to summarise, no personal accounts and no extra skills. if you can't tell who can message the agent or where its commands run, stop there.
+don't rely on copilotkit's [openbot](https://dusk.bot/vs/openbot) defaults to prevent an accidental send. in openbot 1.4.7, **Auto** is on by default for individuals and teams. it can approve sends for you. under **Connectors**, choose your email app and set each sending action in **Tools** to **Always ask**. [20]
 
 ### can i share openclaw with a team?
 
@@ -119,21 +131,27 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 
 ## sources
 
-1. [openclaw security advisories](https://github.com/openclaw/openclaw/security/advisories), checked 28 december 2026
-2. [openclaw advisory of 19 november 2026](https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2), checked 28 december 2026
-3. [the hacker news: koi security's clawhub audit](https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html), checked 28 december 2026
-4. [openclaw docs: updating](https://docs.openclaw.ai/install/updating), checked 28 december 2026
-5. [openclaw docs: running the security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
-6. [openclaw docs: security defaults](https://docs.openclaw.ai/gateway/security), checked 28 december 2026
-7. [clawhub: security audits](https://docs.openclaw.ai/clawhub/security-audits), checked 28 december 2026
-8. [openclaw docs: prompt injection](https://docs.openclaw.ai/gateway/security/prompt-injection), checked 28 december 2026
-9. [openclaw docs: trust model](https://docs.openclaw.ai/gateway/security/trust-model), checked 28 december 2026
+1. [openclaw security advisories](https://github.com/openclaw/openclaw/security/advisories), checked 2 january 2027
+2. [openclaw advisory of 19 november 2026](https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2), checked 2 january 2027
+3. [the hacker news: koi security's clawhub audit](https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html), checked 2 january 2027
+4. [openclaw docs: updating](https://docs.openclaw.ai/install/updating), checked 2 january 2027
+5. [openclaw docs: running the security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 2 january 2027
+6. [openclaw docs: security defaults](https://docs.openclaw.ai/gateway/security), checked 2 january 2027
+7. [clawhub: security audits](https://docs.openclaw.ai/clawhub/security-audits), checked 2 january 2027
+8. [openclaw docs: prompt injection](https://docs.openclaw.ai/gateway/security/prompt-injection), checked 2 january 2027
+9. [openclaw docs: trust model](https://docs.openclaw.ai/gateway/security/trust-model), checked 2 january 2027
 10. [dusk bot docs: a bot's computer and approvals](https://dusk.bot/docs/computer)
-11. [openclaw docs: inspecting a session's sandbox](https://docs.openclaw.ai/cli/sandbox), checked 28 december 2026
-12. [openclaw docs: which sessions run in a sandbox](https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend), checked 28 december 2026
-13. [openclaw docs: responding to a suspected compromise](https://docs.openclaw.ai/gateway/security/operator-incident-response), checked 28 december 2026
+11. [openclaw docs: inspecting a session's sandbox](https://docs.openclaw.ai/cli/sandbox), checked 2 january 2027
+12. [openclaw docs: which sessions run in a sandbox](https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend), checked 2 january 2027
+13. [openclaw docs: responding to a suspected compromise](https://docs.openclaw.ai/gateway/security/operator-incident-response), checked 2 january 2027
 14. [dusk bot docs: files and connected apps](https://dusk.bot/docs/files-and-apps)
-15. [openclaw docs: sandboxing and tool permissions](https://docs.openclaw.ai/gateway/sandboxing), checked 28 december 2026
+15. [openclaw docs: sandboxing and tool permissions](https://docs.openclaw.ai/gateway/sandboxing), checked 2 january 2027
+16. [microsoft security on isolating openclaw and its accounts](https://www.microsoft.com/en-us/security/blog/2026/02/19/running-openclaw-safely-identity-isolation-runtime-risk/), checked 2 january 2027
+17. [openclaw docs on signed-in browsers and separate profiles](https://docs.openclaw.ai/gateway/security/browser-control), checked 2 january 2027
+18. [myclaw's managed openclaw hosting](https://myclaw.ai/openclaw), checked 2 january 2027
+19. [myclaw privacy policy on connected accounts and ai providers](https://myclaw.ai/privacy), checked 2 january 2027
+20. [copilotkit's approval settings for openbot 1.4.7](https://github.com/CopilotKit/OpenBot/blob/v1.4.7/docs/approvals.md), checked 2 january 2027
+21. [openclaw on default command permissions and sandbox networking](https://docs.openclaw.ai/start/why-openclaw/the-trust-boundary), checked 2 january 2027
 
 ## read next
 

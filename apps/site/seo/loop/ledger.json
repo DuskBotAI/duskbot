@@ -3580,5 +3580,16 @@
    "/integrations/google-calendar/find-event"
   ],
   "note": "linked from 3 related pages"
+ },
+ {
+  "id": "2027-01-02-answer-guides--is-openclaw-safe",
+  "path": "/guides/is-openclaw-safe",
+  "kind": "answer",
+  "at": "2027-01-02",
+  "live_at": null,
+  "before": "2374341ebd94b422b247ed08fa370b08436e95b4",
+  "file": "seo/pages/guide/is-openclaw-safe.json",
+  "after": "17d5df38af70de3551eb0f8e6fed3e1a5452646a",
+  "note": "Clarified OpenClaw’s default risks and added MyClaw privacy and OpenBot approval guidance so readers know what can happen without their permission."
  }
 ]
